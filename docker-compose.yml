@@ -1,0 +1,47 @@
+# ==========================================================
+# InfoRadar · Docker Compose（开发与生产共用的基底）
+# MySQL/ES 复用宿主机已有容器（mysql8.0.35 / elasticsearch7.13.4），
+# 经 host.docker.internal 访问（见 .env），本文件不定义 db 服务。
+#
+# 日常命令（dev = 默认自动合并 override，prod = 显式指定基础文件）：
+#   开发：docker compose up
+#   生产：docker compose -f docker-compose.yml up -d
+#   管理命令：docker compose run --rm web python manage.py <cmd>
+#     （生产形态前缀换成 docker compose -f docker-compose.yml run --rm web ...）
+# 上云时：在下方补回自包含 db / es 服务定义，.env 主机名改服务名即可。
+# ==========================================================
+
+services:
+  web:
+    build: .
+    container_name: inforadar-web
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      TZ: Asia/Shanghai            # APScheduler 日报 08:00 按此容器时区触发，默认 UTC 会变 16:00
+    command: sh -c "python manage.py migrate && python manage.py collectstatic --noinput && waitress-serve --host=0.0.0.0 --port=8000 inforadar.wsgi:application"
+    volumes:
+      - ./:/app                    # 生产也挂载：升级 = git pull + 重建容器，仅依赖变更才 build
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz/', timeout=5)"]
+      interval: 15s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  worker:
+    build: .
+    container_name: inforadar-worker
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      TZ: Asia/Shanghai
+    command: python manage.py runworker
+    volumes:
+      - ./:/app
+    depends_on:
+      web:
+        condition: service_healthy   # 等 web 完成 migrate 后再起
+    restart: unless-stopped

@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# Django
+staticfiles/
+*.log
+db.sqlite3
+
+# 环境与密钥
+.env
+.env.local
+
+# 运行数据
+logs/
+backups/
+
+# 工具缓存
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# IDE / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Node（效果图原型本地预览用，无则忽略）
+node_modules/

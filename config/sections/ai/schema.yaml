@@ -1,0 +1,27 @@
+# ============================================
+# AI 版块 · 扩展字段 Schema（七件套之六）
+# 版块专属结构化字段（存 items.extra JSON）
+# 定义后可用于 MySQL 生成列与索引（见项目架构设计文档 §6.4）
+# ============================================
+
+version: 1
+fields: []          # AI 版块当前无扩展字段
+
+# ---- 示例：国家政策版块的写法（规划参考） ----
+# fields:
+#   - name: issuer          # 发文机关
+#     type: string
+#     title: 发文机关
+#   - name: doc_number      # 文号
+#     type: string
+#     title: 文号
+#   - name: level           # 政策级别
+#     type: enum
+#     title: 政策级别
+#     options: [国家, 省, 市, 区县]
+#   - name: effective_date
+#     type: date
+#     title: 实施日期
+#   - name: deadline        # 申报截止（可建 MySQL 生成列 + 索引）
+#     type: datetime
+#     title: 申报截止日期

@@ -1,0 +1,31 @@
+# ============================================
+# AI 版块 · 搜索策略（七件套之三）
+# 订阅制之外的第二条获取通道：按关键词轮换搜索
+# 政策版块的用法参考：site_limits: ["site:gov.cn"]
+# ============================================
+
+enabled: true
+interval_minutes: 120          # 每轮搜索间隔
+recency_days: 3                # 只收最近 N 天结果
+max_results_per_query: 20
+
+# 搜索引擎优先级，失败自动顺延（tavily/google_cse 需在 .env 配 key）
+engines:
+  - bing_news
+  - baidu_news
+  # - google_cse
+  # - tavily
+
+# 关键词组：每次调度轮换一组，组内关键词 AND，各组之间 OR 语义
+queries:
+  - ["大模型", "发布"]
+  - ["AI agent", "开源"]
+  - ["LLM", "评测"]
+  - ["人工智能", "融资"]
+  - ["AI", "监管 新规"]
+  - ["开源", "推理 框架"]
+  - ["多模态 模型", "权重"]
+
+# 命中结果的入选下限：标题相关度弱、无法归入版块分类的直接丢弃
+filter:
+  min_title_relevance: 0.5     # 开发期用关键词重合度近似，M5 后换向量相关度

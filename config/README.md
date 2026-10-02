@@ -1,0 +1,21 @@
+# config/ 目录说明
+
+## 版块七件套（`sections/<slug>/`）
+
+一个版块 = 一个配置目录，共七个文件。**引擎与版块解耦：新增版块只加目录，不改代码。**
+
+| 文件 | 职责 |
+|------|------|
+| `section.yaml` | 元信息：slug、名称、启停、热度参数 |
+| `sources.yaml` | 订阅信源清单（rss/api/html/search/playwright） |
+| `search.yaml` | 搜索关键词与站点限定（订阅制之外的第二条通道） |
+| `taxonomy.yaml` | 分类体系 + 判定说明（约束 LLM 归类） |
+| `prompt.md` | 版块专属 LLM 提示词 |
+| `schema.yaml` | 版块专属扩展字段定义（items.extra JSON） |
+| `digest.yaml` | 推送计划：时间、渠道、入选规则 |
+
+## 修改规则
+
+- **结构性变更**（增删信源、改分类、改推送时间）：改 YAML → `python manage.py seed_sections`
+- **运行时微调**（临时停一个源、调间隔）：Django Admin 直接改，下次 seed 不覆盖运行时状态（etag、退避等）
+- 新版块目录用 `ai/` 复制起步；`policy/`（国家政策版块）规划中，暂不创建

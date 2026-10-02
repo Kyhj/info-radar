@@ -1,0 +1,24 @@
+# ============================================
+# AI 版块 · 推送计划（七件套之七）
+# channels 候选: wechat(Server酱) | email | telegram
+# ============================================
+
+daily:
+  enabled: true
+  cron: "0 8 * * *"            # 每天 08:00
+  window_hours: 24
+  min_importance: 4            # 重要度 ≥4 才进日报
+  max_items: 15
+  channels: [wechat]
+  title_template: "AI 情报日报 · {date}"
+  lead_intro: true             # LLM 生成"今日导读"段
+
+weekly:
+  enabled: false               # M5 后启用
+  cron: "0 9 * * 1"            # 每周一 09:00
+  window_days: 7
+  min_importance: 4
+  max_items: 30
+  channels: [email]
+
+deadline_reminder: null         # 政策版块启用：提前 N 天提醒申报截止

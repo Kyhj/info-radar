@@ -1,0 +1,154 @@
+# ============================================
+# AI 版块 · 订阅信源清单（七件套之二）
+# type: rss | api | html | search | playwright
+# interval_minutes: 抓取间隔；weight: 信源权重 0.5~2.0
+# 标注「URL 待验证」的源在开发阶段逐个核验后启用
+# ============================================
+
+sources:
+  # ---- 中文媒体 ----
+  - name: 机器之心
+    type: rss
+    url: https://www.jiqizhixin.com/rss
+    interval_minutes: 30
+    weight: 1.4
+    enabled: true
+
+  - name: 量子位
+    type: rss
+    url: https://www.qbitai.com/feed
+    interval_minutes: 30
+    weight: 1.2
+    enabled: true
+
+  - name: AI前线
+    type: rss
+    url: http://localhost:1200/leiphone/csr   # RSSHub 路由（本机未部署 RSSHub，启用前先部署并改地址）
+    interval_minutes: 30
+    weight: 1.1
+    enabled: false
+    note: 依赖 RSSHub
+
+  # ---- 研究前沿 ----
+  - name: arXiv cs.AI/CL/CV/LG
+    type: api
+    url: http://export.arxiv.org/api/query?search_query=cat:cs.AI+OR+cat:cs.CL+OR+cat:cs.CV+OR+cat:cs.LG&sortBy=lastUpdatedDate&max_results=50
+    interval_minutes: 360
+    weight: 1.3
+    enabled: true
+    parser: arxiv_atom
+
+  - name: HuggingFace Daily Papers
+    type: api
+    url: https://huggingface.co/api/daily_papers
+    interval_minutes: 360
+    weight: 1.3
+    enabled: true
+    parser: hf_papers
+
+  # ---- 官方博客（实验室） ----
+  - name: OpenAI News
+    type: rss
+    url: https://openai.com/news/rss.xml
+    interval_minutes: 60
+    weight: 1.6
+    enabled: true
+
+  - name: Anthropic News
+    type: rss
+    url: https://www.anthropic.com/rss.xml   # URL 待验证
+    interval_minutes: 60
+    weight: 1.6
+    enabled: false
+
+  - name: Google DeepMind Blog
+    type: rss
+    url: https://deepmind.google/blog/rss.xml   # URL 待验证
+    interval_minutes: 60
+    weight: 1.5
+    enabled: false
+
+  - name: HuggingFace Blog
+    type: rss
+    url: https://huggingface.co/blog/feed.xml
+    interval_minutes: 120
+    weight: 1.2
+    enabled: true
+
+  # ---- 社区热度 ----
+  - name: Hacker News (AI 关键词)
+    type: api
+    url: https://hn.algolia.com/api/v1/search_by_date?query=AI&tags=story&hitsPerPage=50
+    interval_minutes: 30
+    weight: 1.2
+    enabled: true
+    parser: hn_algolia
+
+  - name: Reddit r/MachineLearning
+    type: rss
+    url: https://www.reddit.com/r/MachineLearning/.rss
+    interval_minutes: 60
+    weight: 1.0
+    enabled: true
+
+  - name: Reddit r/LocalLLaMA
+    type: rss
+    url: https://www.reddit.com/r/LocalLLaMA/.rss
+    interval_minutes: 60
+    weight: 1.0
+    enabled: true
+
+  # ---- 开源动态 ----
+  - name: GitHub Trending (每日)
+    type: rss
+    url: https://mshibanami.github.io/GitHubTrendingRSS/daily/all.xml   # 第三方镜像，URL 待验证
+    interval_minutes: 360
+    weight: 1.1
+    enabled: false
+
+  # ---- 模型发布 ----
+  - name: HuggingFace Trending Models
+    type: api
+    url: https://huggingface.co/api/models?sort=trendingScore&limit=30   # URL 待验证
+    interval_minutes: 360
+    weight: 1.2
+    enabled: false
+    parser: hf_models
+
+  # ---- 行业资讯 ----
+  - name: The Verge AI
+    type: rss
+    url: https://www.theverge.com/rss/ai-artificial-intelligence/index.xml
+    interval_minutes: 60
+    weight: 1.1
+    enabled: true
+
+  - name: TechCrunch AI
+    type: rss
+    url: https://techcrunch.com/category/artificial-intelligence/feed/
+    interval_minutes: 60
+    weight: 1.1
+    enabled: true
+
+  - name: VentureBeat AI
+    type: rss
+    url: https://venturebeat.com/category/ai/feed/
+    interval_minutes: 60
+    weight: 1.1
+    enabled: true
+
+  # ---- 产品动态 ----
+  - name: Product Hunt (AI)
+    type: api
+    url: https://api.producthunt.com/v2/api/graphql   # 需要 Developer Token，配置后启用
+    interval_minutes: 720
+    weight: 1.0
+    enabled: false
+    note: 需在 .env 配 PH_API_TOKEN
+
+  - name: 少数派 · AI 主题
+    type: rss
+    url: https://sspai.com/tag/AI/feed   # URL 待验证
+    interval_minutes: 120
+    weight: 0.9
+    enabled: false

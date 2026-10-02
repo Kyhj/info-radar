@@ -1,0 +1,25 @@
+# ============================================
+# AI 版块 · 版块元信息（七件套之一）
+# 说明：结构性变更后需执行 python manage.py seed_sections 同步入库
+# ============================================
+
+slug: ai                    # 版块唯一标识，路由 /s/ai/，API /api/ai/...
+name: AI 情报
+description: AI 领域情报——模型发布、研究进展、产品动态、行业融资、政策监管
+enabled: true
+
+languages: [zh, en]         # 信源语言（英文源摘要自动翻译为中文）
+
+# ---- 热度公式参数（heat = 来源权重 × 重要度 × 2^(-Δt/半衰期)）----
+heat:
+  half_life_hours: 36       # 新闻类半衰期 36h（政策类版块约 720h）
+  default_source_weight: 1.0
+  weight_range: [0.5, 2.0]  # 信源权重允许范围
+  external_signals:         # 可选外部热度信号（M5 后接入）
+    hacker_news_points: false
+    github_stars: false
+
+# ---- 处理参数 ----
+processing:
+  rule_prefilter: true      # 规则粗筛开关（入 LLM 队列前过滤明显水文）
+  content_max_chars: 4000   # 送 LLM 的正文截断长度

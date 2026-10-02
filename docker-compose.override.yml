@@ -1,0 +1,15 @@
+# ==========================================================
+# 开发模式覆盖（docker compose up 默认自动合并本文件）
+#   开发：docker compose up                                    （runserver 热重载 + dev 设置）
+#   生产：docker compose -f docker-compose.yml up -d           （跳过本文件）
+# ==========================================================
+
+services:
+  web:
+    command: python manage.py runserver 0.0.0.0:8000
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+
+  worker:
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev

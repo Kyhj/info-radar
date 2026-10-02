@@ -1,0 +1,64 @@
+[project]
+name = "inforadar"
+version = "0.1.0"
+description = "资讯雷达：按版块聚合、筛选、摘要信息，通过看板/日报/API 交付"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Admin" }]
+
+dependencies = [
+    # Web 框架与 API
+    "Django>=5.2,<5.3",
+    "django-ninja>=1.3,<2",
+    "whitenoise>=6.6",
+    "waitress>=3.0",             # 生产 WSGI 服务（部署指南阶段 3 / docker-compose web）
+    # 数据库
+    "mysqlclient>=2.2",          # Windows 编译失败时: pip install pymysql（见部署指南 §2.1）
+    # 搜索
+    "elasticsearch>=7.13,<8",    # 必须锁 7.x：8.x 客户端与 ES 7.13 服务端不兼容
+    # 采集
+    "httpx>=0.27",
+    "feedparser>=6.0",
+    "selectolax>=0.3",
+    "trafilatura>=1.12",
+    # LLM
+    "openai>=1.30",
+    "pydantic>=2.7",
+    # 调度与配置
+    "apscheduler>=3.10,<4",
+    "django-environ>=0.11",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-django>=4.8",
+    "ruff>=0.5",
+]
+browser = [
+    "playwright>=1.45",          # 兜底采集，按需安装：pip install -e ".[browser]"
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+exclude = [".venv", "migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.dev"
+python_files = ["test_*.py"]
+addopts = "-q"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+# 镜像只承载依赖，代码（apps/config/inforadar）经 bind mount 进容器（见 Dockerfile）；
+# 显式空列表关闭 setuptools 自动发现，否则多顶层包直接构建失败
+packages = []
