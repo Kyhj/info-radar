@@ -91,6 +91,9 @@ INFORADAR_SECTIONS_DIR = BASE_DIR / "config" / "sections"
 # ---- 采集运行常量 ----
 INFORADAR_MIN_REQUEST_INTERVAL = int(
     os.environ.get("INFORADAR_MIN_REQUEST_INTERVAL", "3"))  # 每源最小请求间隔（秒，礼貌限速）
+# 标题相似判重阈值（difflib ratio，M1-T4）
+INFORADAR_TITLE_SIMILARITY_THRESHOLD = float(
+    os.environ.get("INFORADAR_TITLE_SIMILARITY_THRESHOLD", "0.88"))
 
 # ---- 外部服务与渠道（业务模块只从 settings 读，不直接碰 os.environ）----
 ELASTICSEARCH_URL = os.environ.get("ELASTICSEARCH_URL", "http://host.docker.internal:9200")
