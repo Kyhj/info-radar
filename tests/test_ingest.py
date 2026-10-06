@@ -119,3 +119,57 @@ def test_concurrent_same_url_race(ai_models):
     assert Item.objects.count() == 1
     assert sum(r.new for r in results) == 1
     assert sum(r.dup for r in results) == 1
+
+
+# ---- M1-T5：ingest 接判重三件套 ----
+
+def test_title_exact_dup_in_batch(ai_models):
+    """M1-T5 DoD：同批同标题不同 URL → 先落库再挂 duplicate_of（指向最早），dup 计数。"""
+    section, source = ai_models
+    result = ingest(section, source, [
+        _raw("http://e.com/first", "GPT-5 发布"),
+        _raw("http://e.com/second", "GPT-5 发布"),
+    ])
+    assert (result.new, result.dup) == (1, 1)
+    first = Item.objects.get(url="http://e.com/first")
+    second = Item.objects.get(url="http://e.com/second")
+    assert second.duplicate_of_id == first.id
+    assert Item.objects.count() == 2  # 留库可审计，不丢弃
+
+
+def test_title_similar_dup_links_to_earliest(ai_models):
+    """M1-T5 DoD：相似标题（ratio ≥0.88）→ duplicate_of 指向最早条目。"""
+    section, source = ai_models
+    result = ingest(section, source, [
+        _raw("http://e.com/a", "DeepMind 发布 Gemini 3.0 Pro"),
+        _raw("http://e.com/b", "DeepMind 发布 Gemini 3.5 Pro"),
+    ])
+    assert (result.new, result.dup) == (1, 1)
+    first = Item.objects.get(url="http://e.com/a")
+    second = Item.objects.get(url="http://e.com/b")
+    assert second.duplicate_of_id == first.id
+
+
+@pytest.mark.django_db
+def test_url_dup_across_sections():
+    """TC-M1-11：同 URL 跨版块 → 后者不落库（URL 判重全局，不分版块）。"""
+    sec_a = Section.objects.create(slug="ai", name="AI 情报")
+    sec_b = Section.objects.create(slug="tech", name="科技")
+    src_a = Source.objects.create(section=sec_a, name="源A", type="rss", url="http://a.com/rss")
+    src_b = Source.objects.create(section=sec_b, name="源B", type="rss", url="http://b.com/rss")
+    assert ingest(sec_a, src_a, [_raw("http://shared.com/news")]).new == 1
+    result = ingest(sec_b, src_b, [_raw("http://shared.com/news")])
+    assert (result.new, result.dup) == (0, 1)
+    assert Item.objects.count() == 1
+
+
+def test_relevant_blank_allowed_in_forms():
+    """M0 评审遗留：relevant blank=True——Admin 表单可存「未判定」。"""
+    from django import forms
+
+    class ItemForm(forms.ModelForm):
+        class Meta:
+            model = Item
+            fields = ["relevant"]
+
+    assert ItemForm(data={}).is_valid()

@@ -75,3 +75,27 @@ def test_negotiation_headers_written_back(ai_models, httpx_mock):
     src = Source.objects.get(pk=source.pk)
     assert src.etag == '"v9"'
     assert src.last_modified == "Tue, 06 Oct 2026 09:00:00 GMT"
+
+
+def test_fetchlog_items_dup_counts_all_paths(ai_models, httpx_mock):
+    """M1-T5 记账闭环：URL 重复 + 标题相似两条 dup 路径都进 FetchLog.items_dup。"""
+    from apps.collector.base import RawItem
+    from apps.pipeline.ingest import ingest
+
+    section, source = ai_models
+    # 预置：一条旧条目（供 URL 命中）与一条相似标题条目（供标题命中），经 ingest 得真实 url_hash
+    ingest(section, source, [
+        RawItem(url="http://e.com/old", title="DeepMind 发布 Gemini 3.0 Pro"),
+        RawItem(url="http://e.com/sim", title="DeepMind 发布 Gemini 3.5 Pro"),
+    ])
+    feed = (
+        '<?xml version="1.0"?><rss version="2.0"><channel><title>t</title>'
+        "<item><title>旧闻重发</title><link>http://e.com/old</link></item>"
+        "<item><title>DeepMind 发布 Gemini 3.9 Pro</title><link>http://e.com/x1</link></item>"
+        "<item><title>全新消息</title><link>http://e.com/fresh</link></item>"
+        "</channel></rss>"
+    ).encode()
+    log = fetch_source(source, client=build_client(
+        transport=httpx.MockTransport(lambda r: httpx.Response(200, content=feed))))
+    assert log.status == FetchLog.Status.OK
+    assert log.items_new == 1 and log.items_dup == 2

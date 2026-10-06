@@ -167,7 +167,7 @@ class Item(models.Model):
         "状态", max_length=16, choices=Status.choices, default=Status.NEW,
         help_text="MVP 粗筛关闭，ingest 显式写 llm_pending；new 留给 v1.x 粗筛")
     relevant = models.BooleanField(
-        "与版块相关", null=True,
+        "与版块相关", null=True, blank=True,
         help_text="LLM 判定：null=未判定，False=无关（留库可审计，看板默认过滤，定案 #2）")
     duplicate_of = models.ForeignKey(
         "self", verbose_name="重复指向", on_delete=models.SET_NULL, null=True, blank=True,
