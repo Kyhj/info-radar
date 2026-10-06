@@ -4,6 +4,7 @@ from django.core.management.base import BaseCommand, CommandError
 from apps.catalog.models import Section, Source
 from apps.collector.base import REGISTRY
 from apps.collector.runner import fetch_source
+from apps.collector.scheduler import claim_source
 
 
 class Command(BaseCommand):
@@ -29,6 +30,9 @@ class Command(BaseCommand):
         for source in qs:
             if source.type not in REGISTRY:
                 self.stdout.write(f"- 跳过 {source.name}（type={source.type}，采集器未注册）")
+                continue
+            if not claim_source(source):
+                self.stdout.write(f"- 跳过 {source.name}（被抢先：调度或上一轮正在抓）")
                 continue
             log = fetch_source(source)
             if log.status == "error":
