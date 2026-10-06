@@ -85,6 +85,9 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# ---- 版块配置（加载器唯一读 YAML 的地方；测试经 base_dir 参数注入临时目录）----
+INFORADAR_SECTIONS_DIR = BASE_DIR / "config" / "sections"
+
 # ---- 外部服务与渠道（业务模块只从 settings 读，不直接碰 os.environ）----
 ELASTICSEARCH_URL = os.environ.get("ELASTICSEARCH_URL", "http://host.docker.internal:9200")
 LLM_API_KEY = os.environ.get("LLM_API_KEY", "")

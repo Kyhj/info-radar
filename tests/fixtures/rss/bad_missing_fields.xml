@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>坏例：缺字段条目</title>
+    <link>http://e.com/</link>
+    <description>一个正常条目 + 缺 title + 缺 link 的两个坏条目（TC-M1-02）</description>
+    <item>
+      <title>正常条目</title>
+      <link>http://e.com/good-entry</link>
+      <description>字段齐备</description>
+      <pubDate>Mon, 05 Oct 2026 08:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <link>http://e.com/no-title</link>
+      <description>缺标题</description>
+    </item>
+    <item>
+      <title>缺链接的条目</title>
+      <description>缺 link</description>
+    </item>
+  </channel>
+</rss>

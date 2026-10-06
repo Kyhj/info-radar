@@ -144,6 +144,7 @@ sources:
     interval_minutes: 720
     weight: 1.0
     enabled: false
+    parser: ph_graphql
     note: 需在 .env 配 PH_API_TOKEN
 
   - name: 少数派 · AI 主题

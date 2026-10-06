@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>AI News &amp; Artificial Intelligence | TechCrunch</title>
+	<atom:link href="https://techcrunch.com/category/artificial-intelligence/feed/" rel="self" type="application/rss+xml" />
+	<link>https://techcrunch.com/category/artificial-intelligence/</link>
+	<description>Startup and Technology News</description>
+	<lastBuildDate>Mon, 05 Oct 2026 21:20:43 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=6.9.9</generator>
+
+<image>
+	<url>https://techcrunch.com/wp-content/uploads/2015/02/cropped-cropped-favicon-gradient.png?w=32</url>
+	<title>AI News &amp; Artificial Intelligence | TechCrunch</title>
+	<link>https://techcrunch.com/category/artificial-intelligence/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>OpenAI will start watermarking ChatGPT&#8217;s text in the EU</title>
+		<link>https://techcrunch.com/2026/10/05/openai-will-start-watermarking-chatgpts-text-in-the-eu/</link>
+		
+		<dc:creator><![CDATA[Aditya Mehta]]></dc:creator>
+		<pubDate>Mon, 05 Oct 2026 20:36:48 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Government & Policy]]></category>
+		<category><![CDATA[TC]]></category>
+		<category><![CDATA[eu]]></category>
+		<category><![CDATA[OpenAI]]></category>
+		<category><![CDATA[EU AI Act]]></category>
+		<category><![CDATA[watermarking]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173997</guid>
+
+					<description><![CDATA[OpenAI will watermark ChatGPT and Codex text in the EU to comply with the AI Act. Editing can make the invisible marks harder to detect, it says.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Reflection debuts Beam, an open-weight AI model to rival Chinese models at lower compute cost</title>
+		<link>https://techcrunch.com/2026/10/05/reflection-debuts-beam-a-open-weight-ai-model-to-rival-chinese-models-at-lower-compute-cost/</link>
+		
+		<dc:creator><![CDATA[Rebecca Bellan]]></dc:creator>
+		<pubDate>Mon, 05 Oct 2026 19:33:53 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[beam]]></category>
+		<category><![CDATA[nvidia]]></category>
+		<category><![CDATA[open source]]></category>
+		<category><![CDATA[open weight]]></category>
+		<category><![CDATA[reflection ai]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173994</guid>
+
+					<description><![CDATA[Reflection is aiming Beam and future models at enterprises and sovereign nations. The pitch is to build “AI factories,” a product that would let institutions build their own customized, local AI system by training Reflection’s AI models on their own proprietary data.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Instinct brings its AI agent to group chats, even for friends without an account</title>
+		<link>https://techcrunch.com/2026/10/05/instinct-brings-its-ai-agent-to-group-chats-even-for-friends-without-an-account/</link>
+		
+		<dc:creator><![CDATA[Sarah Perez]]></dc:creator>
+		<pubDate>Mon, 05 Oct 2026 18:54:30 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Social]]></category>
+		<category><![CDATA[instinct]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173877</guid>
+
+					<description><![CDATA[Instinct is launching group chats that let friends use its AI agent together for tasks like planning trips, organizing carpools, and coordinating events. The company says personal accounts remain separate, with permission required before personal agents share information or take action.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>TikTok rolls out an AI shopping assistant and one-click checkout</title>
+		<link>https://techcrunch.com/2026/10/05/tiktok-rolls-out-an-ai-shopping-assistant-and-one-click-checkout/</link>
+		
+		<dc:creator><![CDATA[Aisha Malik]]></dc:creator>
+		<pubDate>Mon, 05 Oct 2026 18:29:00 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Apps]]></category>
+		<category><![CDATA[Social]]></category>
+		<category><![CDATA[TikTok]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173828</guid>
+
+					<description><![CDATA[TikTok describes its new Shopping Assistant as a conversational AI agent designed to help users discover and purchase products.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Hot Girl Hotline is like &#8216;Dear Abby&#8217; for the AI era</title>
+		<link>https://techcrunch.com/2026/10/05/hot-girl-hotline-is-like-dear-abby-for-the-ai-era/</link>
+		
+		<dc:creator><![CDATA[Sarah Perez]]></dc:creator>
+		<pubDate>Mon, 05 Oct 2026 17:29:22 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Apps]]></category>
+		<category><![CDATA[Social]]></category>
+		<category><![CDATA[Startup Battlefield 200]]></category>
+		<category><![CDATA[TechCrunch Disrupt]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173232</guid>
+
+					<description><![CDATA[Founded by two sisters, Hot Girl Hotline uses AI to give young women personalized dating and relationship advice, with an emphasis on safety and avoiding emotional dependency.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>HackerRank&#8217;s AI interviewer offers a glimpse into what job interviews could become</title>
+		<link>https://techcrunch.com/2026/10/05/hackerranks-ai-interviewer-offers-a-glimpse-into-what-job-interviews-could-become/</link>
+		
+		<dc:creator><![CDATA[Jagmeet Singh]]></dc:creator>
+		<pubDate>Mon, 05 Oct 2026 16:43:35 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Enterprise]]></category>
+		<category><![CDATA[Startups]]></category>
+		<category><![CDATA[Exclusive]]></category>
+		<category><![CDATA[HackerRank]]></category>
+		<category><![CDATA[ai agent]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173686</guid>
+
+					<description><![CDATA[HackerRank’s AI interviewer has already conducted more than 500,000 interviews, with Snowflake, Snorkel, and Capgemini among its early testers.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>OpenAI launches visual ads that appear alongside image generation results</title>
+		<link>https://techcrunch.com/2026/10/05/openai-launches-visual-ads-that-appear-alongside-image-generation-results/</link>
+		
+		<dc:creator><![CDATA[Sarah Perez]]></dc:creator>
+		<pubDate>Mon, 05 Oct 2026 15:14:24 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Apps]]></category>
+		<category><![CDATA[Adtech]]></category>
+		<category><![CDATA[advertising]]></category>
+		<category><![CDATA[OpenAI]]></category>
+		<category><![CDATA[ChatGPT]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173723</guid>
+
+					<description><![CDATA[The new ads will begin to appear later this month in the U.S. only for now, and will feature products and services from an initial test group of advertisers. ]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Open or closed AI? How founders are choosing what to build on at TechCrunch Disrupt 2026</title>
+		<link>https://techcrunch.com/2026/10/05/open-or-closed-ai-how-founders-are-choosing-what-to-build-on-at-techcrunch-disrupt-2026/</link>
+		
+		<dc:creator><![CDATA[TechCrunch Events]]></dc:creator>
+		<pubDate>Mon, 05 Oct 2026 15:00:00 +0000</pubDate>
+				<category><![CDATA[Startups]]></category>
+		<category><![CDATA[AI]]></category>
+		<category><![CDATA[TechCrunch Disrupt]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173563</guid>
+
+					<description><![CDATA[Learn how founders are choosing between building on open or closed AI at TechCrunch Disrupt 2026. Register now to save up to $100 and get a second pass at 50% off.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Researchers are tracking a Chinese AI &#8216;agent fleet&#8217;</title>
+		<link>https://techcrunch.com/2026/10/05/researchers-are-tracking-a-chinese-ai-agent-fleet/</link>
+		
+		<dc:creator><![CDATA[Russell Brandom]]></dc:creator>
+		<pubDate>Mon, 05 Oct 2026 14:35:09 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[AI agents]]></category>
+		<category><![CDATA[alibaba]]></category>
+		<category><![CDATA[In Brief]]></category>
+		<category><![CDATA[Tencent]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173705</guid>
+
+					<description><![CDATA[Independent researchers discovered an agent swarm that seems to be running on Tencent's infrastructure and targeting Alibaba's map service, Amap.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Meet the Startup Battlefield 200 judges who’ll decide the winner at TechCrunch Disrupt 2026</title>
+		<link>https://techcrunch.com/2026/10/05/meet-the-startup-battlefield-200-judges-wholl-decide-the-winner-at-techcrunch-disrupt-2026/</link>
+		
+		<dc:creator><![CDATA[TechCrunch Events]]></dc:creator>
+		<pubDate>Mon, 05 Oct 2026 14:30:00 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Startups]]></category>
+		<category><![CDATA[Venture]]></category>
+		<category><![CDATA[Startup Battlefield 200]]></category>
+		<category><![CDATA[TechCrunch Disrupt]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173591</guid>
+
+					<description><![CDATA[Meet the final five Startup Battlefield judges who'll decide who wins the pitch competition at TechCrunch Disrupt 2026. Get your pass now to save up to $100, and get a second at 50% off.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>The final Disrupt Stage lineup: Three days of conversations you won’t hear anywhere outside of TechCrunch Disrupt 2026</title>
+		<link>https://techcrunch.com/2026/10/05/the-final-disrupt-stage-lineup-three-days-of-conversations-you-wont-hear-anywhere-outside-of-techcrunch-disrupt-2026/</link>
+		
+		<dc:creator><![CDATA[TechCrunch Events]]></dc:creator>
+		<pubDate>Mon, 05 Oct 2026 14:00:00 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Venture]]></category>
+		<category><![CDATA[Startups]]></category>
+		<category><![CDATA[TechCrunch Disrupt]]></category>
+		<category><![CDATA[Startup Battlefield 200]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173520</guid>
+
+					<description><![CDATA[The full TechCrunch Disrupt Stage lineup revealed, featuring Max Hodak, Mark Wahlberg, Benchmark partners, and more. Register now to save up to $100 on your pass and get a second at 50% off.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Can Safeworld convince people that GenAI robots won&#8217;t hurt them?</title>
+		<link>https://techcrunch.com/2026/10/05/can-safeworld-convince-people-that-gen-ai-robots-wont-hurt-them/</link>
+		
+		<dc:creator><![CDATA[Tim Fernholz]]></dc:creator>
+		<pubDate>Mon, 05 Oct 2026 12:00:00 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Robotics]]></category>
+		<category><![CDATA[Exclusive]]></category>
+		<category><![CDATA[a16z speedrun]]></category>
+		<category><![CDATA[Shine Capital]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173325</guid>
+
+					<description><![CDATA[Safeworld is building digital humans to make sure robots don't hurt the real ones. ]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Google froze its open source bug bounty program due to a &#8216;significant rise&#8217; in AI submissions</title>
+		<link>https://techcrunch.com/2026/10/04/google-froze-its-open-source-bug-bounty-program-due-to-a-significant-rise-in-ai-submissions/</link>
+		
+		<dc:creator><![CDATA[Anthony Ha]]></dc:creator>
+		<pubDate>Sun, 04 Oct 2026 20:31:07 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Security]]></category>
+		<category><![CDATA[bug bounty]]></category>
+		<category><![CDATA[In Brief]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173559</guid>
+
+					<description><![CDATA[AI slop seems to be overwhelming bug bounty programs.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Can ‘super intelligence’ and a non-binding safety pact solve AI’s image problem?</title>
+		<link>https://techcrunch.com/2026/10/04/can-super-intelligence-and-a-non-binding-safety-pact-solve-ais-image-problem/</link>
+		
+		<dc:creator><![CDATA[Anthony Ha]]></dc:creator>
+		<pubDate>Sun, 04 Oct 2026 20:08:34 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Government & Policy]]></category>
+		<category><![CDATA[dario amodei]]></category>
+		<category><![CDATA[Donald Trump]]></category>
+		<category><![CDATA[Equity podcast]]></category>
+		<category><![CDATA[jeff bezos]]></category>
+		<category><![CDATA[Mark Zuckerberg]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173555</guid>
+
+					<description><![CDATA[On Equity, we discussed the Trump administration's attempts to rebrand AI.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Trump unveils his new Super Intelligence Force</title>
+		<link>https://techcrunch.com/2026/10/04/trump-unveils-his-new-super-intelligence-force/</link>
+		
+		<dc:creator><![CDATA[Anthony Ha]]></dc:creator>
+		<pubDate>Sun, 04 Oct 2026 15:15:10 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Government & Policy]]></category>
+		<category><![CDATA[Donald Trump]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173547</guid>
+
+					<description><![CDATA[This new task force is Trump's latest response to the debate over AI safety.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Amazon responds to data center backlash, says it no longer uses NDAs</title>
+		<link>https://techcrunch.com/2026/10/03/amazon-responds-to-data-center-backlash-says-it-no-longer-uses-ndas/</link>
+		
+		<dc:creator><![CDATA[Anthony Ha]]></dc:creator>
+		<pubDate>Sat, 03 Oct 2026 18:43:57 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Climate]]></category>
+		<category><![CDATA[Government & Policy]]></category>
+		<category><![CDATA[Amazon]]></category>
+		<category><![CDATA[Amazon Web Services]]></category>
+		<category><![CDATA[data centers]]></category>
+		<category><![CDATA[Matt Garman]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173505</guid>
+
+					<description><![CDATA[The CEO of Amazon Web Services tried to push back against widespread suspicion of data centers.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>OpenAI safety employee resigns, claiming the company’s ‘culture is broken’</title>
+		<link>https://techcrunch.com/2026/10/03/openai-safety-employee-resigns-claiming-the-companys-culture-is-broken/</link>
+		
+		<dc:creator><![CDATA[Anthony Ha]]></dc:creator>
+		<pubDate>Sat, 03 Oct 2026 16:30:01 +0000</pubDate>
+				<category><![CDATA[Security]]></category>
+		<category><![CDATA[AI]]></category>
+		<category><![CDATA[OpenAI]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173499</guid>
+
+					<description><![CDATA[By his own admission, David Robinson is “something of a cliché”: an employee at a leading AI company who issues a dire warning while resigning from their job.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>All the AI agents that can live in your text messages </title>
+		<link>https://techcrunch.com/2026/10/03/all-the-ai-agents-that-can-live-in-your-text-messages/</link>
+		
+		<dc:creator><![CDATA[Lauren Forristal]]></dc:creator>
+		<pubDate>Sat, 03 Oct 2026 14:00:00 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[AI agents]]></category>
+		<category><![CDATA[instinct]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173132</guid>
+
+					<description><![CDATA[We created a list of the most notable AI agents that can live in your text messages, from general assistants to agents designed for families, travel, and work.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Meta wants your next gadget to be Muse-infused</title>
+		<link>https://techcrunch.com/2026/10/02/meta-wants-you-to-build-your-own-muse-gadget/</link>
+		
+		<dc:creator><![CDATA[Kirsten Korosec]]></dc:creator>
+		<pubDate>Sat, 03 Oct 2026 00:45:39 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Meta]]></category>
+		<category><![CDATA[muse]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173444</guid>
+
+					<description><![CDATA[Meta wants Muse in your TV and your toaster, so it's giving the code away for free.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Sean Parker is rebuilding Stability AI around music</title>
+		<link>https://techcrunch.com/2026/10/02/sean-parker-is-rebuilding-stability-ai-around-music/</link>
+		
+		<dc:creator><![CDATA[Connie Loizos]]></dc:creator>
+		<pubDate>Fri, 02 Oct 2026 21:09:14 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[In Brief]]></category>
+		<category><![CDATA[Sean Parker]]></category>
+		<category><![CDATA[Stability AI]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3173395</guid>
+
+					<description><![CDATA[Sean Parker, who once taught the music industry what asking for forgiveness looks like, is now back with the labels' blessing and money.]]></description>
+		
+		
+		
+			</item>
+	</channel>
+</rss>
