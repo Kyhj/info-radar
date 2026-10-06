@@ -1,0 +1,243 @@
+[
+ {
+  "paper": {
+   "id": "2610.06577",
+   "authors": [
+    {
+     "_id": "6ac4b04b9eb4ee6bd77a973a",
+     "name": "Artem Tsypin",
+     "hidden": false
+    },
+    {
+     "_id": "6ac4b04b9eb4ee6bd77a973b",
+     "name": "Vladimir Deshchenya",
+     "hidden": false
+    },
+    {
+     "_id": "6ac4b04b9eb4ee6bd77a973c",
+     "name": "Kuzma Khrabrov",
+     "hidden": false
+    },
+    {
+     "_id": "6ac4b04b9eb4ee6bd77a973d",
+     "name": "Denis Potapov",
+     "hidden": false
+    },
+    {
+     "_id": "6ac4b04b9eb4ee6bd77a973e",
+     "name": "Maxim Radchenko",
+     "hidden": false
+    },
+    {
+     "_id": "6ac4b04b9eb4ee6bd77a973f",
+     "name": "Artur Kadurin",
+     "hidden": false
+    },
+    {
+     "_id": "6ac4b04b9eb4ee6bd77a9740",
+     "name": "Michael G. Medvedev",
+     "hidden": false
+    }
+   ],
+   "publishedAt": "2026-10-05T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-10-06T00:00:00.000Z",
+   "title": "Optimizing the Optimizer: Language Models Discover Faster Molecular Relaxation",
+   "submittedOnDailyBy": {
+    "_id": "66700d3e333a05439eae0edf",
+    "avatarUrl": "/avatars/fb7ba8ceddd4c2f900c1361ad06e12d5.svg",
+    "isPro": false,
+    "fullname": "Artem Tsypin",
+    "user": "ofantomas",
+    "type": "user",
+    "name": "ofantomas"
+   },
+   "summary": "Geometry optimization is a major cost in many quantum-chemical workflows: each optimization step requires one force evaluation, and at the density-functional level that evaluation dominates the wall time. Research in this area has produced a broad range of optimization methods, and we ask whether a language model can improve on the best of them through autoresearch. An agent rewrites the optimizer itself to minimize force-call counts, restrained by two admission gates that reject premature stopping and improvements that do not generalize to unseen molecules. Starting from Sella, the fastest open-source optimizer available, the search produces AutoSella, a family of two optimizers. Both of them deliver consistent force-call reductions relative to Sella across held-out molecular benchmarks and potentials not used during the search. Most notably, at the r2SCAN-3c DFT level, the best variant requires only 40.2--77.2% of Sella's force calls while achieving the same energy reduction, even though agent used no DFT gradients.",
+   "upvotes": 4,
+   "discussionId": "6ac4b04b9eb4ee6bd77a9741",
+   "githubRepo": "https://github.com/vdeshchenya/autosella",
+   "githubRepoAddedBy": "user",
+   "githubStars": 1
+  },
+  "publishedAt": "2026-10-04T20:00:00.000Z",
+  "title": "Optimizing the Optimizer: Language Models Discover Faster Molecular Relaxation",
+  "summary": "Geometry optimization is a major cost in many quantum-chemical workflows: each optimization step requires one force evaluation, and at the density-functional level that evaluation dominates the wall time. Research in this area has produced a broad range of optimization methods, and we ask whether a language model can improve on the best of them through autoresearch. An agent rewrites the optimizer itself to minimize force-call counts, restrained by two admission gates that reject premature stopping and improvements that do not generalize to unseen molecules. Starting from Sella, the fastest open-source optimizer available, the search produces AutoSella, a family of two optimizers. Both of them deliver consistent force-call reductions relative to Sella across held-out molecular benchmarks and potentials not used during the search. Most notably, at the r2SCAN-3c DFT level, the best variant requires only 40.2--77.2% of Sella's force calls while achieving the same energy reduction, even though agent used no DFT gradients.",
+  "thumbnail": "https://cdn-thumbnails.hf-mirror.com/social-thumbnails/papers/2610.06577.png",
+  "numComments": 1,
+  "submittedBy": {
+   "_id": "66700d3e333a05439eae0edf",
+   "avatarUrl": "/avatars/fb7ba8ceddd4c2f900c1361ad06e12d5.svg",
+   "fullname": "Artem Tsypin",
+   "name": "ofantomas",
+   "type": "user",
+   "isPro": false,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 1,
+   "isUserFollowing": false
+  },
+  "isAuthorParticipating": false
+ },
+ {
+  "paper": {
+   "id": "2609.37267",
+   "authors": [
+    {
+     "_id": "6ac4a55c9eb4ee6bd77a96a4",
+     "user": {
+      "_id": "67015ed028b2aa80ed8647ff",
+      "avatarUrl": "/avatars/670edfcb139931cf56a5f403d1f71bf0.svg",
+      "isPro": false,
+      "fullname": "Jio Oh",
+      "user": "harryoh99",
+      "type": "user",
+      "name": "harryoh99"
+     },
+     "name": "Jio Oh",
+     "status": "claimed_verified",
+     "statusLastChangedAt": "2026-10-06T08:45:05.800Z",
+     "hidden": false
+    },
+    {
+     "_id": "6ac4a55c9eb4ee6bd77a96a5",
+     "name": "Seunghyun Do",
+     "hidden": false
+    },
+    {
+     "_id": "6ac4a55c9eb4ee6bd77a96a6",
+     "name": "Young-Jun Lee",
+     "hidden": false
+    },
+    {
+     "_id": "6ac4a55c9eb4ee6bd77a96a7",
+     "name": "Steven Euijong Whang",
+     "hidden": false
+    },
+    {
+     "_id": "6ac4a55c9eb4ee6bd77a96a8",
+     "name": "Dongyeop Kang",
+     "hidden": false
+    }
+   ],
+   "publishedAt": "2026-09-29T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-10-06T00:00:00.000Z",
+   "title": "Foundations of Proactive Agents: Principles, Technical Layers, and Proactivity-Gym",
+   "submittedOnDailyBy": {
+    "_id": "67015ed028b2aa80ed8647ff",
+    "avatarUrl": "/avatars/670edfcb139931cf56a5f403d1f71bf0.svg",
+    "isPro": false,
+    "fullname": "Jio Oh",
+    "user": "harryoh99",
+    "type": "user",
+    "name": "harryoh99"
+   },
+   "summary": "Proactive LLM agents can turn idle compute into useful support before users ask. Yet even correct work can misread user context, impose review costs, or undermine trust. This work proposes foundations for designing, realizing, and evaluating proactive LLM agents around three joint principles (3T): Task Capability, anticipating relevant needs and correctly performing useful work; Temporal Allocation, allocating compute according to resource availability and when results are needed; and Trust, sustaining users' confidence and appropriate reliance on the agent. We connect these objectives to a design space organized around five dimensions: task scope, anticipation horizon, activation trigger, processing timing, and intervention depth, and specify the situation and system modeling needed to support its choices, including user and environment representations, backbone LLMs, and agent harnesses. Lastly, we propose PROACTIVITY-GYM, a simulation-based evaluation testbed including multi-day scenarios, stateful environments, and persona-conditioned simulated users that can evaluate the consequences of proactive assistance across interactions. Evaluations across 23 model-harness configurations uncover substantial performance gaps across 3T and reveal that LLM judges often conflate task capability and trust. A human study with 30 participants demonstrates the importance of the joint 3T optimization: participants show sharp trust declines after intervention misalignment despite correct outcomes, and prefer sleep-time assistance, even when imperfect, to preserve ongoing focus. Together, these findings support designing and evaluating proactive agents through the joint consideration of useful work, compute allocation, and evolving user trust.",
+   "upvotes": 4,
+   "discussionId": "6ac4a55c9eb4ee6bd77a96a9",
+   "projectPage": "https://harryoh99.github.io/foundations_of_proactive_agents/",
+   "organization": {
+    "_id": "643536750b30bd434ea1f1c3",
+    "name": "minnesotanlp",
+    "fullname": "Minnesota NLP",
+    "avatar": "https://cdn-avatars.hf-mirror.com/v1/production/uploads/61e0c5053a1781f66b4e9aed/YHpZgv9x3v9lLYnXyOWi_.png"
+   }
+  },
+  "publishedAt": "2026-09-28T20:00:00.000Z",
+  "title": "Foundations of Proactive Agents: Principles, Technical Layers, and Proactivity-Gym",
+  "summary": "Proactive LLM agents can turn idle compute into useful support before users ask. Yet even correct work can misread user context, impose review costs, or undermine trust. This work proposes foundations for designing, realizing, and evaluating proactive LLM agents around three joint principles (3T): Task Capability, anticipating relevant needs and correctly performing useful work; Temporal Allocation, allocating compute according to resource availability and when results are needed; and Trust, sustaining users' confidence and appropriate reliance on the agent. We connect these objectives to a design space organized around five dimensions: task scope, anticipation horizon, activation trigger, processing timing, and intervention depth, and specify the situation and system modeling needed to support its choices, including user and environment representations, backbone LLMs, and agent harnesses. Lastly, we propose PROACTIVITY-GYM, a simulation-based evaluation testbed including multi-day scenarios, stateful environments, and persona-conditioned simulated users that can evaluate the consequences of proactive assistance across interactions. Evaluations across 23 model-harness configurations uncover substantial performance gaps across 3T and reveal that LLM judges often conflate task capability and trust. A human study with 30 participants demonstrates the importance of the joint 3T optimization: participants show sharp trust declines after intervention misalignment despite correct outcomes, and prefer sleep-time assistance, even when imperfect, to preserve ongoing focus. Together, these findings support designing and evaluating proactive agents through the joint consideration of useful work, compute allocation, and evolving user trust.",
+  "thumbnail": "https://cdn-thumbnails.hf-mirror.com/social-thumbnails/papers/2609.37267.png",
+  "numComments": 1,
+  "submittedBy": {
+   "_id": "67015ed028b2aa80ed8647ff",
+   "avatarUrl": "/avatars/670edfcb139931cf56a5f403d1f71bf0.svg",
+   "fullname": "Jio Oh",
+   "name": "harryoh99",
+   "type": "user",
+   "isPro": false,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 1,
+   "isUserFollowing": false
+  },
+  "organization": {
+   "_id": "643536750b30bd434ea1f1c3",
+   "name": "minnesotanlp",
+   "fullname": "Minnesota NLP",
+   "avatar": "https://cdn-avatars.hf-mirror.com/v1/production/uploads/61e0c5053a1781f66b4e9aed/YHpZgv9x3v9lLYnXyOWi_.png"
+  },
+  "isAuthorParticipating": true
+ },
+ {
+  "paper": {
+   "id": "2610.05076",
+   "authors": [
+    {
+     "_id": "6ac473f09eb4ee6bd77a9518",
+     "name": "Cheng Luo",
+     "hidden": false
+    },
+    {
+     "_id": "6ac473f09eb4ee6bd77a9519",
+     "name": "Bing Li",
+     "hidden": false
+    },
+    {
+     "_id": "6ac473f09eb4ee6bd77a951a",
+     "name": "Bernard Ghanem",
+     "hidden": false
+    }
+   ],
+   "publishedAt": "2026-10-04T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-10-06T00:00:00.000Z",
+   "title": "Self-Generated Feedback Destabilizes Test-Time Training: A Causal Decomposition of Long-Horizon Adaptation",
+   "submittedOnDailyBy": {
+    "_id": "631eb31f6d6a5870f3da46dc",
+    "avatarUrl": "/avatars/4855aafc740ad7cd99ceeb312cc2f56f.svg",
+    "isPro": false,
+    "fullname": "Cheng",
+    "user": "luochengzz",
+    "type": "user",
+    "name": "luochengzz"
+   },
+   "summary": "Test-time training (TTT) lets a model store information in its weights during inference. When the model learns from its own output, however, each update also changes the model that generates the next training example. Across 128K-token streams, retaining generated-text updates worsens prediction on independent human-written text with three TTT-E2E model configurations (labeled 125M, 760M, and 3B). The same failure occurs when Adam updates Qwen3-4B's existing weights. The same update mechanisms can improve on real text, so writing itself is not the failure. Three matched comparisons trace the causal pathway. Fixed Generation removes over 98% of the damage at 125M and 760M by using a frozen model to generate training chunks. Recorded Replay separates the loss caused by reading degraded text from the additional loss stored by updating on it. A paired one-update comparison then shows the local conflict: an update predicts its source better but new real text worse. This cost grows after Closed Loop adaptation, with a few trajectories accounting for most large failures. Finally, Settlement evaluates the candidate state on independent real text before commitment. It leaves mean endpoint gaps of 0.07 and -0.02 nats at 125M and 760M while retaining real-text adaptation. These results motivate checking prediction on independent evidence before retaining an update.",
+   "upvotes": 1,
+   "discussionId": "6ac473f09eb4ee6bd77a951b",
+   "projectPage": "https://ttt-ouroboros.github.io/",
+   "githubRepo": "https://github.com/lingjivoo/ttt-ouroboros",
+   "githubRepoAddedBy": "user",
+   "githubStars": 0,
+   "organization": {
+    "_id": "642bf38ba208ae9adcebe075",
+    "name": "KAUST",
+    "fullname": "King Abdullah University of Science and Technology",
+    "avatar": "https://cdn-avatars.hf-mirror.com/v1/production/uploads/6315fb0b29411a6864b05b35/6egitr9tcwgl5i6ikCbkY.jpeg"
+   }
+  },
+  "publishedAt": "2026-10-03T20:00:00.000Z",
+  "title": "Self-Generated Feedback Destabilizes Test-Time Training: A Causal Decomposition of Long-Horizon Adaptation",
+  "summary": "Test-time training (TTT) lets a model store information in its weights during inference. When the model learns from its own output, however, each update also changes the model that generates the next training example. Across 128K-token streams, retaining generated-text updates worsens prediction on independent human-written text with three TTT-E2E model configurations (labeled 125M, 760M, and 3B). The same failure occurs when Adam updates Qwen3-4B's existing weights. The same update mechanisms can improve on real text, so writing itself is not the failure. Three matched comparisons trace the causal pathway. Fixed Generation removes over 98% of the damage at 125M and 760M by using a frozen model to generate training chunks. Recorded Replay separates the loss caused by reading degraded text from the additional loss stored by updating on it. A paired one-update comparison then shows the local conflict: an update predicts its source better but new real text worse. This cost grows after Closed Loop adaptation, with a few trajectories accounting for most large failures. Finally, Settlement evaluates the candidate state on independent real text before commitment. It leaves mean endpoint gaps of 0.07 and -0.02 nats at 125M and 760M while retaining real-text adaptation. These results motivate checking prediction on independent evidence before retaining an update.",
+  "thumbnail": "https://cdn-thumbnails.hf-mirror.com/social-thumbnails/papers/2610.05076.png",
+  "numComments": 1,
+  "submittedBy": {
+   "_id": "631eb31f6d6a5870f3da46dc",
+   "avatarUrl": "/avatars/4855aafc740ad7cd99ceeb312cc2f56f.svg",
+   "fullname": "Cheng",
+   "name": "luochengzz",
+   "type": "user",
+   "isPro": false,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 1,
+   "isUserFollowing": false
+  },
+  "organization": {
+   "_id": "642bf38ba208ae9adcebe075",
+   "name": "KAUST",
+   "fullname": "King Abdullah University of Science and Technology",
+   "avatar": "https://cdn-avatars.hf-mirror.com/v1/production/uploads/6315fb0b29411a6864b05b35/6egitr9tcwgl5i6ikCbkY.jpeg"
+  },
+  "isAuthorParticipating": false
+ }
+]

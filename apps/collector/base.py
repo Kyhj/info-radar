@@ -48,11 +48,15 @@ class FetchResult:
 
 
 def build_client(transport: httpx.BaseTransport | None = None) -> httpx.Client:
-    """生产与测试共用工厂：测试经 transport=MockTransport 注入，不改生产代码（细化 §2.7）。"""
+    """生产与测试共用工厂：测试经 transport=MockTransport 注入，不改生产代码（细化 §2.7）。
+
+    follow_redirects：http→https、feedburner 等重定向是常态（arXiv 实测 301），不跟即失败。
+    """
     return httpx.Client(
         timeout=FETCH_TIMEOUT_SECONDS,
         headers={"User-Agent": USER_AGENT},
         transport=transport,
+        follow_redirects=True,
     )
 
 

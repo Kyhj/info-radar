@@ -16,18 +16,6 @@ def test_unknown_source_friendly_exit(capsys):
 
 
 @pytest.mark.django_db
-def test_fetch_skips_non_rss_types(capsys):
-    """M0 边界：api 类型源不接（M1-T3），跳过不报错（arXiv 不混入 type 分派）。"""
-    section = Section.objects.create(slug="ai", name="AI 情报")
-    Source.objects.create(
-        section=section, name="arXiv", type="api", url="http://e.com/api",
-        parser="arxiv_atom", enabled=True)
-    call_command("fetch", "--once")
-    out = capsys.readouterr().out
-    assert "跳过" in out and "arXiv" in out
-
-
-@pytest.mark.django_db
 def test_unknown_section_friendly_exit():
     """M0 评审遗留：--section 未知 slug → 友好提示退出，非 traceback。"""
     with pytest.raises(CommandError) as ei:
