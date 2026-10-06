@@ -88,7 +88,8 @@ def test_bad_item_does_not_kill_batch(ai_models):
     """评审 Important#1：单条坏数据不炸整批——坏端口 URL / 超长标题跳过并记日志，好条目照常入库。"""
     section, source = ai_models
     result = ingest(section, source, [
-        _raw("http://e.com:badport/x"),                # netloc 端口非数字 → urlsplit.port ValueError
+        # netloc 端口非数字 → urlsplit.port ValueError
+        _raw("http://e.com:badport/x"),
         _raw("http://e.com/long-title", "标" * 600),   # title 超 CharField(512) → DataError
         _raw("http://e.com/good"),
     ])

@@ -88,6 +88,10 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # ---- 版块配置（加载器唯一读 YAML 的地方；测试经 base_dir 参数注入临时目录）----
 INFORADAR_SECTIONS_DIR = BASE_DIR / "config" / "sections"
 
+# ---- 采集运行常量 ----
+INFORADAR_MIN_REQUEST_INTERVAL = int(
+    os.environ.get("INFORADAR_MIN_REQUEST_INTERVAL", "3"))  # 每源最小请求间隔（秒，礼貌限速）
+
 # ---- 外部服务与渠道（业务模块只从 settings 读，不直接碰 os.environ）----
 ELASTICSEARCH_URL = os.environ.get("ELASTICSEARCH_URL", "http://host.docker.internal:9200")
 LLM_API_KEY = os.environ.get("LLM_API_KEY", "")

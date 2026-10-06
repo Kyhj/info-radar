@@ -88,7 +88,8 @@ def test_duplicate_source_name(section_dir):
     p = section_dir / "ai" / "sources.yaml"
     p.write_text(
         p.read_text(encoding="utf-8")
-        + "\n  - name: 量子位\n    type: rss\n    url: https://e.com/dup\n    interval_minutes: 30\n",
+        + "\n  - name: 量子位\n    type: rss\n    url: https://e.com/dup\n"
+          "    interval_minutes: 30\n",
         encoding="utf-8")
     with pytest.raises(SectionConfigError) as ei:
         load_section("ai", base_dir=section_dir)
