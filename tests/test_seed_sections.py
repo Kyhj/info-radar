@@ -34,10 +34,11 @@ def test_first_seed_inserts_all(ai_cfg):
     assert report.sources_added == [s["name"] for s in ai_cfg.sources]
     assert Section.objects.count() == 1
     assert Source.objects.count() == len(ai_cfg.sources)
-    src = Source.objects.get(name="机器之心")
+    src = Source.objects.get(name="量子位")
     assert src.section.slug == "ai"
     assert src.enabled is True  # 插入时 enabled 取 YAML 值
-    assert src.weight == Decimal("1.40")
+    assert Source.objects.get(name="机器之心").enabled is False  # T1 已验证失效，YAML 值为 false
+    assert src.weight == Decimal("1.20")
 
 
 @pytest.mark.django_db

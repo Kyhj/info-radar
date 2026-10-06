@@ -104,11 +104,18 @@ def load_section(slug: str, base_dir=None) -> SectionConfig:
     if not isinstance(sources, list):
         raise SectionConfigError(
             _err("sources.yaml", _line(_node(src_node, "sources")), "sources 必须是列表"))
+    seen_names: set = set()
     for i, s in enumerate(sources):
         if not isinstance(s, dict) or not s.get("name") or not s.get("url"):
             raise SectionConfigError(_err(
                 "sources.yaml", _line(_node(src_node, "sources", i)),
                 "每个信源必须带 name 与 url"))
+        name = s["name"]
+        if name in seen_names:
+            raise SectionConfigError(_err(
+                "sources.yaml", _line(_node(src_node, "sources", i, "name")),
+                f"信源名 {name!r} 在版块内重复（seed 以 name 为身份键）"))
+        seen_names.add(name)
         stype = s.get("type")
         if stype not in VALID_SOURCE_TYPES:
             raise SectionConfigError(_err(

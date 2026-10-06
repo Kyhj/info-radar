@@ -12,7 +12,8 @@ sources:
     url: https://www.jiqizhixin.com/rss
     interval_minutes: 30
     weight: 1.4
-    enabled: true
+    enabled: false
+    note: /rss 已失效（302→数据服务页，2026-10-06 验证），待换源
 
   - name: 量子位
     type: rss
@@ -56,17 +57,18 @@ sources:
 
   - name: Anthropic News
     type: rss
-    url: https://www.anthropic.com/rss.xml   # URL 待验证
+    url: https://www.anthropic.com/rss.xml
     interval_minutes: 60
     weight: 1.6
     enabled: false
+    note: rss.xml 已失效（404，2026-10-06 验证），DeepMind blog 顶替
 
   - name: Google DeepMind Blog
     type: rss
-    url: https://deepmind.google/blog/rss.xml   # URL 待验证
+    url: https://deepmind.google/blog/rss.xml   # 2026-10-06 验证 200 真实 RSS（Anthropic 失效后备）
     interval_minutes: 60
     weight: 1.5
-    enabled: false
+    enabled: true
 
   - name: HuggingFace Blog
     type: rss
@@ -149,7 +151,7 @@ sources:
 
   - name: 少数派 · AI 主题
     type: rss
-    url: https://sspai.com/tag/AI/feed   # URL 待验证
+    url: https://sspai.com/tag/AI/feed   # 已失效（返回 HTML 非 feed，2026-10-06 验证）
     interval_minutes: 120
     weight: 0.9
     enabled: false

@@ -83,6 +83,19 @@ def test_api_source_missing_parser(section_dir):
     assert "parser" in str(ei.value)
 
 
+def test_duplicate_source_name(section_dir):
+    """M0 评审遗留：source.name 版块内重复（seed 以 name 为身份键）→ 报错带定位。"""
+    p = section_dir / "ai" / "sources.yaml"
+    p.write_text(
+        p.read_text(encoding="utf-8")
+        + "\n  - name: 量子位\n    type: rss\n    url: https://e.com/dup\n    interval_minutes: 30\n",
+        encoding="utf-8")
+    with pytest.raises(SectionConfigError) as ei:
+        load_section("ai", base_dir=section_dir)
+    msg = str(ei.value)
+    assert "量子位" in msg and "[sources.yaml" in msg
+
+
 # TC-M0-31：三种坏例的报错信息都含 [文件名 与 第 N 行
 @pytest.mark.parametrize(
     "filename, mutate",
