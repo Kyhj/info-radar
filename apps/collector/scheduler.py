@@ -7,6 +7,7 @@ import logging
 from datetime import timedelta
 
 from django.db import close_old_connections
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.catalog.models import Source
@@ -47,14 +48,18 @@ def _default_submit(fn, source_id: int) -> None:
 
 
 def scan_due_sources(now=None, submit=None) -> list[int]:
-    """扫到期源（enabled × 版块 enabled × next_run_at 到期）逐个认领提交；返回已提交 id。"""
+    """扫到期源（enabled × 版块 enabled × next_run_at 到期）逐个认领提交；返回已提交 id。
+
+    next_run_at 为 NULL（seed 出来从未抓过）视为立即到期——否则新部署永远不进第一轮。
+    """
+    close_old_connections()  # 长驻线程入口；MySQL 重启后自愈（防坑 #9）
     now = now or timezone.now()
     submit = submit or _default_submit
     submitted = []
     due = Source.objects.filter(
-        enabled=True, section__enabled=True, next_run_at__lte=now,
-    ).select_related("section")
-    for source in due:
+        enabled=True, section__enabled=True,
+    ).filter(Q(next_run_at__lte=now) | Q(next_run_at__isnull=True))
+    for source in due.select_related("section"):
         if not claim_source(source):
             logger.info("跳过被抢先的源：%s", source.name)
             continue

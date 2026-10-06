@@ -13,6 +13,15 @@ from apps.collector.runner import backoff_delay, fetch_source
 from apps.collector.scheduler import claim_source, scan_due_sources
 
 
+@pytest.fixture(autouse=True)
+def _no_connection_close(monkeypatch):
+    """scan 入口的 close_old_connections 会关掉 pytest 事务内的连接（CONN_MAX_AGE=0）；
+    单测一律替换为 no-op，生产行为由 test_scan_refreshes_stale_db_connection 钉住。"""
+    from apps.collector import scheduler as sched
+
+    monkeypatch.setattr(sched, "close_old_connections", lambda: None)
+
+
 @pytest.fixture
 def env(db):
     section = Section.objects.create(slug="ai", name="AI 情报")
@@ -142,3 +151,30 @@ def test_not_modified_resets_failures(env):
     assert src.consecutive_failures == 0
     assert src.backoff_until is None
     assert src.next_run_at > timezone.now()
+
+
+@pytest.mark.django_db
+def test_seeded_sources_without_next_run_at_are_due(db):
+    """C1 回归：seed 出的源 next_run_at=NULL（从未抓过）→ 首轮扫描即到期（否则新部署永远不抓）。"""
+    from apps.collector.core import load_section
+    from apps.collector.core.seed import sync_section
+
+    cfg = load_section("ai")
+    sync_section(cfg)
+    enabled = Source.objects.filter(enabled=True, section__enabled=True).count()
+    assert enabled > 0
+    submitted = scan_due_sources(submit=lambda fn, sid: None)
+    assert sorted(submitted) == sorted(
+        Source.objects.filter(enabled=True, section__enabled=True)
+        .values_list("id", flat=True))
+
+
+@pytest.mark.django_db
+def test_scan_refreshes_stale_db_connection(env, monkeypatch):
+    """I2 回归：scan 是长驻线程，入口必须 close_old_connections（MySQL 重启自愈）。"""
+    from apps.collector import scheduler as sched
+
+    called = []
+    monkeypatch.setattr(sched, "close_old_connections", lambda: called.append(1))
+    scan_due_sources(submit=lambda fn, sid: None)
+    assert called == [1]
