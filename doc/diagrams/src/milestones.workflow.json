@@ -1,0 +1,167 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "里程碑推进顺序",
+    "output": "doc/diagrams/milestones.workflow.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "mvp",
+      "label": "v0.5 · MVP（信息进得来，看得见）"
+    },
+    {
+      "id": "v10",
+      "label": "v1.0（主动触达 + 个人痕迹）"
+    }
+  ],
+  "phases": [
+    {
+      "id": "pmvp",
+      "label": "M0 → M3",
+      "fromCol": 0,
+      "toCol": 3
+    },
+    {
+      "id": "pv1",
+      "label": "M4 → M5",
+      "fromCol": 4,
+      "toCol": 5
+    }
+  ],
+  "mainPath": [
+    "m0",
+    "m1",
+    "m2",
+    "m3",
+    "accept",
+    "m4",
+    "m5"
+  ],
+  "nodes": [
+    {
+      "id": "m0",
+      "lane": "mvp",
+      "col": 0,
+      "width": 140,
+      "type": "backend",
+      "label": "M0 骨架+最小闭环",
+      "sublabel": "七模型/seed/fetch",
+      "tag": "1天"
+    },
+    {
+      "id": "m1",
+      "lane": "mvp",
+      "col": 1,
+      "width": 140,
+      "type": "backend",
+      "label": "M1 抓取闭环",
+      "sublabel": "采集/判重三件套/调度",
+      "tag": "1~2天"
+    },
+    {
+      "id": "m2",
+      "lane": "mvp",
+      "col": 2,
+      "width": 140,
+      "type": "cloud",
+      "label": "M2 LLM 管道",
+      "sublabel": "结构化输出/队列/热度",
+      "tag": "1~2天"
+    },
+    {
+      "id": "m3",
+      "lane": "mvp",
+      "col": 3,
+      "width": 140,
+      "type": "frontend",
+      "label": "M3 看板+API+搜索",
+      "sublabel": "init_es/三端点/HTMX",
+      "tag": "2~3天"
+    },
+    {
+      "id": "accept",
+      "lane": "mvp",
+      "col": 4,
+      "width": 140,
+      "type": "security",
+      "label": "MVP 验收",
+      "sublabel": "prod 72h · 八条标准"
+    },
+    {
+      "id": "m4",
+      "lane": "v10",
+      "col": 4,
+      "width": 140,
+      "type": "messagebus",
+      "label": "M4 日报推送",
+      "sublabel": "digest/飞书/PushLog",
+      "tag": "1天"
+    },
+    {
+      "id": "m5",
+      "lane": "v10",
+      "col": 5,
+      "width": 140,
+      "type": "frontend",
+      "label": "M5 体验包",
+      "sublabel": "收藏/源健康/源管理",
+      "tag": "2~3天"
+    }
+  ],
+  "edges": [
+    {
+      "from": "m0",
+      "to": "m1",
+      "label": "干净数据",
+      "variant": "emphasis"
+    },
+    {
+      "from": "m1",
+      "to": "m2",
+      "label": "持续入库"
+    },
+    {
+      "from": "m2",
+      "to": "m3",
+      "label": "可读可搜"
+    },
+    {
+      "from": "m3",
+      "to": "accept",
+      "label": "5 分钟/天",
+      "variant": "emphasis"
+    },
+    {
+      "from": "accept",
+      "to": "m4",
+      "label": "tag v0.5"
+    },
+    {
+      "from": "m4",
+      "to": "m5",
+      "label": "日报到手",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "顺序的内在逻辑",
+      "items": [
+        "M0 证明数据能进库 → M1 持续干净地进 → M2 变得可读 → M3 看得见",
+        "前一程的产物是后一程的原料，不允许跳程"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "验收门",
+      "items": [
+        "每程收尾：pytest 全绿 + ruff + 验收自查 + 所有者提交打 tag",
+        "MVP 验收必须 prod 形态连续 72h，与开发形态分开验"
+      ]
+    }
+  ]
+}

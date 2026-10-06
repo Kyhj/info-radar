@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "条目状态机（Item.status）",
+    "output": "doc/diagrams/item-status.lifecycle.html",
+    "viewBox": [1060, 620],
+    "locale": "zh-CN",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    { "id": "main", "label": "主流程" },
+    { "id": "retry", "label": "自动重试（调用级失败）" },
+    { "id": "review", "label": "人工介入（内容级失败）" }
+  ],
+  "states": [
+    { "id": "pending", "type": "start", "label": "llm_pending", "sublabel": "ingest 落库直通", "lane": "main", "col": 0, "step": "01" },
+    { "id": "processing", "type": "active", "label": "processing", "sublabel": "SKIP LOCKED 认领 ×10", "lane": "main", "col": 1, "step": "02" },
+    { "id": "processed", "type": "success", "label": "processed", "sublabel": "写回 + 热度 + 写 ES", "lane": "main", "col": 3, "step": "03", "tag": "终态" },
+    { "id": "llm_failed", "type": "failure", "label": "llm_failed", "sublabel": "超时 / 网络异常", "lane": "retry", "col": 0, "tag": "≤3 次自动重拾" },
+    { "id": "human_review", "type": "failure", "label": "human_review", "sublabel": "内容不过校验", "lane": "review", "col": 1, "tag": "不丢弃" }
+  ],
+  "transitions": [
+    { "id": "t-claim", "from": "pending", "to": "processing", "label": "消费循环认领", "variant": "emphasis", "route": "straight", "labelAt": [200, 202] },
+    { "id": "t-pass", "from": "processing", "to": "processed", "label": "Pydantic 校验通过", "variant": "emphasis" },
+    { "id": "t-http", "from": "processing", "to": "llm_failed", "label": "调用异常", "variant": "security", "route": "drop", "labelAt": [250, 224] },
+    { "id": "t-retry", "from": "llm_failed", "to": "pending", "label": "下轮自动重拾", "variant": "emphasis", "route": "left-channel" },
+    { "id": "t-review", "from": "processing", "to": "human_review", "label": "修复重试 2 次仍败", "variant": "security", "route": "drop" },
+    { "id": "t-manual", "from": "human_review", "to": "pending", "label": "process --retry 重跑", "variant": "dashed", "route": "bottom-channel" },
+    { "id": "t-stale", "from": "processing", "to": "pending", "label": "滞留 >10min 重置", "variant": "dashed", "route": "top-channel" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "主流程", "items": [
+      "llm_pending → processing → processed 是唯一主线",
+      "processed 之后由热度 worker 每小时重算 heat，状态不再变化"
+    ] },
+    { "dot": "rose", "title": "失败分级", "items": [
+      "调用级失败挂 llm_failed，worker 下轮自动重拾，≤3 次后留在原地等人管",
+      "内容级失败挂 human_review，原始返回写日志，process --retry 人工重跑",
+      "processing 滞留 >10min 视为僵尸，扫描 job 重置回 llm_pending"
+    ] },
+    { "dot": "orange", "title": "v1.x 预留", "items": [
+      "new（初次入库待粗筛）状态在 M2 关闭粗筛后不启用，v1.x 开粗筛时再引入"
+    ] }
+  ]
+}

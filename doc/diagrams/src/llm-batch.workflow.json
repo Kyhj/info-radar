@@ -1,0 +1,46 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "LLM 单批处理（消费循环一轮）",
+    "output": "doc/diagrams/llm-batch.workflow.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    { "id": "main", "label": "消费循环（worker 线程）" },
+    { "id": "exc", "label": "失败分支", "variant": "exception" }
+  ],
+  "mainPath": ["wake", "claim", "assemble", "call", "validate", "writeback"],
+  "nodes": [
+    { "id": "wake", "lane": "main", "col": 0, "type": "messagebus", "label": "每 30s 醒来", "sublabel": "常驻消费循环" },
+    { "id": "claim", "lane": "main", "col": 1, "width": 100, "type": "backend", "label": "认领 ×10", "sublabel": "SKIP LOCKED" },
+    { "id": "assemble", "lane": "main", "col": 2, "width": 110, "type": "backend", "label": "组装请求", "sublabel": "prompt + taxonomy" },
+    { "id": "call", "lane": "main", "col": 3, "type": "cloud", "label": "调用 LLM", "sublabel": "JSON mode · 超时 30s" },
+    { "id": "validate", "lane": "main", "col": 4, "type": "security", "label": "Pydantic 校验", "sublabel": "逐条对齐 index" },
+    { "id": "writeback", "lane": "main", "col": 5, "width": 140, "type": "database", "label": "写回 + 记账 + 写 ES", "sublabel": "heat → processed" },
+    { "id": "httpfail", "lane": "exc", "col": 3, "type": "security", "label": "llm_failed", "sublabel": "下轮自动重拾 ≤3 次" },
+    { "id": "reviewfail", "lane": "exc", "col": 5, "type": "security", "label": "human_review", "sublabel": "--retry 重跑" }
+  ],
+  "edges": [
+    { "from": "wake", "to": "claim", "variant": "emphasis" },
+    { "from": "claim", "to": "assemble" },
+    { "from": "assemble", "to": "call" },
+    { "from": "call", "to": "validate" },
+    { "from": "validate", "to": "writeback", "label": "全过", "variant": "emphasis" },
+    { "from": "call", "to": "httpfail", "label": "HTTP 异常 / 超时", "role": "error" },
+    { "from": "validate", "to": "reviewfail", "label": "修复重试 ≤2 次仍失败", "role": "error" },
+    { "from": "validate", "to": "call", "label": "附校验错误修复性重试", "variant": "dashed", "route": "up-channel" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "成本口径", "items": [
+      "一次 10 条写死（成本与限速平衡点），正文截 4k 字符",
+      "只记账不拦截：LLMUsage 写 tokens/成本，红线护栏 MVP 不做"
+    ] },
+    { "dot": "rose", "title": "失败分级", "items": [
+      "调用级失败 → llm_failed，worker 下轮自动重拾（≤3 次）",
+      "内容级失败 → human_review，绝不静默丢弃",
+      "批内单条失败只影响该条，其余照常写回"
+    ] }
+  ]
+}

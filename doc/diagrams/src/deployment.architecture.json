@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "InfoRadar 部署组件图",
+    "output": "doc/diagrams/deployment.architecture.html",
+    "viewBox": [1240, 700],
+    "locale": "zh-CN",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "browser", "type": "external", "label": "浏览器", "sublabel": "本机使用", "pos": [40, 166], "size": [120, 60] },
+    { "id": "web", "type": "frontend", "label": "inforadar-web 容器", "sublabel": "runserver / waitress :8000", "pos": [260, 166], "size": [200, 72] },
+    { "id": "net", "type": "messagebus", "label": "host.docker.internal", "sublabel": "宿主机网络通道", "pos": [540, 285], "size": [170, 60] },
+    { "id": "worker", "type": "backend", "label": "inforadar-worker 容器", "sublabel": "runworker · APScheduler", "pos": [260, 420], "size": [200, 72] },
+    { "id": "mysql", "type": "database", "label": "MySQL 8.0.35", "sublabel": "复用容器 · 唯一事实源", "pos": [800, 60], "size": [160, 62] },
+    { "id": "es", "type": "database", "label": "Elasticsearch 7.13.4", "sublabel": "复用容器 · IK 已装", "pos": [800, 170], "size": [160, 62] },
+    { "id": "kibana", "type": "external", "label": "Kibana 7.13.4", "sublabel": "开发期调试 ES", "pos": [800, 280], "size": [160, 56] },
+    { "id": "sources", "type": "external", "label": "RSS / API 信源", "sublabel": "机器之心/量子位/HN…", "pos": [1060, 60], "size": [150, 60] },
+    { "id": "llm", "type": "cloud", "label": "DeepSeek API", "sublabel": "OpenAI 兼容接口", "pos": [1060, 380], "size": [150, 60] },
+    { "id": "feishu", "type": "external", "label": "飞书机器人", "sublabel": "自定义 Webhook", "pos": [1060, 540], "size": [150, 60] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Docker 宿主机（TZ=Asia/Shanghai）", "wraps": ["web", "worker", "net", "mysql", "es", "kibana"], "pad": 22 }
+  ],
+  "connections": [
+    { "from": "browser", "to": "web", "label": "localhost:8000", "variant": "emphasis" },
+    { "from": "web", "to": "net", "label": "读写条目 / 搜索" },
+    { "from": "worker", "to": "net", "label": "落库 / 索引同步", "fromSide": "top", "toSide": "bottom" },
+    { "from": "net", "to": "mysql", "label": "3306", "labelAt": [770, 150] },
+    { "from": "net", "to": "es", "label": "9200", "labelAt": [790, 250] },
+    { "from": "worker", "to": "sources", "label": "httpx 限速抓取", "variant": "dashed", "fromSide": "right", "toSide": "top", "via": [[990, 456], [990, 30], [1135, 30]], "labelAt": [990, 246] },
+    { "from": "worker", "to": "llm", "label": "OpenAI 兼容 SDK", "variant": "dashed", "fromSide": "bottom", "toSide": "left", "via": [[360, 622], [1010, 622], [1010, 410]] },
+    { "from": "worker", "to": "feishu", "label": "M4 起 · 卡片推送", "variant": "dashed", "fromSide": "left", "toSide": "bottom", "via": [[220, 456], [220, 660], [1135, 660]] }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "运行形态", "items": [
+      "开发 = docker compose up（runserver + dev 设置）",
+      "生产 = docker compose -f docker-compose.yml up -d（waitress + prod）"
+    ] },
+    { "dot": "emerald", "title": "进程协作", "items": [
+      "web 与 worker 无直接通信，协作全靠 MySQL 状态",
+      "Kibana 直连 ES 做开发期调试，不进生产链路"
+    ] },
+    { "dot": "orange", "title": "复用与预留", "items": [
+      "MySQL / ES / Kibana 复用现有容器，零新增成本",
+      "redis / rabbitmq 现阶段不接入，是 v2.0 的现成迁移路径"
+    ] }
+  ]
+}

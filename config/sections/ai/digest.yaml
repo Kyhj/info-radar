@@ -1,6 +1,6 @@
 # ============================================
 # AI 版块 · 推送计划（七件套之七）
-# channels 候选: wechat(Server酱) | email | telegram
+# channels 候选: feishu(自定义机器人 Webhook) | email | telegram
 # ============================================
 
 daily:
@@ -9,7 +9,7 @@ daily:
   window_hours: 24
   min_importance: 4            # 重要度 ≥4 才进日报
   max_items: 15
-  channels: [wechat]
+  channels: [feishu]
   title_template: "AI 情报日报 · {date}"
   lead_intro: true             # LLM 生成"今日导读"段
 

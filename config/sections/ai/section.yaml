@@ -21,5 +21,5 @@ heat:
 
 # ---- 处理参数 ----
 processing:
-  rule_prefilter: true      # 规则粗筛开关（入 LLM 队列前过滤明显水文）
+  rule_prefilter: false     # 规则粗筛开关（入 LLM 队列前过滤明显水文）；MVP 关闭全量过 LLM，20 源全量前再开（版本计划 §4/§6）
   content_max_chars: 4000   # 送 LLM 的正文截断长度

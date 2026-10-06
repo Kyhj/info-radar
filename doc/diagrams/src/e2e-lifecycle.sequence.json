@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "一条信息的生命周期（端到端）",
+    "output": "doc/diagrams/e2e-lifecycle.sequence.html",
+    "viewBox": [1060, 640],
+    "column_fit": "spread",
+    "locale": "zh-CN",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    { "id": "source", "type": "external", "label": "信源", "sublabel": "RSS / API" },
+    { "id": "collector", "type": "backend", "label": "采集器", "sublabel": "worker · collector" },
+    { "id": "ingest", "type": "backend", "label": "ingest", "sublabel": "去重落库" },
+    { "id": "mysql", "type": "database", "label": "MySQL 8", "sublabel": "唯一事实源" },
+    { "id": "loop", "type": "backend", "label": "消费循环", "sublabel": "worker · 30s/轮" },
+    { "id": "llm", "type": "cloud", "label": "DeepSeek", "sublabel": "OpenAI 兼容" },
+    { "id": "es", "type": "database", "label": "Elasticsearch", "sublabel": "IK 分词 · 派生索引" },
+    { "id": "web", "type": "frontend", "label": "看板 / API", "sublabel": "web 进程 :8000" }
+  ],
+  "messages": [
+    { "id": "fetch", "from": "source", "to": "collector", "y": 160, "label": "HTTP 拉取（真实 UA · 限速 · etag 协商）" },
+    { "id": "hand-off", "from": "collector", "to": "ingest", "y": 190, "label": "RawItem 列表（★采集器不落库）", "variant": "emphasis" },
+    { "id": "hash-lookup", "from": "ingest", "to": "mysql", "y": 220, "label": "URL 归一化查 url_hash" },
+    { "id": "hit-check", "from": "mysql", "to": "ingest", "y": 250, "label": "命中判定", "variant": "return" },
+    { "id": "insert", "from": "ingest", "to": "mysql", "y": 280, "label": "新条目落库 → llm_pending", "variant": "emphasis" },
+    { "id": "claim", "from": "loop", "to": "mysql", "y": 310, "label": "认领 llm_pending ×10（SKIP LOCKED）" },
+    { "id": "llm-call", "from": "loop", "to": "llm", "y": 340, "label": "批量请求（prompt + taxonomy + 正文 4k）" },
+    { "id": "llm-resp", "from": "llm", "to": "loop", "y": 370, "label": "JSON 数组", "variant": "return" },
+    { "id": "writeback", "from": "loop", "to": "mysql", "y": 400, "label": "写回摘要/分类/星级/relevant · heat → processed", "variant": "emphasis" },
+    { "id": "review", "from": "loop", "to": "mysql", "y": 430, "label": "校验重试仍败 → human_review", "variant": "dashed" },
+    { "id": "es-sync", "from": "loop", "to": "es", "y": 460, "label": "同步索引（失败 → 内存重试清单）", "variant": "dashed" },
+    { "id": "read-db", "from": "web", "to": "mysql", "y": 490, "label": "查询服务（默认滤 relevant=false 与重复）" },
+    { "id": "search", "from": "web", "to": "es", "y": 520, "label": "搜索（ES 挂 → 友好提示，列表走 MySQL）" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "采集 → 入库", "items": [
+      "采集器只采集，落库必经 pipeline.ingest",
+      "URL 重复跳过计数，标题相似挂 duplicate_of 留库"
+    ] },
+    { "dot": "emerald", "title": "LLM 处理", "items": [
+      "全局串行限速：一次 10 条、正文截 4k",
+      "失败分级：调用异常自动重拾，内容不过校验进 human_review"
+    ] },
+    { "dot": "orange", "title": "呈现", "items": [
+      "MySQL 是唯一事实源，ES 是派生索引层",
+      "看板列表走 MySQL；搜索走 ES，挂了只降级搜索"
+    ] }
+  ]
+}

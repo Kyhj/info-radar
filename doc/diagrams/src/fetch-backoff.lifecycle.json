@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "采集调度与退避状态机",
+    "output": "doc/diagrams/fetch-backoff.lifecycle.html",
+    "viewBox": [1060, 620],
+    "locale": "zh-CN",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    { "id": "main", "label": "调度循环（runworker）" },
+    { "id": "backoff", "label": "退避" },
+    { "id": "off", "label": "禁用" }
+  ],
+  "states": [
+    { "id": "idle", "type": "start", "label": "待调度", "sublabel": "enabled · next_run_at 到期", "lane": "main", "col": 0, "step": "01" },
+    { "id": "running", "type": "active", "label": "抓取中", "sublabel": "线程池 ≤5 · 1req/3s", "lane": "main", "col": 1, "step": "02" },
+    { "id": "waiting", "type": "waiting", "label": "退避中", "sublabel": "2^n × interval · ≤24h", "width": 140, "lane": "backoff", "col": 0, "tag": "指数退避" },
+    { "id": "disabled", "type": "failure", "label": "已禁用", "sublabel": "连续失败 ≥5", "width": 140, "lane": "off", "col": 2, "tag": "M5 醒目提示" }
+  ],
+  "transitions": [
+    { "id": "t-due", "from": "idle", "to": "running", "label": "每分钟扫描", "variant": "emphasis", "route": "straight", "labelAt": [171, 122] },
+    { "id": "t-ok", "from": "running", "to": "idle", "label": "成功 / 304 清零", "route": "bottom-channel", "labelAt": [230, 205] },
+    { "id": "t-fail", "from": "running", "to": "waiting", "label": "失败 failures+1", "variant": "security", "route": "drop", "labelAt": [395, 220] },
+    { "id": "t-retry", "from": "waiting", "to": "running", "label": "退避到期重试", "labelAt": [420, 250] },
+    { "id": "t-disable", "from": "waiting", "to": "disabled", "label": "连续失败 ≥5", "variant": "security", "route": "drop" },
+    { "id": "t-enable", "from": "disabled", "to": "idle", "label": "手动启用", "variant": "dashed", "route": "bottom-channel" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "调度设计", "items": [
+      "调度依据是 DB 里的 next_run_at，进程重启调度不丢",
+      "BackgroundScheduler 只注册一个每分钟扫描 job，到期源提交线程池"
+    ] },
+    { "dot": "rose", "title": "失败治理", "items": [
+      "退避封顶 24h，坏源不会被打爆",
+      "连续 5 次失败自动禁用；M5 起看板横幅醒目提示，不再悄悄挂两周",
+      "304 not_modified 记 FetchLog，不产生条目；手动启用见 Admin / M5 源管理页"
+    ] }
+  ]
+}
