@@ -23,6 +23,27 @@ def _no_connection_close(monkeypatch):
     monkeypatch.setattr(proc, "close_old_connections", lambda: None)
 
 
+@pytest.fixture(autouse=True)
+def _es_stub(monkeypatch):
+    """M3-T2 起写回会同步 ES：本文件不测 ES，一律换成哑 client 防 REAL 写入。"""
+    from apps.pipeline import es_sync
+
+    class _NoopIndices:
+        def exists(self, index):
+            return False
+
+        def create(self, index, body):
+            pass
+
+    class _NoopES:
+        indices = _NoopIndices()
+
+        def index(self, index, id, body):
+            pass
+
+    monkeypatch.setattr(es_sync, "get_client", lambda: _NoopES())
+
+
 def make_item(section, source, title, snip="正文内容", **kw):
     defaults = dict(
         section=section, source=source, url=f"http://e.com/{title}", url_hash=f"h-{title}",

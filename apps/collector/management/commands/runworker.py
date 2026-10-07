@@ -1,8 +1,8 @@
 """常驻 worker（M1-T6 重写）：APScheduler 每 60s 扫描到期源 → 线程池抓取。
 
 job 全表（细化 §5.6）：scan(60s, M1) / consume(30s, M2) / heat(每小时, M2) /
-digest(08:00, M4) / cleanup(03:30, M5)。调度依据在 DB（Source.next_run_at），
-进程重启不丢——重启后第一轮扫描自动接住到期源。
+es 重投(60s, M3) / digest(08:00, M4) / cleanup(03:30, M5)。调度依据在 DB
+（Source.next_run_at），进程重启不丢——重启后第一轮扫描自动接住到期源。
 """
 from threading import Event
 
@@ -12,12 +12,13 @@ from django.conf import settings
 from django.core.management.base import BaseCommand
 
 from apps.collector.scheduler import scan_due_sources, set_scheduler
+from apps.pipeline.es_sync import flush_retry_set
 from apps.pipeline.heat import recompute_heat
 from apps.pipeline.processor import consume_once
 
 
 class Command(BaseCommand):
-    help = "常驻 worker：scan(60s) + LLM 消费(30s) + 热度重算(每小时)；M4/M5 续注册"
+    help = "常驻 worker：scan(60s) + LLM 消费(30s) + 热度重算(每小时) + ES 重投(60s)；M4/M5 续注册"
 
     def handle(self, *args, **options):
         scheduler = BackgroundScheduler(
@@ -33,10 +34,14 @@ class Command(BaseCommand):
         scheduler.add_job(
             recompute_heat, "cron", minute=0,
             max_instances=1, coalesce=True, misfire_grace_time=300)
+        # ES 写入失败重投（M3-T2）；重启丢失没关系，rebuild_es 兜底
+        scheduler.add_job(
+            flush_retry_set, "interval", seconds=60,
+            max_instances=1, coalesce=True, misfire_grace_time=30)
         set_scheduler(scheduler)
         scheduler.start()
         self.stdout.write(self.style.SUCCESS(
-            "worker 已启动：scan_due_sources 60s / consume_once 30s / recompute_heat 每小时"
+            "worker 已启动：scan 60s / consume 30s / heat 每小时 / ES 重投 60s"
             "（Ctrl-C 退出）"))
         try:
             Event().wait()  # 常驻；调度依据在 DB，被杀后重启自动恢复

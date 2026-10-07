@@ -3,7 +3,8 @@
 失败分级（§6.4 表）：解析失败/空批/HTTP 异常 = 请求级（LLMRequestError，消费循环置
 llm_failed 自动重拾）；单条字段错/category 越界 = 修复性重试 ≤2（错误串附回 prompt），
 仍败该条 human_review 其余照写。幻觉 index 忽略 + 日志。正文直接用 content_snip
-（ingest 已截 4000，定案 #8），组装时再按版块 content_max_chars 截一道。M2 期间不写 ES。
+（ingest 已截 4000，定案 #8），组装时再按版块 content_max_chars 截一道。
+写回 processed 后同步 ES（M3-T2 钩子）：失败进 es_sync.RETRY_SET，worker 60s 重投。
 """
 import logging
 from decimal import Decimal
@@ -15,7 +16,7 @@ from pydantic import ValidationError
 
 from apps.catalog.models import Item, LLMUsage, Section
 from apps.collector.core import SectionConfigError, load_section
-from apps.pipeline import llm, queue, schemas
+from apps.pipeline import es_sync, llm, queue, schemas
 from apps.pipeline.heat import compute_heat
 
 logger = logging.getLogger(__name__)
@@ -82,6 +83,7 @@ def process_batch(items: list[Item], cfg, now=None) -> None:
 
 def _write_back(items, results, half_life, now) -> None:
     """有效输出落字段：processed + LLM 五件套 + relevant + heat（relevant 不影响热度）。"""
+    pks = []
     for i, out in results.items():
         item = items[i]
         weight = ((item.source.weight if item.source_id else None)
@@ -93,6 +95,18 @@ def _write_back(items, results, half_life, now) -> None:
             importance=out.importance, entities=out.entities.model_dump(),
             relevant=out.relevant, heat_score=heat,
             status=Item.Status.PROCESSED, updated_at=now)
+        pks.append(item.pk)
+    _sync_es(pks)
+
+
+def _sync_es(pks: list[int]) -> None:
+    """processed → ES 钩子（细化 §7.2）：回库取新值写入；失败进内存重试清单。"""
+    for item in Item.objects.filter(pk__in=pks).select_related("section"):
+        try:
+            es_sync.index_item(item)
+        except Exception as e:
+            es_sync.RETRY_SET.add(item.pk)
+            logger.warning("ES 写入失败 %s 进重试清单：%s", item.pk, e)
 
 
 def consume_once(limit: int | None = None) -> int:

@@ -2,11 +2,18 @@
 
 ES 是派生层：只存七字段（item_id/section/title/summary_zh/category/importance/
 published_at），URL/heat/entities 不进——搜完拿 item_id 回 MySQL 取详情。
+同步失败进 RETRY_SET（内存清单），worker 每 60s flush 重投；重启丢失没关系，
+rebuild_es 从 MySQL 全量重建是终极兜底（定案：不建重试表）。
 """
 import logging
+from datetime import timedelta
 
 import elasticsearch
 from django.conf import settings
+from django.utils import timezone
+from elasticsearch import helpers
+
+from apps.catalog.models import Item
 
 logger = logging.getLogger(__name__)
 
@@ -65,3 +72,96 @@ def _check_mapping(es):
                        INDEX, "; ".join(bad))
     else:
         logger.info("ES 索引 %s 已存在，mapping 校验一致", INDEX)
+
+
+# ---- 写入（实时钩子与 rebuild 共用；TC-M3-19/25）----
+
+def _es_body(item: Item) -> dict:
+    """七字段 doc 体；published_at 转 ISO8601 字符串（ES date 类型）。"""
+    return {
+        "item_id": item.pk,
+        "section": item.section.slug,
+        "title": item.title,
+        "summary_zh": item.summary_zh,
+        "category": item.category,
+        "importance": item.importance,
+        "published_at": item.published_at.isoformat(),
+    }
+
+
+def index_item(item: Item) -> None:
+    """单条写入七字段。幂等：_id=item.pk，同 id 覆盖。调用方保证字段是库里的新值。"""
+    get_client().index(index=INDEX, id=item.pk, body=_es_body(item))
+
+
+# ---- 写入失败重试（worker 60s 重投；重启丢失靠 rebuild 兜底）----
+
+RETRY_SET: set[int] = set()
+
+
+def flush_retry_set() -> int:
+    """重投 RETRY_SET：成功或条目已消失则移出，仍失败留下轮。返回本轮落库条数。"""
+    done = 0
+    for pk in list(RETRY_SET):
+        try:
+            index_item(Item.objects.select_related("section").get(pk=pk))
+        except Item.DoesNotExist:
+            logger.info("ES 重试清单 %s 条目已消失，移出", pk)
+        except Exception as e:
+            logger.warning("ES 重投 %s 仍失败，留下轮：%s", pk, e)
+            continue
+        RETRY_SET.discard(pk)
+        done += 1
+    return done
+
+
+# ---- 搜索（看板与 API 共用；列表查询不走这里）----
+
+SEARCH_PAGE_SIZE = 20
+
+
+def search(q, section, days=30, category=None, page=1):
+    """ES 检索：q 命中 title+summary_zh，section/category/days 过滤，带高亮。
+
+    返回 {total, hits:[{item_id, highlight}]}；连接异常向上抛，由调用方降级。
+    """
+    filters = [{"term": {"section": section}}]
+    if category:
+        filters.append({"term": {"category": category}})
+    if days:
+        gte = (timezone.now() - timedelta(days=days)).isoformat()
+        filters.append({"range": {"published_at": {"gte": gte}}})
+    body = {
+        "query": {"bool": {
+            "must": [{"multi_match": {"query": q, "fields": ["title", "summary_zh"]}}],
+            "filter": filters,
+        }},
+        "highlight": {"fields": {"title": {}, "summary_zh": {}}},
+        "from": (page - 1) * SEARCH_PAGE_SIZE,
+        "size": SEARCH_PAGE_SIZE,
+    }
+    resp = get_client().search(index=INDEX, body=body)
+    return {
+        "total": resp["hits"]["total"]["value"],
+        "hits": [{"item_id": h["_source"]["item_id"],
+                  "highlight": h.get("highlight", {})} for h in resp["hits"]["hits"]],
+    }
+
+
+# ---- 全量重建（补账与自愈唯一手段）----
+
+def rebuild() -> int:
+    """删索引 → 重建 → MySQL 全量 processed 分批 bulk（helpers.bulk 默认 500/批）。
+
+    返回写入 doc 数（= MySQL processed 数，重复执行不翻倍——索引是删了重建的）。
+    """
+    init_index(force=True)
+    qs = (Item.objects.filter(status=Item.Status.PROCESSED).select_related("section")
+          .order_by("id")
+          .only("id", "title", "summary_zh", "category", "importance",
+                "published_at", "section"))
+    actions = ({"_op_type": "index", "_index": INDEX, "_id": it.pk, "_source": _es_body(it)}
+               for it in qs)
+    ok, _ = helpers.bulk(get_client(), actions)
+    logger.info("rebuild_es 完成：%d 条 processed 已重建入 ES", ok)
+    return ok
