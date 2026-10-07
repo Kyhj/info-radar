@@ -1,0 +1,102 @@
+"""批处理（M2-T4，细化 §6.5）：认领条目 → 组装 → LLM → 逐条校验 → 写回 + 记账。
+
+失败分级（§6.4 表）：解析失败/空批/HTTP 异常 = 请求级（LLMRequestError，消费循环置
+llm_failed 自动重拾）；单条字段错/category 越界 = 修复性重试 ≤2（错误串附回 prompt），
+仍败该条 human_review 其余照写。幻觉 index 忽略 + 日志。正文直接用 content_snip
+（ingest 已截 4000，定案 #8），组装时再按版块 content_max_chars 截一道。M2 期间不写 ES。
+"""
+import logging
+from decimal import Decimal
+
+from django.conf import settings
+from django.utils import timezone
+from pydantic import ValidationError
+
+from apps.catalog.models import Item, LLMUsage
+from apps.pipeline import llm, queue, schemas
+from apps.pipeline.heat import compute_heat
+
+logger = logging.getLogger(__name__)
+
+MAX_CALLS = 3  # 1 次正常 + 修复性重试 ≤2（§6.5：同一请求最多调 3 次 LLM）
+
+
+class LLMRequestError(llm.LLMError):
+    """请求级失败：LLM 返回非法 JSON / 空批——整批 llm_failed 自动重拾。"""
+
+
+def process_batch(items: list[Item], cfg, now=None) -> None:
+    """处理一批（同一版块）条目：写回 processed，修不好的置 human_review。
+
+    请求级失败抛 LLMRequestError 由调用方分级（消费循环 / process 命令共用）。
+    """
+    now = now or timezone.now()
+    max_chars = cfg.section.get("processing", {}).get("content_max_chars", 4000)
+    half_life = cfg.section["heat"]["half_life_hours"]
+    entries = [
+        {"index": i, "title": it.title, "content": (it.content_snip or "")[:max_chars]}
+        for i, it in enumerate(items)]
+    base_prompt = cfg.prompt
+    prompt = base_prompt
+    results: dict[int, schemas.LLMItemOut] = {}
+    for _call_no in range(MAX_CALLS):
+        raw = llm.complete_batch(entries, prompt, cfg.taxonomy)
+        _record_usage(items, len(entries))
+        try:
+            outs = schemas.parse_items(raw)
+        except ValueError as e:
+            raise LLMRequestError(f"LLM 返回无法解析的 JSON：{e}") from e
+        if not outs:
+            raise LLMRequestError("LLM 返回空 items")
+        errors: list[str] = []
+        for d in outs:
+            try:
+                out = schemas.LLMItemOut.model_validate(d)
+            except ValidationError as e:
+                idx = d.get("index") if isinstance(d, dict) else "?"
+                errors.append(f"index={idx}: {'; '.join(str(x['msg']) for x in e.errors())}")
+                continue
+            if not 0 <= out.index < len(items):
+                logger.warning("幻觉 index=%s 忽略（本批输入 %d 条）", out.index, len(items))
+                continue
+            if out.category not in cfg.taxonomy:
+                errors.append(
+                    f"index={out.index}: category {out.category!r} 不在版块分类体系内，"
+                    "必须从 taxonomy 给出的候选中选")
+                continue
+            results[out.index] = out  # 后次覆盖前次：修复轮的输出更可信
+        if not errors:
+            break
+        prompt = base_prompt + "\n\n上次输出存在以下错误，请修正：\n- " + "\n- ".join(errors)
+    _write_back(items, results, half_life, now)
+    missing = [it for i, it in enumerate(items) if i not in results]
+    if missing:
+        logger.warning("批内 %d 条缺失/未过校验，置 human_review", len(missing))
+        queue.mark_human_review(missing)
+
+
+def _write_back(items, results, half_life, now) -> None:
+    """有效输出落字段：processed + LLM 五件套 + relevant + heat（relevant 不影响热度）。"""
+    for i, out in results.items():
+        item = items[i]
+        weight = ((item.source.weight if item.source_id else None)
+                  or item.section.default_source_weight)
+        heat = compute_heat(weight=weight, importance=out.importance,
+                            published_at=item.published_at, half_life_hours=half_life, now=now)
+        Item.objects.filter(pk=item.pk).update(
+            hook=out.hook[:256], summary_zh=out.summary_zh, category=out.category,
+            importance=out.importance, entities=out.entities.model_dump(),
+            relevant=out.relevant, heat_score=heat,
+            status=Item.Status.PROCESSED, updated_at=now)
+
+
+def _record_usage(items, count: int) -> None:
+    """每次 LLM 调用记一行账（只记账不拦截）；tokens 读 llm.last_usage。"""
+    if not llm.last_usage:
+        return
+    p, c = llm.last_usage
+    cost = ((Decimal(p) * settings.LLM_PRICE_IN + Decimal(c) * settings.LLM_PRICE_OUT)
+            / Decimal(1_000_000)).quantize(Decimal("0.0001"))
+    LLMUsage.objects.create(
+        section=items[0].section, model=settings.LLM_MODEL,
+        prompt_tokens=p, completion_tokens=c, cost_cny=cost, items_count=count)

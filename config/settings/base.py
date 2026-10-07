@@ -1,5 +1,6 @@
 """所有环境共享的 Django 配置。密钥一律来自 .env（compose env_file 注入），不进 git。"""
 import os
+from decimal import Decimal
 from pathlib import Path
 
 import environ
@@ -101,6 +102,9 @@ LLM_API_KEY = os.environ.get("LLM_API_KEY", "")
 LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "")
 LLM_MODEL = os.environ.get("LLM_MODEL", "")
 LLM_DAILY_COST_LIMIT_CNY = float(os.environ.get("LLM_DAILY_COST_LIMIT_CNY", "3"))
+# 单价（元/百万 token）：现用智谱 glm-5.3-flash 常规价（0.8/2.8，2026-08）；换厂商改 .env
+LLM_PRICE_IN = Decimal(os.environ.get("LLM_PRICE_IN", "0.8"))
+LLM_PRICE_OUT = Decimal(os.environ.get("LLM_PRICE_OUT", "2.8"))
 INFORADAR_API_KEY = os.environ.get("INFORADAR_API_KEY", "")
 FEISHU_WEBHOOK_URL = os.environ.get("FEISHU_WEBHOOK_URL", "")
 SMTP_HOST = os.environ.get("SMTP_HOST", "")
