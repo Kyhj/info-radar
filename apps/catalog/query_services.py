@@ -30,7 +30,11 @@ SEARCH_DOWN = _SearchDown()
 def list_items(section, *, order="heat", category=None, source=None, min_importance=None,
                since=None, page=1, page_size=20, include_irrelevant=False):
     """信息流列表：processed + 默认滤 relevant=False 与 duplicate（include_irrelevant
-    只放行 relevant=False，duplicate 始终滤）。返回 {total, items}。"""
+    只放行 relevant=False，duplicate 始终滤）。返回 {total, items}。
+
+    卡片流 defer 大字段（content_snip/extra/entities 等，M3-T8）；详情走 get_item 取整行。
+    ponytail: 深翻 page×size >1000 时 OFFSET 变慢——MVP 量级不优化（定案），量级上来再Keyset。
+    """
     qs = Item.objects.filter(
         section=section, status=Item.Status.PROCESSED, duplicate_of__isnull=True)
     if not include_irrelevant:
@@ -48,6 +52,7 @@ def list_items(section, *, order="heat", category=None, source=None, min_importa
     total = qs.count()
     items = list(
         qs.select_related("source")
+        .defer("content_snip", "extra", "entities", "simhash", "deadline")
         .order_by(ORDERINGS.get(order, ORDERINGS["heat"]))[(page - 1) * page_size:page * page_size])
     return {"total": total, "items": items}
 
