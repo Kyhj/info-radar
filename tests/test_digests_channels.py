@@ -1,11 +1,13 @@
-"""推送渠道测试（M4-T3；TC-M4-06~09、15）。httpx 全 mock，无真实网络。"""
+"""推送渠道测试（M4-T3/T5；TC-M4-06~10、15）。httpx 全 mock，无真实网络。"""
 
 import django.db
 import httpx
 import pytest
 
 from apps.catalog.models import Digest, PushLog, Section
+from apps.digests.channels import email as email_mod
 from apps.digests.channels import feishu as feishu_mod
+from apps.digests.channels import telegram as telegram_mod
 
 
 @pytest.fixture
@@ -130,3 +132,36 @@ def test_concurrent_integrity_error_silently_skipped(env, post_log, monkeypatch)
     monkeypatch.setattr(PushLog.objects, "create", boom)
     assert feishu_mod.FeishuChannel().push(env) is None  # 不抛
     assert len(calls) == 1  # 请求已发（竞态窗口），记账让位给先到者
+
+
+# ---- M4-T5：空壳渠道与失败口径 ----
+
+@pytest.mark.django_db
+def test_stub_channels_raise_not_implemented(env):
+    """TC-M4-10：Email/Telegram 空壳 send 抛 NotImplementedError。"""
+    with pytest.raises(NotImplementedError):
+        email_mod.EmailChannel().send(env)
+    with pytest.raises(NotImplementedError):
+        telegram_mod.TelegramChannel().send(env)
+
+
+@pytest.mark.django_db
+def test_error_truncated_to_512(env, post_log):
+    """细则口径：PushLog.error = str(e)[:512]。"""
+    post_log(error=RuntimeError("x" * 2000))
+    log = feishu_mod.FeishuChannel().push(env)
+    assert len(log.error) == 512
+
+
+@pytest.mark.django_db
+def test_channel_failure_does_not_block_next_channel(env, post_log):
+    """失败不传染：渠道序列里前一个 failed，后续渠道照常发送（不影响本期推送）。"""
+    calls = post_log(FakeResp(code=0))
+
+    from apps.digests import builder
+    builder._push(env, {"channels": ["email", "feishu"]})
+
+    rows = {r.channel: r for r in PushLog.objects.all()}
+    assert rows["email"].status == PushLog.Status.FAILED
+    assert rows["feishu"].status == PushLog.Status.SENT
+    assert len(calls) == 1
