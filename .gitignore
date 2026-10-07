@@ -33,3 +33,6 @@ Thumbs.db
 
 # Node（效果图原型本地预览用，无则忽略）
 node_modules/
+
+# superpowers 执行工作区（ledger/briefs 脚手架，git 历史才是记录）
+.superpowers/
