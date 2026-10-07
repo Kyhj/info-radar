@@ -211,3 +211,33 @@ def test_lead_failure_not_fatal(env, monkeypatch):
     monkeypatch.setattr(llm_module, "complete_text", boom)
     digest = builder.build_digest("ai", dry_run=True, cfg=cfg)
     assert digest.lead == "" and "## 模型发布" in digest.content_md
+
+
+# ---- 终审 I1：no-op 重跑不烧 LLM ----
+
+def test_noop_rerun_skips_llm(env, mock_lead):
+    """同日已存在的重跑（含 force 但已推送被拒）→ 不调 LLM 直接返回。"""
+    section, source, cfg = env
+    _item(section, source, "入选A")
+    first = builder.build_digest("ai", cfg=cfg)
+    assert first is not None
+
+    mock_lead.clear()
+    assert builder.build_digest("ai", cfg=cfg) is None
+    assert mock_lead == []
+
+    PushLog.objects.create(digest=first, channel="feishu", status=PushLog.Status.SENT)
+    assert builder.build_digest("ai", cfg=cfg, force=True) is None
+    assert mock_lead == []
+
+
+# ---- 终审 I4（Minor 重判）：lead 超长钳制 ----
+
+def test_lead_clamped_to_512(env, monkeypatch):
+    """LLM 跑飞超长输出 → 钳到 512，不炸落库（MySQL 严格模式拒超长会连累整个日报）。"""
+    section, source, cfg = env
+    _item(section, source, "入选A")
+    monkeypatch.setattr(llm_module, "complete_text", lambda prompt: "长" * 600)
+
+    digest = builder.build_digest("ai", cfg=cfg)
+    assert len(digest.lead) == 512

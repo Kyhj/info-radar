@@ -84,22 +84,28 @@ def build_digest(section_slug: str, *, send: bool = False, force: bool = False,
     section = Section.objects.get(slug=section_slug)
     items = list(_select(section, daily))
     period_key = dj_tz.localtime().date().isoformat()
+
+    existing = None
+    if not dry_run:  # 幂等判定在前：no-op 重跑（误触发/重启补跑）不白烧 LLM
+        existing = Digest.objects.filter(
+            section=section, period=Digest.Period.DAILY, period_key=period_key).first()
+        if existing:
+            pushed = existing.push_logs.filter(status=PushLog.Status.SENT).exists()
+            if not force or pushed:
+                return None
+
+    # lead 钳 512：LLM 跑飞超长会让 MySQL 严格模式拒写，连累整个日报
     fields = dict(
         section=section, period=Digest.Period.DAILY, period_key=period_key,
         title=daily["title_template"].format(date=period_key),
-        lead=_make_lead(items, cfg),
+        lead=_make_lead(items, cfg)[:512],
         content_md=_render(items, cfg) or EMPTY_TEXT,
         item_ids=[it.id for it in items])
 
     if dry_run:
         return Digest(**fields)
 
-    existing = Digest.objects.filter(
-        section=section, period=Digest.Period.DAILY, period_key=period_key).first()
     if existing:
-        pushed = existing.push_logs.filter(status=PushLog.Status.SENT).exists()
-        if not force or pushed:
-            return None
         for name, value in fields.items():
             setattr(existing, name, value)
         existing.save(update_fields=list(fields))

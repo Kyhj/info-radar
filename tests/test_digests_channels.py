@@ -134,6 +134,19 @@ def test_concurrent_integrity_error_silently_skipped(env, post_log, monkeypatch)
     assert len(calls) == 1  # 请求已发（竞态窗口），记账让位给先到者
 
 
+@pytest.mark.django_db
+def test_failed_log_updated_to_sent_on_retry(env, post_log):
+    """终审 I2：failed 行同日重试成功 → 同一行更新为 sent（owner 恢复流承重分支）。"""
+    row = PushLog.objects.create(
+        digest=env, channel="feishu", status=PushLog.Status.FAILED, error="旧错误")
+    calls = post_log(FakeResp(code=0))
+
+    log = feishu_mod.FeishuChannel().push(env)
+
+    assert log.pk == row.pk and log.status == PushLog.Status.SENT and log.error == ""
+    assert PushLog.objects.count() == 1 and len(calls) == 1
+
+
 # ---- M4-T5：空壳渠道与失败口径 ----
 
 @pytest.mark.django_db

@@ -170,6 +170,14 @@ def test_registered_job_runs_build_and_push(tmp_path, db, push_log):
 
 # ---- builder send 参数 ----
 
+def test_empty_window_still_pushes(env, push_log):
+    """TC-M4-16：空窗 + send → 「今日无重要动态」版照常走推送（不静默）。"""
+    digest = builder.build_digest("ai", send=True)
+
+    assert push_log == [digest.pk]
+    assert "今日无重要动态" in digest.content_md
+
+
 def test_build_digest_send_pushes_via_registry(db, monkeypatch):
     """build_digest(..., send=True) 按配置渠道推送；默认不推。"""
     section = Section.objects.create(slug="ai", name="AI 情报")
