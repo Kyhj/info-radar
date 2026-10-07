@@ -10,7 +10,7 @@ daily:
   min_importance: 4            # 重要度 ≥4 才进日报
   max_items: 15
   channels: [feishu]
-  title_template: "AI 情报日报 · {date}"
+  title_template: "AI 情报雷达日报 · {date}"   # 含「雷达」=飞书机器人关键词（安全校验取交集）
   lead_intro: true             # LLM 生成"今日导读"段
 
 weekly:
