@@ -13,7 +13,7 @@ from django.utils import timezone
 from django.utils.html import escape, format_html, mark_safe
 
 from apps.catalog import query_services
-from apps.catalog.models import Item, Section, Source
+from apps.catalog.models import Section, Source
 from apps.collector.core import load_section
 
 logger = logging.getLogger(__name__)
@@ -46,6 +46,7 @@ def _read_filters(request):
         "category": params.get("category") or None,
         "source": _int(params.get("source")),
         "min_importance": 4 if params.get("min_importance") == "4" else None,
+        "include_irrelevant": params.get("include_irrelevant") == "1",
         "since": since, "h": h,
         "page": max(_int(params.get("page")) or 1, 1),
     }
@@ -142,7 +143,7 @@ def _page_context(request, section):
         logger.exception("看板加载版块分类左栏上下文重构失败：%s", section.slug)
         cats = []
     sources = list(Source.objects.filter(section=section, enabled=True).order_by("name"))
-    counts = _category_counts(section, filters)
+    counts = query_services.category_counts(section, filters)
     params_wo_page = {k: v for k, v in params.items() if k != "page"}
     return {
         "section": section, "q": q, "search_down": search_down,
@@ -158,23 +159,6 @@ def _page_context(request, section):
         "overview": query_services.today_overview(section),
         "today": timezone.localdate(),
     }
-
-
-def _category_counts(section, filters):
-    """左栏每类计数（当前筛选下）。查询服务无此口径，这里按同一基过滤一次聚合。"""
-    from django.db.models import Count
-
-    qs = (Item.objects.filter(section=section, status=Item.Status.PROCESSED,
-                              duplicate_of__isnull=True)
-          .exclude(relevant=False))
-    if filters["source"]:
-        qs = qs.filter(source_id=filters["source"])
-    if filters["min_importance"]:
-        qs = qs.filter(importance__gte=filters["min_importance"])
-    if filters["since"]:
-        qs = qs.filter(published_at__gte=filters["since"])
-    return {row["category"]: row["n"]
-            for row in qs.values("category").annotate(n=Count("id"))}
 
 
 def _control_urls(params, cats, sources, slug):

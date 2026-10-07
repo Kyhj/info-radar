@@ -155,3 +155,11 @@ def test_items_default_filters(client, env):
     titles = [it["title"] for it in
               body(get(client, "/api/ai/items?include_irrelevant=1"))["data"]["items"]]
     assert sorted(titles) == ["无关", "正常"]
+
+
+@override_settings(INFORADAR_API_KEY=KEY)
+def test_non_int_path_param_1001(client, env):
+    """评审 I4：非整数路径参数不得裸 422，须 1001 信封。"""
+    resp = get(client, "/api/ai/items/abc")
+    assert resp.status_code == 400
+    assert body(resp)["code"] == 1001

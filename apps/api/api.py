@@ -128,9 +128,14 @@ def list_items(request, section: str):
 
 
 @api.get("/{section}/items/{item_id}")
-def get_item(request, section: str, item_id: int):
+def get_item(request, section: str, item_id: str):
     authenticate(request)
-    item = query_services.get_item(_section_or_404(section), item_id)
+    sec = _section_or_404(section)
+    try:
+        pk = int(item_id)
+    except ValueError:
+        raise APIError(1001, "item_id 须为整数", 400) from None
+    item = query_services.get_item(sec, pk)
     if item is None:
         raise APIError(3002, "条目不存在", 404)
     return {"code": 0, "message": "ok", "data": _dump(ItemDetailOut.model_validate(item))}

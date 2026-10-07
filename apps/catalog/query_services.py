@@ -6,7 +6,7 @@ SEARCH_DOWN 哨兵由调用方降级——列表与搜索是两条路径，前�
 import logging
 from datetime import datetime, time
 
-from django.db.models import Sum
+from django.db.models import Count, Sum
 from django.utils import timezone
 
 from apps.catalog.models import FetchLog, Item
@@ -92,3 +92,19 @@ def today_overview(section) -> dict:
         status__in=[FetchLog.Status.OK, FetchLog.Status.NOT_MODIFIED])
         .values("source").distinct().count())
     return {"captured": new + dup, "merged": dup, "kept": new, "sources": sources}
+
+
+def category_counts(section, filters) -> dict:
+    """左栏分类计数：与 list_items 同一基过滤（除 category 自身与分页）——口径唯一。"""
+    qs = Item.objects.filter(
+        section=section, status=Item.Status.PROCESSED, duplicate_of__isnull=True)
+    if not filters.get("include_irrelevant"):
+        qs = qs.exclude(relevant=False)
+    if filters.get("source"):
+        qs = qs.filter(source_id=filters["source"])
+    if filters.get("min_importance"):
+        qs = qs.filter(importance__gte=filters["min_importance"])
+    if filters.get("since"):
+        qs = qs.filter(published_at__gte=filters["since"])
+    return {row["category"]: row["n"]
+            for row in qs.values("category").annotate(n=Count("id"))}
