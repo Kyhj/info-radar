@@ -91,11 +91,11 @@ def _list_cards(section, filters):
     return out["total"], cards
 
 
-def _search_cards(section, q, filters):
+def _search_cards(section, q, filters, page):
     """ES 搜索路径：异常 → SEARCH_DOWN 哨兵（模板渲染提示条 + 空态，不回落列表）。"""
     days = {"24": 1, "72": 3}.get(filters["h"], 9999)
     out = query_services.search_items(q, section, days=days,
-                                      category=filters["category"], page=filters["page"])
+                                      category=filters["category"], page=page)
     if out is query_services.SEARCH_DOWN:
         return None, []
     return out["total"], [_card(r["item"], _hl(r["highlight"].get("title")),
@@ -116,6 +116,7 @@ def items_partial(request, slug):
     ctx = _page_context(request, section)
     if not request.headers.get("HX-Request"):
         return render(request, "dashboard/section.html", ctx)
+    ctx["htmx_partial"] = True  # partial 响应附带 oob 筛选栏（高亮/计数同步）
     return render(request, "dashboard/_item_list.html", ctx)
 
 
@@ -126,8 +127,9 @@ def _page_context(request, section):
     page = read.pop("page")
     filters = read
     if q:
-        total, cards = _search_cards(section, q, filters)
+        total, cards = _search_cards(section, q, filters, page)
         search_down = total is None
+        total = total or 0  # 降级时按 0 参与分页，模板走 search_down 提示条
     else:
         search_down = False
         qs_filters = {k: v for k, v in filters.items() if k != "h"}
@@ -145,12 +147,12 @@ def _page_context(request, section):
     return {
         "section": section, "q": q, "search_down": search_down,
         "cards": cards, "total": total, "page": page, "pages": pages,
-        "prev_url": _page_url(params, page - 1) if page > 1 else None,
-        "next_url": _page_url(params, page + 1) if page < pages else None,
+        "prev_url": _page_url(params, page - 1, section.slug) if page > 1 else None,
+        "next_url": _page_url(params, page + 1, section.slug) if page < pages else None,
         "cats": cats, "cat_counts": counts,
         "cat_total": sum(counts.values()),
         "colors": CAT_COLORS,
-        "urls": _control_urls(params_wo_page, cats, sources),
+        "urls": _control_urls(params_wo_page, cats, sources, section.slug),
         "sources": sources,
         "f": {**filters, "page": page, "q": q},
         "overview": query_services.today_overview(section),
@@ -175,8 +177,15 @@ def _category_counts(section, filters):
             for row in qs.values("category").annotate(n=Count("id"))}
 
 
-def _control_urls(params, cats, sources):
-    """每个筛选控件的跳转 URL：当前 query 换上该控件的新值（page 归 1——切筛选回第一页）。"""
+def _control_urls(params, cats, sources, slug):
+    """每个筛选控件的跳转 URL（partial 端点 + 当前 query 换该控件新值，page 归 1）。
+
+    统一指向 /s/{slug}/partial/items：htmx 带 HX-Request 头 → 只出卡片流片段；
+    data-go 兜底/直接打开 → 同一视图回完整页（状态不丢）。
+    """
+    from django.urls import reverse
+
+    endpoint = reverse("dashboard:items", args=[slug])
     base = {k: v for k, v in params.items() if v and k != "page"}
 
     def u(**kw):
@@ -186,7 +195,7 @@ def _control_urls(params, cats, sources):
                 qs.pop(k, None)
             else:
                 qs[k] = v
-        return ("?" + urlencode(qs)) if qs else ""
+        return f"{endpoint}?{urlencode(qs)}" if qs else endpoint
 
     return {
         "cat_all": u(category=""), "src_all": u(source=""),
@@ -194,11 +203,13 @@ def _control_urls(params, cats, sources):
         "order_heat": u(order="heat"), "order_time": u(order="time"),
         "imp_toggle": u(min_importance="" if params.get("min_importance") == "4" else "4"),
         "cats": {c: u(category=c) for c in cats},
-        "srcs": {str(s.pk): u(source=str(s.pk)) for s in sources},
+        "srcs": {s.pk: u(source=s.pk) for s in sources},
     }
 
 
-def _page_url(params, page):
+def _page_url(params, page, slug):
+    from django.urls import reverse
+
     qs = {k: v for k, v in params.items() if k != "page" and v}
     qs["page"] = page
-    return f"?{urlencode(qs)}"
+    return f'{reverse("dashboard:items", args=[slug])}?{urlencode(qs)}'

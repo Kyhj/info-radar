@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0C5B4F">
 <title>InfoRadar · 资讯雷达</title>
 <link rel="stylesheet" href="{% static 'dashboard.css' %}">
+<script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
 </head>
 <body>
 
@@ -21,12 +22,13 @@
       </span>
       资讯雷达<span class="en">InfoRadar</span>
     </div>
-    <form class="search" method="get" action="{% url 'dashboard:items' section.slug %}">
+    <form class="search" method="get" action="{% url 'dashboard:items' section.slug %}" hx-get="{% url 'dashboard:items' section.slug %}" hx-target="#item-list" hx-push-url="true" hx-swap="innerHTML show:no-scroll">
       <span class="icon" aria-hidden="true">
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="6" cy="6" r="4.2"/><path d="M9.2 9.2 12 12"/>
         </svg>
       </span>
+      <input type="hidden" name="h" value="{{ f.h }}">
       <input type="search" name="q" value="{{ q }}" placeholder="搜索标题与摘要，例：agent 框架">
       <kbd>Ctrl K</kbd>
     </form>
@@ -63,8 +65,14 @@ document.addEventListener("click", function (e) {
   if (t && !t.closest("[hx-get]")) window.location.href = t.dataset.go;
 });
 document.addEventListener("change", function (e) {
-  var opt = e.target.closest("select[data-go-select] option:checked");
-  if (opt && opt.dataset.go && !e.target.closest("[hx-get]")) window.location.href = opt.dataset.go;
+  var sel = e.target.closest("select[data-go-select]");
+  if (!sel) return;
+  var opt = sel.querySelector("option:checked");
+  if (!opt || !opt.dataset.go) return;
+  if (window.htmx) {
+    history.pushState(null, "", opt.dataset.go);
+    htmx.ajax("GET", opt.dataset.go, {target: "#item-list", swap: "innerHTML show:no-scroll"});
+  } else window.location.href = opt.dataset.go;
 });
 </script>
 </body>

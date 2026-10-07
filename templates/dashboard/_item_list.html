@@ -4,11 +4,11 @@
 {% endif %}
 <div class="feed-bar">
   <div class="sort" role="group" aria-label="排序">
-    <button class="{% if f.order == 'heat' %}on{% endif %}" hx-get="{{ urls.order_heat }}" data-go="{{ urls.order_heat }}">热度</button>
-    <button class="{% if f.order == 'time' %}on{% endif %}" hx-get="{{ urls.order_time }}" data-go="{{ urls.order_time }}">最新</button>
+    <button class="{% if f.order == 'heat' %}on{% endif %}" hx-get="{{ urls.order_heat }}" hx-push-url="true" hx-target="#item-list" hx-swap="innerHTML show:no-scroll" data-go="{{ urls.order_heat }}">热度</button>
+    <button class="{% if f.order == 'time' %}on{% endif %}" hx-get="{{ urls.order_time }}" hx-push-url="true" hx-target="#item-list" hx-swap="innerHTML show:no-scroll" data-go="{{ urls.order_time }}">最新</button>
   </div>
   <label class="imp-filter">
-    <input type="checkbox" data-go="{{ urls.imp_toggle }}" hx-get="{{ urls.imp_toggle }}" {% if f.min_importance %}checked{% endif %}> 仅看 ★4 以上
+    <input type="checkbox" data-go="{{ urls.imp_toggle }}" hx-get="{{ urls.imp_toggle }}" hx-push-url="true" hx-target="#item-list" hx-swap="innerHTML show:no-scroll" {% if f.min_importance %}checked{% endif %}> 仅看 ★4 以上
   </label>
   <span class="feed-count">显示 <b>{{ total }}</b> 条
   </span>
@@ -38,9 +38,10 @@
 </ol>
 {% if pages > 1 %}
 <div class="pager">
-  {% if prev_url %}<a href="{{ prev_url }}" hx-get="{{ prev_url }}">‹ 上一页</a>{% endif %}
+  {% if prev_url %}<a href="{{ prev_url }}" hx-get="{{ prev_url }}" hx-push-url="true" hx-target="#item-list" hx-swap="innerHTML show:no-scroll">‹ 上一页</a>{% endif %}
   <span>第 {{ page }} / {{ pages }} 页</span>
-  {% if next_url %}<a href="{{ next_url }}" hx-get="{{ next_url }}">下一页 ›</a>{% endif %}
+  {% if next_url %}<a href="{{ next_url }}" hx-get="{{ next_url }}" hx-push-url="true" hx-target="#item-list" hx-swap="innerHTML show:no-scroll">下一页 ›</a>{% endif %}
 </div>
 {% endif %}
+{% if htmx_partial %}{% include "dashboard/_filters.html" with oob=1 %}{% endif %}
 <div class="feed-end">— 已经到最新 —</div>

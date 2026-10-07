@@ -1,0 +1,27 @@
+{% load dashboard_extras %}
+{% comment %}左栏筛选（分类/信源/时间）：主页面内联渲染；partial 响应以 hx-swap-oob 同步高亮与计数。{% endcomment %}
+<div id="filter-rail" {% if oob %}hx-swap-oob="true"{% endif %}>
+  <div class="rail-h">分类</div>
+  <div id="cat-list">
+    <button class="cat {% if not f.category %}on{% endif %}" data-go="{{ urls.cat_all }}" hx-get="{{ urls.cat_all }}" hx-push-url="true" hx-target="#item-list" hx-swap="innerHTML show:no-scroll">全部 <span class="n">{{ cat_total }}</span></button>
+    {% for c in cats %}
+    <button class="cat {% if f.category == c %}on{% endif %}" data-go="{{ urls.cats|get_item:c }}" hx-get="{{ urls.cats|get_item:c }}" hx-push-url="true" hx-target="#item-list" hx-swap="innerHTML show:no-scroll">
+      <span><i class="tick" style="background:{{ colors|get_item:c }}"></i>{{ c }}</span>
+      <span class="n">{{ cat_counts|get_item:c|default:0 }}</span>
+    </button>
+    {% endfor %}
+  </div>
+  <div class="rail-h">信源</div>
+  <select id="src-select" data-go-select aria-label="按信源筛选">
+    <option data-go="{{ urls.src_all }}" {% if not f.source %}selected{% endif %}>全部信源</option>
+    {% for s in sources %}
+    <option value="{{ s.pk }}" data-go="{{ urls.srcs|get_item:s.pk }}" {% if f.source == s.pk %}selected{% endif %}>{{ s.name }}</option>
+    {% endfor %}
+  </select>
+  <div class="rail-h">时间</div>
+  <div class="time-filter" id="time-filter">
+    <button class="cat {% if f.h == '24' %}on{% endif %}" data-go="{{ urls.h24 }}" hx-get="{{ urls.h24 }}" hx-push-url="true" hx-target="#item-list" hx-swap="innerHTML show:no-scroll">近 24 小时</button>
+    <button class="cat {% if f.h == '72' %}on{% endif %}" data-go="{{ urls.h72 }}" hx-get="{{ urls.h72 }}" hx-push-url="true" hx-target="#item-list" hx-swap="innerHTML show:no-scroll">近 3 天</button>
+    <button class="cat {% if f.h == 'all' %}on{% endif %}" data-go="{{ urls.hall }}" hx-get="{{ urls.hall }}" hx-push-url="true" hx-target="#item-list" hx-swap="innerHTML show:no-scroll">全部</button>
+  </div>
+</div>

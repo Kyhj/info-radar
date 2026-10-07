@@ -16,33 +16,11 @@
 {% block content %}
 <div class="layout">
   <aside class="rail-left" aria-label="筛选">
-    <div class="rail-h">分类</div>
-    <div id="cat-list">
-      <button class="cat {% if not f.category %}on{% endif %}" data-go="{{ urls.cat_all }}">全部 <span class="n">{{ cat_total }}</span></button>
-      {% for c in cats %}
-      <button class="cat {% if f.category == c %}on{% endif %}" data-go="{{ urls.cats|get_item:c }}">
-        <span><i class="tick" style="background:{{ colors|get_item:c }}"></i>{{ c }}</span>
-        <span class="n">{{ cat_counts|get_item:c|default:0 }}</span>
-      </button>
-      {% endfor %}
-    </div>
-    <div class="rail-h">信源</div>
-    <select data-go-select aria-label="按信源筛选">
-      <option data-go="{{ urls.src_all }}" {% if not f.source %}selected{% endif %}>全部信源</option>
-      {% for s in sources %}
-      <option value="{{ s.pk }}" data-go="{{ urls.srcs|get_item:s.pk }}" {% if f.source == s.pk %}selected{% endif %}>{{ s.name }}</option>
-      {% endfor %}
-    </select>
-    <div class="rail-h">时间</div>
-    <div class="time-filter" id="time-filter">
-      <button class="cat {% if f.h == '24' %}on{% endif %}" data-go="{{ urls.h24 }}">近 24 小时</button>
-      <button class="cat {% if f.h == '72' %}on{% endif %}" data-go="{{ urls.h72 }}">近 3 天</button>
-      <button class="cat {% if f.h == 'all' %}on{% endif %}" data-go="{{ urls.hall }}">全部</button>
-    </div>
+    {% include "dashboard/_filters.html" %}
   </aside>
 
   <main class="feed">
-    {% include "dashboard/_item_list.html" %}
+    <div id="item-list">{% include "dashboard/_item_list.html" %}</div>
   </main>
 
   <aside class="rail-right" aria-label="概览">
