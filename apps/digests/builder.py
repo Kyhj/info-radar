@@ -11,6 +11,7 @@ from django.utils import timezone as dj_tz
 
 from apps.catalog.models import Digest, Item, PushLog, Section
 from apps.collector.core.loader import SectionConfig, load_section
+from apps.digests.channels import REGISTRY
 from apps.pipeline import llm
 
 EMPTY_TEXT = "今日无重要动态。"
@@ -71,9 +72,13 @@ def _render(items: list[Item], cfg: SectionConfig) -> str:
     return "\n".join(lines).strip()
 
 
-def build_digest(section_slug: str, *, force: bool = False, dry_run: bool = False,
+def build_digest(section_slug: str, *, send: bool = False, force: bool = False,
+                 dry_run: bool = False,
                  cfg: SectionConfig | None = None) -> Digest | None:
-    """生成当期日报并落库；已存在返回 None（force 且未推送则覆盖），dry-run 只生成不落库。"""
+    """生成当期日报并落库；send=True 按配置渠道推送（push 不上抛）。
+
+    已存在返回 None（force 且未推送则覆盖后照常 send），dry-run 只生成不落库。
+    """
     cfg = cfg or load_section(section_slug)
     daily = cfg.digest["daily"]
     section = Section.objects.get(slug=section_slug)
@@ -98,8 +103,23 @@ def build_digest(section_slug: str, *, force: bool = False, dry_run: bool = Fals
         for name, value in fields.items():
             setattr(existing, name, value)
         existing.save(update_fields=list(fields))
-        return existing
-    try:
-        return Digest.objects.create(**fields)
-    except IntegrityError:  # cron 重叠/并发生成竞态：已存在即让位
-        return None
+        digest = existing
+    else:
+        try:
+            digest = Digest.objects.create(**fields)
+        except IntegrityError:  # cron 重叠/并发生成竞态：已存在即让位
+            return None
+    if send:
+        _push(digest, daily)
+    return digest
+
+
+def _push(digest: Digest, daily: dict) -> None:
+    """逐配置渠道推送；push 内部吞异常（不影响次日），未知渠道名跳过告警。"""
+    for name in daily.get("channels", []):
+        channel = REGISTRY.get(name)
+        if channel is None:
+            import logging
+            logging.getLogger(__name__).warning("digest.yaml 配置了未知渠道 %r，跳过", name)
+            continue
+        channel.push(digest)

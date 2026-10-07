@@ -12,13 +12,15 @@ from django.conf import settings
 from django.core.management.base import BaseCommand
 
 from apps.collector.scheduler import scan_due_sources, set_scheduler
+from apps.digests.scheduling import register_digest_jobs
 from apps.pipeline.es_sync import flush_retry_set
 from apps.pipeline.heat import recompute_heat
 from apps.pipeline.processor import consume_once
 
 
 class Command(BaseCommand):
-    help = "常驻 worker：scan(60s) + LLM 消费(30s) + 热度重算(每小时) + ES 重投(60s)；M4/M5 续注册"
+    help = ("常驻 worker：scan(60s) + LLM 消费(30s) + 热度重算(每小时) + ES 重投(60s)"
+            " + 日报(cron 读各版块 digest.yaml)；M5 续注册 cleanup")
 
     def handle(self, *args, **options):
         scheduler = BackgroundScheduler(
@@ -38,11 +40,13 @@ class Command(BaseCommand):
         scheduler.add_job(
             flush_retry_set, "interval", seconds=60,
             max_instances=1, coalesce=True, misfire_grace_time=30)
+        # 日报推送（M4-T4）：cron/enabled 读各版块 digest.yaml
+        register_digest_jobs(scheduler)
         set_scheduler(scheduler)
         scheduler.start()
         self.stdout.write(self.style.SUCCESS(
             "worker 已启动：scan 60s / consume 30s / heat 每小时 / ES 重投 60s"
-            "（Ctrl-C 退出）"))
+            " / 日报按 digest.yaml（Ctrl-C 退出）"))
         try:
             Event().wait()  # 常驻；调度依据在 DB，被杀后重启自动恢复
         except KeyboardInterrupt:
