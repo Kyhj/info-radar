@@ -1,0 +1,89 @@
+"""catalog 查询服务（M3-T3，细化 §7.4）：看板视图与 API 唯一取数口，视图不拼 ORM。
+
+列表/详情/四数字走 MySQL；只有 search_items 先试 ES（es_sync），异常返回
+SEARCH_DOWN 哨兵由调用方降级——列表与搜索是两条路径，前者永不经 ES。
+"""
+import logging
+from datetime import datetime, time
+
+from django.db.models import Sum
+from django.utils import timezone
+
+from apps.catalog.models import FetchLog, Item
+from apps.pipeline import es_sync
+
+logger = logging.getLogger(__name__)
+
+ORDERINGS = {"heat": "-heat_score", "time": "-published_at"}
+
+
+class _SearchDown:
+    """ES 不可用哨兵：搜索路径降级的唯一标记（is 判断）。"""
+
+    def __repr__(self):
+        return "SEARCH_DOWN"
+
+
+SEARCH_DOWN = _SearchDown()
+
+
+def list_items(section, *, order="heat", category=None, source=None, min_importance=None,
+               since=None, page=1, page_size=20, include_irrelevant=False):
+    """信息流列表：processed + 默认滤 relevant=False 与 duplicate（include_irrelevant
+    只放行 relevant=False，duplicate 始终滤）。返回 {total, items}。"""
+    qs = Item.objects.filter(
+        section=section, status=Item.Status.PROCESSED, duplicate_of__isnull=True)
+    if not include_irrelevant:
+        qs = qs.exclude(relevant=False)
+    if category:
+        qs = qs.filter(category=category)
+    if source:
+        qs = qs.filter(source_id=source)
+    if min_importance:
+        qs = qs.filter(importance__gte=min_importance)
+    if since:
+        qs = qs.filter(published_at__gte=since)
+    page_size = min(max(int(page_size or 20), 1), 100)
+    page = max(int(page or 1), 1)
+    total = qs.count()
+    items = list(
+        qs.select_related("source")
+        .order_by(ORDERINGS.get(order, ORDERINGS["heat"]))[(page - 1) * page_size:page * page_size])
+    return {"total": total, "items": items}
+
+
+def get_item(section, pk):
+    """详情（含 content_snip/extra/entities）；不存在或非本版块 → None（上层转 3002）。"""
+    return Item.objects.filter(section=section, pk=pk).select_related("source").first()
+
+
+def search_items(q, section, days=30, category=None, page=1):
+    """搜索分发：先 ES 拿 item_id+高亮，再回 MySQL 补详情（保 ES 序）。
+
+    ES 异常 → SEARCH_DOWN 哨兵（看板渲染提示条，API 返 5000 信封），不抛 500。
+    """
+    try:
+        res = es_sync.search(q, section.slug, days=days, category=category, page=page)
+    except Exception:
+        logger.warning("ES 搜索不可用，走降级分支（q=%r section=%s）", q, section.slug)
+        return SEARCH_DOWN
+    found = {it.pk: it for it in Item.objects.filter(
+        pk__in=[h["item_id"] for h in res["hits"]]).select_related("source")}
+    return {"total": res["total"],
+            "results": [{"item": found[h["item_id"]], "highlight": h["highlight"]}
+                        for h in res["hits"] if h["item_id"] in found]}
+
+
+def today_overview(section) -> dict:
+    """今日概览四数字（口径定案 §7.4，与 stats 命令同源）：按 localdate 切日。
+
+    捕获=Σ(new+dup)；去重合并=Σdup；筛出=Σnew；源数=distinct status∈{ok,not_modified}。
+    """
+    start = timezone.make_aware(datetime.combine(timezone.localdate(), time.min))
+    logs = FetchLog.objects.filter(source__section=section, created_at__gte=start)
+    agg = logs.aggregate(new=Sum("items_new"), dup=Sum("items_dup"))
+    new, dup = agg["new"] or 0, agg["dup"] or 0
+    sources = (logs.filter(
+        status__in=[FetchLog.Status.OK, FetchLog.Status.NOT_MODIFIED])
+        .values("source").distinct().count())
+    return {"captured": new + dup, "merged": dup, "kept": new, "sources": sources}
