@@ -2,6 +2,7 @@
 import logging
 from datetime import timedelta
 from decimal import Decimal
+from pathlib import Path
 
 from django.db import close_old_connections
 from django.utils import timezone
@@ -20,7 +21,9 @@ def compute_heat(*, weight, importance, published_at, half_life_hours, now=None)
     Δt 按 published_at（与重算的 7 天窗口同口径），aware datetime 相减取小时。
     """
     now = now or timezone.now()
-    hours = Decimal((now - published_at).total_seconds()) / Decimal(3600)
+    # 钳非负：feed 未来时间（年份错/时钟坏）会让 2^(大正数) 超出 Decimal 精度，
+    # quantize 抛 InvalidOperation 且非 LLMError——绕过失败计数形成无限重试（评审 C1）
+    hours = max(Decimal(0), Decimal((now - published_at).total_seconds()) / Decimal(3600))
     decay = TWO ** (-hours / Decimal(half_life_hours))
     return (Decimal(weight) * Decimal(importance) * decay).quantize(Decimal("0.01"))
 
@@ -36,14 +39,28 @@ def _flush(buffer: list[Item]) -> int:
 def recompute_heat(now=None, sections=None, batch_size: int = 500) -> int:
     """近 7 天 processed 批量重算热度；半衰期只读版块配置（铁律 #4）。返回重算条数。
 
-    sections 默认 load_all_sections()；测试经参数注入（TC-M2-22）。
+    sections 默认逐目录 load_section——坏一个版块只跳过该版块（与 consume_once 同口径，
+    长驻 job 不能被一个坏配置打死）；测试经 sections 参数注入（TC-M2-22）。
     """
     close_old_connections()  # 长驻 job 线程入口
     now = now or timezone.now()
     if sections is None:
-        from apps.collector.core import load_all_sections
-        sections = load_all_sections()
-    cfgs = {c.slug: c for c in sections}
+        from django.conf import settings as dj_settings
+
+        from apps.collector.core import SectionConfigError, load_section
+
+        cfgs = {}
+        for child in sorted(Path(dj_settings.INFORADAR_SECTIONS_DIR).iterdir()):
+            if not child.is_dir():
+                continue
+            try:
+                cfg = load_section(child.name)
+            except SectionConfigError:
+                logger.exception("版块配置加载失败，热度重算跳过：%s", child.name)
+                continue
+            cfgs[cfg.slug] = cfg
+    else:
+        cfgs = {c.slug: c for c in sections}
     total = 0
     buffer: list[Item] = []
     qs = (Item.objects

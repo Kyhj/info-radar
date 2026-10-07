@@ -242,3 +242,30 @@ def test_consume_once_marks_failed_on_request_error(env, llm_mock):
     item = Item.objects.get(section=section)
     assert item.status == Item.Status.LLM_FAILED
     assert item.llm_attempts == 1
+
+
+def test_human_review_logs_raw_output(env, ai_section, llm_mock, caplog):
+    """TC-M2-20：校验三次仍败 → human_review 且原始返回写日志（留证可审计）。"""
+    import logging
+
+    section, source = env
+    item = make_item(section, source, "留证")
+    bad = raw_of([out_entry(0, importance=0)])
+    llm_mock(lambda e, p, t: bad)
+    with caplog.at_level(logging.WARNING, logger="apps.pipeline.processor"):
+        process_batch([item], ai_section)
+    item.refresh_from_db()  # mark_human_review 走 .update()，内存对象是旧的
+    assert item.status == Item.Status.HUMAN_REVIEW
+    assert '"importance": 0' in caplog.text  # 原始返回片段进了日志
+
+
+def test_parse_failure_error_includes_raw(env, ai_section, llm_mock):
+    """TC-M2-20 镜像面：解析失败（请求级）的错误串也要带原始返回片段。"""
+    from apps.pipeline.processor import LLMRequestError
+
+    section, source = env
+    item = make_item(section, source, "坏 JSON")
+    llm_mock(lambda e, p, t: "乱七八糟不是 JSON 的返回")
+    with pytest.raises(LLMRequestError) as ei:
+        process_batch([item], ai_section)
+    assert "乱七八糟不是 JSON 的返回" in str(ei.value)

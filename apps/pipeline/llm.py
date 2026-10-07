@@ -45,9 +45,17 @@ def complete_batch(entries: list[dict], prompt: str, taxonomy: dict) -> str:
             messages=[{"role": "user", "content": user_content}],
             response_format={"type": "json_object"},  # JSON mode；prompt 文本必须含 "json" 字样
         )
+        # 响应形状也归这里守（评审 I2）：content filter→content=None、choices 空、usage 缺失
+        # 都会造成钱花了却拿不到正文/记不了账，且以非 LLMError 逃逸会绕过失败计数
+        choice = resp.choices[0]
+        content = choice.message.content
+        if not content:
+            raise LLMError("LLM 返回空内容（可能被内容过滤/拒答）")
+        usage = resp.usage
+        last_usage = ((usage.prompt_tokens, usage.completion_tokens) if usage else None)
+        return content
+    except LLMError:
+        raise
     except Exception as e:
         logger.warning("LLM 请求失败：%s", e)
         raise LLMError(f"LLM 请求失败：{e}") from e
-    usage = resp.usage
-    last_usage = (usage.prompt_tokens, usage.completion_tokens)
-    return resp.choices[0].message.content

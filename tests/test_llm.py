@@ -10,7 +10,7 @@ from django.test import override_settings
 from apps.pipeline import llm
 
 
-def _fake_client(content='{"items": []}', usage=(100, 50), error=None):
+def _fake_client(content='{"items": []}', usage=(100, 50), error=None, choices=None):
     """构造假 OpenAI 客户端：记录构造参数与 create 参数，返回固定 content。"""
     captured = {}
 
@@ -19,10 +19,11 @@ def _fake_client(content='{"items": []}', usage=(100, 50), error=None):
             captured["create_kwargs"] = kwargs
             if error is not None:
                 raise error
-            u = types.SimpleNamespace(prompt_tokens=usage[0], completion_tokens=usage[1])
-            return types.SimpleNamespace(
-                choices=[types.SimpleNamespace(message=types.SimpleNamespace(content=content))],
-                usage=u)
+            u = None if usage is None else types.SimpleNamespace(
+                prompt_tokens=usage[0], completion_tokens=usage[1])
+            ch = choices if choices is not None else [
+                types.SimpleNamespace(message=types.SimpleNamespace(content=content))]
+            return types.SimpleNamespace(choices=ch, usage=u)
 
     class FakeChat:
         completions = FakeCompletions()
@@ -86,3 +87,27 @@ def test_http_exception_propagates_as_llm_error(monkeypatch):
     monkeypatch.setattr(llm, "OpenAI", fake)
     with pytest.raises(llm.LLMError):
         llm.complete_batch(ENTRIES, "p {taxonomy}", TAXONOMY)
+
+
+def test_malformed_responses_raise_llm_error(monkeypatch):
+    """评审 I2：content filter/拒答（content=None）→ LLMError 而非 AttributeError（请求级）。"""
+    fake, _ = _fake_client(content=None)
+    monkeypatch.setattr(llm, "OpenAI", fake)
+    with pytest.raises(llm.LLMError):
+        llm.complete_batch(ENTRIES, "p {taxonomy}", TAXONOMY)
+
+
+def test_empty_choices_raises_llm_error(monkeypatch):
+    """评审 I2：choices 为空 → LLMError 而非 IndexError（请求级失败）。"""
+    fake, _ = _fake_client(choices=[])
+    monkeypatch.setattr(llm, "OpenAI", fake)
+    with pytest.raises(llm.LLMError):
+        llm.complete_batch(ENTRIES, "p {taxonomy}", TAXONOMY)
+
+
+def test_none_usage_tolerated(monkeypatch):
+    """评审 I2：usage 缺失（None）→ 不炸、返回正文、last_usage=None（记账跳过）。"""
+    fake, _ = _fake_client(content='{"items": []}', usage=None)
+    monkeypatch.setattr(llm, "OpenAI", fake)
+    assert llm.complete_batch(ENTRIES, "p {taxonomy}", TAXONOMY) == '{"items": []}'
+    assert llm.last_usage is None

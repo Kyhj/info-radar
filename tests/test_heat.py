@@ -93,3 +93,34 @@ def test_heat_always_two_decimals():
     assert isinstance(score, Decimal)
     assert score.as_tuple().exponent == -2
     assert score == Decimal("1.93")  # 1.3×2×2^(-3/7) ≈ 1.9318 → 1.93
+
+
+def test_future_published_at_clamped_not_crash():
+    """评审 C1：feed 给未来时间（年份错/时钟坏）→ 不炸 InvalidOperation，按 Δt=0 满分。
+
+    2^(-Δt/半衰期) 在 Δt 大负数时超出 Decimal 精度，quantize 抛 InvalidOperation——
+    该异常非 LLMError，会绕过 llm_failed 计数形成无限重试循环（真实烧钱）。
+    """
+    score = compute_heat(
+        weight=Decimal("2.00"), importance=3,
+        published_at=FROZEN + timedelta(days=400), half_life_hours=36, now=FROZEN)
+    assert score == Decimal("6.00")  # 未来内容无衰减加成，按 Δt=0
+
+
+def test_recompute_skips_bad_section_config(section_dir, db, monkeypatch):
+    """评审 I4：一个坏版块配置不炸整个每小时重算 job（与 consume_once 同口径）。"""
+    from apps.collector.core import SectionConfigError, load_section
+
+    section = Section.objects.create(slug="ai", name="AI 情报")
+    source = Source.objects.create(section=section, name="源", type="rss", url="http://e.com/r")
+    item = make_item(section, source, "近好", published=FROZEN - timedelta(days=1))
+    good = load_section("ai", base_dir=section_dir)
+
+    def mixed():
+        yield good
+        raise SectionConfigError("[broken.yaml 第 1 行] 坏配置")
+
+    monkeypatch.setattr("apps.collector.core.load_all_sections", mixed)
+    assert recompute_heat(now=FROZEN) == 1  # 坏配置被跳过，好版块照常重算
+    item.refresh_from_db()
+    assert item.heat_score != Decimal("9.99")

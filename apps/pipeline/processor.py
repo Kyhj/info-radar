@@ -47,7 +47,8 @@ def process_batch(items: list[Item], cfg, now=None) -> None:
         try:
             outs = schemas.parse_items(raw)
         except ValueError as e:
-            raise LLMRequestError(f"LLM 返回无法解析的 JSON：{e}") from e
+            raise LLMRequestError(
+                f"LLM 返回无法解析的 JSON：{e}；原始返回片段：{raw[:2000]}") from e
         if not outs:
             raise LLMRequestError("LLM 返回空 items")
         errors: list[str] = []
@@ -73,7 +74,9 @@ def process_batch(items: list[Item], cfg, now=None) -> None:
     _write_back(items, results, half_life, now)
     missing = [it for i, it in enumerate(items) if i not in results]
     if missing:
-        logger.warning("批内 %d 条缺失/未过校验，置 human_review", len(missing))
+        # 原始返回随日志留证（TC-M2-20：human_review 的可审计落点）
+        logger.warning("批内 %d 条缺失/未过校验，置 human_review；末次原始返回：%s",
+                       len(missing), raw[:2000])
         queue.mark_human_review(missing)
 
 
