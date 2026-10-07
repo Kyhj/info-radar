@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "index": 0,
+      "hook": "重要度越界的条目",
+      "summary_zh": "这条输出的 importance 是 6，超出 1~5 范围。",
+      "category": "模型发布",
+      "importance": 6,
+      "entities": {"companies": [], "people": [], "products": []},
+      "relevant": true
+    },
+    {
+      "index": 1,
+      "hook": 123,
+      "summary_zh": "这条输出的 hook 是数字类型，类型错误。",
+      "category": "研究进展",
+      "importance": 2,
+      "entities": {"companies": [], "people": [], "products": []},
+      "relevant": true
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "items": [
+    {
+      "index": 0,
+      "hook": "OpenAI 发布新模型支持百万上下文",
+      "summary_zh": "OpenAI 发布新一代模型，上下文窗口扩展至一百万 token，API 价格保持不变。官方基准测试显示长文档理解任务准确率提升 12%，已向全部付费用户开放。",
+      "category": "模型发布",
+      "importance": 4,
+      "entities": {"companies": ["OpenAI"], "people": [], "products": ["GPT"]},
+      "relevant": true
+    },
+    {
+      "index": 1,
+      "hook": "Anthropic 研究员提出新型推理蒸馏方法",
+      "summary_zh": "Anthropic 研究团队在论文中提出推理蒸馏新方法，将大模型链式推理能力压缩到小模型，在数学基准上提升 8 个百分点，推理成本降低约 60%。",
+      "category": "研究进展",
+      "importance": 3,
+      "entities": {"companies": ["Anthropic"], "people": [], "products": []},
+      "relevant": true
+    },
+    {
+      "index": 2,
+      "hook": "某开源工具发布 1.0 但与 AI 无关",
+      "summary_zh": "一款开源文本编辑器发布 1.0 版本，修复了若干崩溃问题，与人工智能领域无直接关联。",
+      "category": "产品动态",
+      "importance": 1,
+      "entities": {"companies": [], "people": [], "products": []},
+      "relevant": false
+    }
+  ]
+}

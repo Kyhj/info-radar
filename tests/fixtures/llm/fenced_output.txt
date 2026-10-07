@@ -1,0 +1,15 @@
+```json
+{
+  "items": [
+    {
+      "index": 0,
+      "hook": "智谱发布新版本模型",
+      "summary_zh": "智谱发布新版本模型，上下文长度翻倍，API 调用价格下调三成，开发者可在开放平台直接使用。",
+      "category": "模型发布",
+      "importance": 3,
+      "entities": {"companies": ["智谱"], "people": [], "products": []},
+      "relevant": true
+    }
+  ]
+}
+```
