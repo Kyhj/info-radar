@@ -1,0 +1,60 @@
+{% extends "dashboard/base.html" %}
+{% load dashboard_extras %}
+{% comment %}信息流主页面（M3-T5/T6/T7，细化 §7.4）：布局配色照效果图原型。{% endcomment %}
+
+{% block briefing %}
+<div class="briefing">
+  <div class="brief-date">
+    <span class="d">{{ today|date:"n月j日" }}</span>
+    <span class="w">{{ today|date:"l" }} · 晨报</span>
+  </div>
+  <p class="brief-text">
+    今日捕获 <b>{{ overview.captured }}</b> 条，去重合并 <b>{{ overview.merged }}</b> 条，筛出 <b>{{ overview.kept }}</b> 条值得你看。
+  </p>
+{% endblock %}
+
+{% block content %}
+<div class="layout">
+  <aside class="rail-left" aria-label="筛选">
+    <div class="rail-h">分类</div>
+    <div id="cat-list">
+      <button class="cat {% if not f.category %}on{% endif %}" data-go="{{ urls.cat_all }}">全部 <span class="n">{{ cat_total }}</span></button>
+      {% for c in cats %}
+      <button class="cat {% if f.category == c %}on{% endif %}" data-go="{{ urls.cats|get_item:c }}">
+        <span><i class="tick" style="background:{{ colors|get_item:c }}"></i>{{ c }}</span>
+        <span class="n">{{ cat_counts|get_item:c|default:0 }}</span>
+      </button>
+      {% endfor %}
+    </div>
+    <div class="rail-h">信源</div>
+    <select data-go-select aria-label="按信源筛选">
+      <option data-go="{{ urls.src_all }}" {% if not f.source %}selected{% endif %}>全部信源</option>
+      {% for s in sources %}
+      <option value="{{ s.pk }}" data-go="{{ urls.srcs|get_item:s.pk }}" {% if f.source == s.pk %}selected{% endif %}>{{ s.name }}</option>
+      {% endfor %}
+    </select>
+    <div class="rail-h">时间</div>
+    <div class="time-filter" id="time-filter">
+      <button class="cat {% if f.h == '24' %}on{% endif %}" data-go="{{ urls.h24 }}">近 24 小时</button>
+      <button class="cat {% if f.h == '72' %}on{% endif %}" data-go="{{ urls.h72 }}">近 3 天</button>
+      <button class="cat {% if f.h == 'all' %}on{% endif %}" data-go="{{ urls.hall }}">全部</button>
+    </div>
+  </aside>
+
+  <main class="feed">
+    {% include "dashboard/_item_list.html" %}
+  </main>
+
+  <aside class="rail-right" aria-label="概览">
+    <section class="panel">
+      <div class="rail-h">今日概览</div>
+      <div class="stats">
+        <div class="stat"><div class="v">{{ overview.captured }}</div><div class="k">捕获入库</div></div>
+        <div class="stat"><div class="v">{{ overview.merged }}</div><div class="k">去重合并</div></div>
+        <div class="stat"><div class="v hot">{{ overview.kept }}</div><div class="k">值得你看</div></div>
+        <div class="stat"><div class="v">{{ overview.sources }}</div><div class="k">成功源</div></div>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% comment %}卡片流片段（M3-T5/T6）：排序/筛选/翻页/搜索降级都在这里；四数字不进 partial。{% endcomment %}
+{% if q and search_down %}
+<div class="es-down">搜索暂不可用，请稍后再试</div>
+{% endif %}
+<div class="feed-bar">
+  <div class="sort" role="group" aria-label="排序">
+    <button class="{% if f.order == 'heat' %}on{% endif %}" hx-get="{{ urls.order_heat }}" data-go="{{ urls.order_heat }}">热度</button>
+    <button class="{% if f.order == 'time' %}on{% endif %}" hx-get="{{ urls.order_time }}" data-go="{{ urls.order_time }}">最新</button>
+  </div>
+  <label class="imp-filter">
+    <input type="checkbox" data-go="{{ urls.imp_toggle }}" hx-get="{{ urls.imp_toggle }}" {% if f.min_importance %}checked{% endif %}> 仅看 ★4 以上
+  </label>
+  <span class="feed-count">显示 <b>{{ total }}</b> 条
+  </span>
+</div>
+
+
+<ol id="feed">
+  {% for c in cards %}
+  <li class="item">
+    <span class="sig i{{ c.i.importance|default:'1' }}" aria-hidden="true"></span>
+    <div class="item-top">
+      <span class="cat-tag"><i class="tick" style="background:{{ c.color }}"></i>{{ c.i.category }}</span>
+      <span class="item-src">{{ c.i.source.name|default:"—" }}</span>
+      <span class="item-time">{{ c.time }}</span>
+      <span class="imp-stars" title="重要度 {{ c.i.importance }}/5">{{ c.stars }}</span>
+    </div>
+    <h3><a href="{{ c.i.url }}" target="_blank" rel="noopener">{% if c.hl_title %}{{ c.hl_title }}{% else %}{{ c.i.title }}{% endif %}</a></h3>
+    <p class="hook">{{ c.i.hook }}</p>
+    <p class="sum">{% if c.hl_summary %}{{ c.hl_summary }}{% else %}{{ c.i.summary_zh }}{% endif %}</p>
+    <div class="item-actions">
+      <button class="btn-ghost" data-toggle>展开摘要</button>
+      <a class="btn-ghost" href="{{ c.i.url }}" target="_blank" rel="noopener">原文 ↗</a>
+  </li>
+  {% empty %}
+  <li class="feed-end" style="padding-top:30px">{% if q %}没有找到与「{{ q }}」相关的条目{% else %}当前筛选条件下没有内容{% endif %}</li>
+  {% endfor %}
+</ol>
+{% if pages > 1 %}
+<div class="pager">
+  {% if prev_url %}<a href="{{ prev_url }}" hx-get="{{ prev_url }}">‹ 上一页</a>{% endif %}
+  <span>第 {{ page }} / {{ pages }} 页</span>
+  {% if next_url %}<a href="{{ next_url }}" hx-get="{{ next_url }}">下一页 ›</a>{% endif %}
+</div>
+{% endif %}
+<div class="feed-end">— 已经到最新 —</div>
