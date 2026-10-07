@@ -3,6 +3,7 @@
 幂等锚点：Digest (section, period, period_key) 唯一；--force 只覆盖未推送的
 （PushLog 无 sent 才放行）。dry-run 只生成返回（不落库不推送），供 --send 前目测。
 """
+import logging
 from datetime import timedelta
 
 from django.db import IntegrityError
@@ -10,8 +11,30 @@ from django.utils import timezone as dj_tz
 
 from apps.catalog.models import Digest, Item, PushLog, Section
 from apps.collector.core.loader import SectionConfig, load_section
+from apps.pipeline import llm
 
 EMPTY_TEXT = "今日无重要动态。"
+
+# 导读 prompt 是 builder 常量（按版块定制时再升级进 digest.yaml，YAGNI）；
+# 输入=入选条目 hook 列表，顺序=排序后（-published_at）。
+LEAD_PROMPT = (
+    "你是「AI 情报日报」的编辑。下面是今天入选条目的一句话导读，按发布时间从新到旧排列。"
+    "请写一段 80~150 字的今日导读：概括今天最值得关注的动向和整体基调，"
+    "信息密度高、语气克制，不要逐条罗列，不要用 markdown 标题或列表，直接输出正文。\n\n"
+    "## 今日条目导读\n\n{hooks}"
+)
+
+
+def _make_lead(items: list[Item], cfg: SectionConfig) -> str:
+    """今日导读：一次调用；失败不拦日报（lead 留空照发）。"""
+    if not cfg.digest["daily"].get("lead_intro") or not items:
+        return ""
+    hooks = "\n".join(f"- {it.hook}" for it in items)
+    try:
+        return llm.complete_text(LEAD_PROMPT.format(hooks=hooks))
+    except llm.LLMError as e:
+        logging.getLogger(__name__).warning("日报导读生成失败，本期无导读：%s", e)
+        return ""
 
 
 def _escape_title(title: str) -> str:
@@ -59,7 +82,7 @@ def build_digest(section_slug: str, *, force: bool = False, dry_run: bool = Fals
     fields = dict(
         section=section, period=Digest.Period.DAILY, period_key=period_key,
         title=daily["title_template"].format(date=period_key),
-        lead="",  # M4-T2 接入 LLM 导读
+        lead=_make_lead(items, cfg),
         content_md=_render(items, cfg) or EMPTY_TEXT,
         item_ids=[it.id for it in items])
 

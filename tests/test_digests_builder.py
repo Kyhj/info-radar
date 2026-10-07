@@ -1,12 +1,14 @@
-"""日报组装测试（M4-T1/T2；TC-M4-01~05、12、14；测试用例 §5）。LLM mock，无真实调用。"""
+"""日报组装测试（M4-T1/T2；TC-M4-01~05、12、14；测试用例 §5）。LLM 全文件 mock，无真实调用。"""
 from datetime import timedelta
 
 import pytest
 from django.utils import timezone as dj_tz
 
-from apps.catalog.models import Digest, Item, Section, Source
+from apps.catalog.models import Digest, Item, PushLog, Section, Source
 from apps.collector.core.loader import SectionConfig
 from apps.digests import builder
+from apps.pipeline import llm as llm_module
+from apps.pipeline.llm import LLMError
 
 DIGEST_YAML = {
     "daily": {
@@ -19,15 +21,34 @@ DIGEST_YAML = {
 }
 
 
+def _cfg(lead_intro=True, **daily_kw):
+    daily = {**DIGEST_YAML["daily"], "lead_intro": lead_intro, **daily_kw}
+    return SectionConfig(
+        slug="ai", section={}, sources=[], taxonomy={"模型发布": "g1", "行业动态": "g2"},
+        prompt="", schema_fields=[],
+        digest={"daily": daily, "weekly": DIGEST_YAML["weekly"],
+                "deadline_reminder": None},
+        search={})
+
+
+@pytest.fixture(autouse=True)
+def mock_lead(monkeypatch):
+    """全文件 mock LLM：记录调用入参，返回固定导读——绝无真实调用。"""
+    calls = []
+
+    def fake_complete_text(prompt):
+        calls.append(prompt)
+        return "测试导读"
+
+    monkeypatch.setattr(llm_module, "complete_text", fake_complete_text)
+    return calls
+
+
 @pytest.fixture
 def env(db):
     section = Section.objects.create(slug="ai", name="AI 情报")
     source = Source.objects.create(section=section, name="源A", type="rss", url="http://e.com/a")
-    cfg = SectionConfig(
-        slug="ai", section={}, sources=[],
-        taxonomy={"模型发布": "g1", "行业动态": "g2"},
-        prompt="", schema_fields=[], digest=DIGEST_YAML, search={})
-    return section, source, cfg
+    return section, source, _cfg()
 
 
 def _item(section, source, title, **kw):
@@ -83,7 +104,7 @@ def test_render_groups_and_line_format(env):
     key = dj_tz.localtime().date().isoformat()
     assert digest.title == f"AI 情报日报 · {key}"
     assert digest.period == "daily" and digest.period_key == key
-    assert digest.item_ids == [a.id, b.id] and digest.lead == ""
+    assert digest.item_ids == [a.id, b.id] and digest.lead == "测试导读"
     text = digest.content_md
     assert text.index("## 模型发布") < text.index("## 行业动态")  # taxonomy 顺序
     assert "- [甲](http://e.com/甲)——甲的导读【模型发布】★4" in text
@@ -128,7 +149,6 @@ def test_force_refused_when_already_sent(env):
     section, source, cfg = env
     _item(section, source, "入选A")
     digest = builder.build_digest("ai", cfg=cfg)
-    from apps.catalog.models import PushLog
     PushLog.objects.create(digest=digest, channel="feishu", status=PushLog.Status.SENT)
 
     assert builder.build_digest("ai", cfg=cfg, force=True) is None
@@ -145,3 +165,49 @@ def test_empty_window_still_builds(env):
     digest = builder.build_digest("ai", dry_run=True, cfg=cfg)
     assert digest is not None and digest.item_ids == []
     assert "今日无重要动态" in digest.content_md
+
+
+# ---- TC-M4-12：导读输入口径 ----
+
+def test_lead_input_is_hooks_in_selection_order(env, mock_lead):
+    """导读一次调用；输入=入选条目 hook 列表，顺序=排序后（-published_at）。"""
+    section, source, cfg = env
+    _item(section, source, "甲", published_at=dj_tz.now() - timedelta(hours=1))
+    _item(section, source, "乙", published_at=dj_tz.now() - timedelta(hours=2))
+
+    digest = builder.build_digest("ai", dry_run=True, cfg=cfg)
+    assert digest.lead == "测试导读"
+    assert len(mock_lead) == 1
+    prompt = mock_lead[0]
+    assert prompt.index("甲的导读") < prompt.index("乙的导读")
+
+
+def test_lead_skipped_when_disabled(env, mock_lead):
+    """lead_intro=false → 不调 LLM，lead 空。"""
+    section, source, _ = env
+    _item(section, source, "甲")
+
+    digest = builder.build_digest("ai", dry_run=True, cfg=_cfg(lead_intro=False))
+    assert digest.lead == "" and mock_lead == []
+
+
+def test_lead_skipped_on_empty_window(env, mock_lead):
+    """空窗 → 没有可导读的条目，不调 LLM。"""
+    section, source, cfg = env
+    _item(section, source, "三星", importance=3)
+
+    digest = builder.build_digest("ai", dry_run=True, cfg=cfg)
+    assert digest.lead == "" and mock_lead == []
+
+
+def test_lead_failure_not_fatal(env, monkeypatch):
+    """LLM 挂了 → lead 留空，日报照常生成（不炸不阻塞推送）。"""
+    section, source, cfg = env
+    _item(section, source, "甲")
+
+    def boom(prompt):
+        raise LLMError("超时")
+
+    monkeypatch.setattr(llm_module, "complete_text", boom)
+    digest = builder.build_digest("ai", dry_run=True, cfg=cfg)
+    assert digest.lead == "" and "## 模型发布" in digest.content_md

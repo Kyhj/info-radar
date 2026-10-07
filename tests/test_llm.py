@@ -111,3 +111,25 @@ def test_none_usage_tolerated(monkeypatch):
     monkeypatch.setattr(llm, "OpenAI", fake)
     assert llm.complete_batch(ENTRIES, "p {taxonomy}", TAXONOMY) == '{"items": []}'
     assert llm.last_usage is None
+
+
+# ---- M4-T2：complete_text（日报导读用的一次性文本补全） ----
+
+@override_settings(LLM_API_KEY="key-test", LLM_BASE_URL="http://llm.test/v4",
+                   LLM_MODEL="test-model")
+def test_complete_text_plain_call(monkeypatch):
+    """无 JSON mode、prompt 原样进 messages、返回正文。"""
+    fake, captured = _fake_client(content="今日导读正文")
+    monkeypatch.setattr(llm, "OpenAI", fake)
+    assert llm.complete_text("写一段导读") == "今日导读正文"
+    kwargs = captured["create_kwargs"]
+    assert "response_format" not in kwargs
+    assert kwargs["messages"] == [{"role": "user", "content": "写一段导读"}]
+
+
+def test_complete_text_error_wraps_llm_error(monkeypatch):
+    """异常口径与 complete_batch 一致：统一包成 LLMError。"""
+    fake, _ = _fake_client(error=RuntimeError("429"))
+    monkeypatch.setattr(llm, "OpenAI", fake)
+    with pytest.raises(llm.LLMError):
+        llm.complete_text("p")

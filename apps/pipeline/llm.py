@@ -59,3 +59,26 @@ def complete_batch(entries: list[dict], prompt: str, taxonomy: dict) -> str:
     except Exception as e:
         logger.warning("LLM 请求失败：%s", e)
         raise LLMError(f"LLM 请求失败：{e}") from e
+
+
+def complete_text(prompt: str) -> str:
+    """单发一次文本补全（M4 日报导读用）：无 JSON mode，返回正文。
+
+    不碰 last_usage——记账属于消费循环，导读日一发，混进消费线程的账会串。
+    """
+    client = OpenAI(
+        api_key=settings.LLM_API_KEY, base_url=settings.LLM_BASE_URL, timeout=TIMEOUT_SECONDS)
+    try:
+        resp = client.chat.completions.create(
+            model=settings.LLM_MODEL,
+            messages=[{"role": "user", "content": prompt}],
+        )
+        content = resp.choices[0].message.content
+        if not content:
+            raise LLMError("LLM 返回空内容（可能被内容过滤/拒答）")
+        return content
+    except LLMError:
+        raise
+    except Exception as e:
+        logger.warning("LLM 请求失败：%s", e)
+        raise LLMError(f"LLM 请求失败：{e}") from e
