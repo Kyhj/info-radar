@@ -33,3 +33,35 @@ def httpx_mock():
         return httpx.MockTransport(handler)
 
     return _make
+
+
+@pytest.fixture
+def llm_mock(monkeypatch):
+    """假 LLM：patch 源头 apps.pipeline.llm.complete_batch。调用方必须
+    `from apps.pipeline import llm` 后取属性——谁 from-import 谁绕过 patch。
+    用法：llm_mock(返回文本的函数)；调用后 llm.last_usage 同步成假值供记账断言。"""
+    from apps.pipeline import llm
+
+    def _make(fn):
+        def fake(entries, prompt, taxonomy):
+            out = fn(entries, prompt, taxonomy)
+            llm.last_usage = (100, 50)
+            return out
+
+        monkeypatch.setattr(llm, "complete_batch", fake)
+        return fn
+
+    return _make
+
+
+@pytest.fixture
+def fake_now(monkeypatch):
+    """冻结时间：patch 源头 django.utils.timezone.now（不引 freezegun，防 from-import 绕过）。
+    用法：dt = fake_now(datetime(...))；可重复调用推进时间。"""
+    from django.utils import timezone as dj_timezone
+
+    def _freeze(dt):
+        monkeypatch.setattr(dj_timezone, "now", lambda: dt)
+        return dt
+
+    return _freeze
