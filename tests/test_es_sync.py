@@ -187,6 +187,7 @@ def test_search_query_assembly(es_mock):
     mm = body["query"]["bool"]["must"][0]["multi_match"]
     assert mm["query"] == "大模型"
     assert set(mm["fields"]) == {"title", "summary_zh"}
+    assert mm["minimum_should_match"] == "75%"  # 防单 token（如 GPT-6 的"6"）过匹配
     flt = body["query"]["bool"]["filter"]
     assert {"term": {"section": "ai"}} in flt
     assert {"term": {"category": "模型发布"}} in flt

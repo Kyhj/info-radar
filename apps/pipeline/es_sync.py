@@ -133,7 +133,10 @@ def search(q, section, days=30, category=None, page=1):
         filters.append({"range": {"published_at": {"gte": gte}}})
     body = {
         "query": {"bool": {
-            "must": [{"multi_match": {"query": q, "fields": ["title", "summary_zh"]}}],
+            "must": [{"multi_match": {
+                "query": q, "fields": ["title", "summary_zh"],
+                "minimum_should_match": "75%",  # 防 GPT-6 之类的单 token 过匹配
+            }}],
             "filter": filters,
         }},
         "highlight": {"fields": {"title": {}, "summary_zh": {}}},
