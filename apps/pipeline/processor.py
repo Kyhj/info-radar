@@ -9,10 +9,12 @@ import logging
 from decimal import Decimal
 
 from django.conf import settings
+from django.db import close_old_connections
 from django.utils import timezone
 from pydantic import ValidationError
 
-from apps.catalog.models import Item, LLMUsage
+from apps.catalog.models import Item, LLMUsage, Section
+from apps.collector.core import SectionConfigError, load_section
 from apps.pipeline import llm, queue, schemas
 from apps.pipeline.heat import compute_heat
 
@@ -88,6 +90,35 @@ def _write_back(items, results, half_life, now) -> None:
             importance=out.importance, entities=out.entities.model_dump(),
             relevant=out.relevant, heat_score=heat,
             status=Item.Status.PROCESSED, updated_at=now)
+
+
+def consume_once(limit: int | None = None) -> int:
+    """消费一轮（runworker 30s job 与 process 命令共用，两入口只编排）：
+    reset_stale → 逐 enabled 版块认领并处理，直到队列空或达 limit。返回处理条数。
+
+    版块配置加载失败只跳过该版块（长驻进程不能被一个坏配置打死）。
+    """
+    close_old_connections()  # 长驻线程入口（防坑 #9）
+    queue.reset_stale()
+    done = 0
+    for section in Section.objects.filter(enabled=True):
+        try:
+            cfg = load_section(section.slug)
+        except SectionConfigError:
+            logger.exception("版块配置加载失败，本轮跳过：%s", section.slug)
+            continue
+        while limit is None or done < limit:
+            items = queue.claim(section)
+            if not items:
+                break
+            try:
+                process_batch(items, cfg)
+            except llm.LLMError as e:
+                queue.mark_failed(items)
+                logger.warning("请求级失败，%d 条置 llm_failed：%s", len(items), e)
+                break  # LLM 大概率整体不可用；冷却 5min 内不会重拾，别空转
+            done += len(items)
+    return done
 
 
 def _record_usage(items, count: int) -> None:

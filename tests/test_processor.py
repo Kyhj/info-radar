@@ -1,4 +1,4 @@
-"""批处理测试（M2-T4；TC-M2-09~15、23、24、29、30）。LLM 一律 llm_mock，不打真实网络。"""
+"""批处理测试（M2-T4；TC-M2-09~15、23、24、29、30）+ 消费循环编排（M2-T6）。LLM 一律 llm_mock。"""
 import json
 from decimal import Decimal
 
@@ -8,10 +8,19 @@ from django.test import override_settings
 from django.utils import timezone
 
 from apps.catalog.models import Item, LLMUsage, Section, Source
-from apps.pipeline.processor import process_batch
+from apps.pipeline import llm
+from apps.pipeline.processor import consume_once, process_batch
 
 FROZEN = timezone.now()
 TAX_ITEM = {"companies": ["OpenAI"], "people": [], "products": []}
+
+
+@pytest.fixture(autouse=True)
+def _no_connection_close(monkeypatch):
+    """consume_once 入口的 close_old_connections 会杀 pytest 事务连接（同 test_scheduler 先例）。"""
+    from apps.pipeline import processor as proc
+
+    monkeypatch.setattr(proc, "close_old_connections", lambda: None)
 
 
 def make_item(section, source, title, snip="正文内容", **kw):
@@ -208,3 +217,28 @@ def test_4000_chinese_chars_exact(env, ai_section, llm_mock):
     process_batch([item], ai_section)
     content = seen["entries"][0]["content"]
     assert len(content) == 4000 and content == "汉" * 4000
+
+
+def test_consume_once_drains_queue(env, llm_mock):
+    """M2-T6：消费一轮 = 认领→处理直到队列空；process 命令与 worker 共用同一函数。"""
+    section, source = env
+    for i in range(3):
+        make_item(section, source, f"队列{i}", status=Item.Status.LLM_PENDING)
+    llm_mock(lambda e, p, t: raw_of([out_entry(x["index"]) for x in e]))
+    assert consume_once() == 3
+    assert Item.objects.filter(section=section, status=Item.Status.PROCESSED).count() == 3
+
+
+def test_consume_once_marks_failed_on_request_error(env, llm_mock):
+    """M2-T6：请求级失败 → 该批 llm_failed（attempts+1），本轮不再继续重试。"""
+    section, source = env
+    make_item(section, source, "会炸", status=Item.Status.LLM_PENDING)
+
+    def boom(entries, prompt, taxonomy):
+        raise llm.LLMError("模拟超时")
+
+    llm_mock(boom)
+    assert consume_once() == 0
+    item = Item.objects.get(section=section)
+    assert item.status == Item.Status.LLM_FAILED
+    assert item.llm_attempts == 1

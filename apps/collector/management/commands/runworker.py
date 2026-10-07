@@ -12,10 +12,12 @@ from django.conf import settings
 from django.core.management.base import BaseCommand
 
 from apps.collector.scheduler import scan_due_sources, set_scheduler
+from apps.pipeline.heat import recompute_heat
+from apps.pipeline.processor import consume_once
 
 
 class Command(BaseCommand):
-    help = "常驻 worker：注册 scan_due_sources（interval 60s）；M2/M4/M5 续注册后续 job"
+    help = "常驻 worker：scan(60s) + LLM 消费(30s) + 热度重算(每小时)；M4/M5 续注册"
 
     def handle(self, *args, **options):
         scheduler = BackgroundScheduler(
@@ -24,10 +26,18 @@ class Command(BaseCommand):
         scheduler.add_job(
             scan_due_sources, "interval", seconds=60,
             max_instances=1, coalesce=True, misfire_grace_time=30)
+        scheduler.add_job(
+            consume_once, "interval", seconds=30,
+            max_instances=1, coalesce=True, misfire_grace_time=30)
+        # 每小时整点重算；错过半分钟内仍补跑（比 interval 更贴「每小时」口径）
+        scheduler.add_job(
+            recompute_heat, "cron", minute=0,
+            max_instances=1, coalesce=True, misfire_grace_time=300)
         set_scheduler(scheduler)
         scheduler.start()
         self.stdout.write(self.style.SUCCESS(
-            "worker 已启动：scan_due_sources 每 60s 扫描到期源（Ctrl-C 退出）"))
+            "worker 已启动：scan_due_sources 60s / consume_once 30s / recompute_heat 每小时"
+            "（Ctrl-C 退出）"))
         try:
             Event().wait()  # 常驻；调度依据在 DB，被杀后重启自动恢复
         except KeyboardInterrupt:
