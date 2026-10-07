@@ -1,0 +1,82 @@
+"""日报组装（M4-T1/T2）：取条目 → 分组渲染 Markdown → 落库；推送编排见 T3/T4（细化 §8.2）。
+
+幂等锚点：Digest (section, period, period_key) 唯一；--force 只覆盖未推送的
+（PushLog 无 sent 才放行）。dry-run 只生成返回（不落库不推送），供 --send 前目测。
+"""
+from datetime import timedelta
+
+from django.db import IntegrityError
+from django.utils import timezone as dj_tz
+
+from apps.catalog.models import Digest, Item, PushLog, Section
+from apps.collector.core.loader import SectionConfig, load_section
+
+EMPTY_TEXT = "今日无重要动态。"
+
+
+def _escape_title(title: str) -> str:
+    """飞书 markdown 与链接语法同款，标题里只有 [ ] 会打断。"""
+    return title.replace("[", "\\[").replace("]", "\\]")
+
+
+def _select(section: Section, daily: dict):
+    """取条目口径（与看板默认视图对齐）：processed + relevant≠False + 非重复，
+    窗口 / 重要度下限 / 上限 / -published_at——日报不推重复与无关条目。"""
+    return (Item.objects
+            .filter(
+                section=section, status=Item.Status.PROCESSED,
+                duplicate_of__isnull=True,
+                published_at__gte=dj_tz.now() - timedelta(hours=daily["window_hours"]),
+                importance__gte=daily["min_importance"])
+            .exclude(relevant=False)
+            .order_by("-published_at")[: daily["max_items"]])
+
+
+def _render(items: list[Item], cfg: SectionConfig) -> str:
+    """按 taxonomy 顺序分组渲染；分类不在 taxonomy 里的（防御）排在其后。"""
+    groups: dict[str, list[Item]] = {}
+    for it in items:
+        groups.setdefault(it.category, []).append(it)
+    cats = ([c for c in cfg.taxonomy if c in groups]
+            + sorted(c for c in groups if c not in cfg.taxonomy))
+    lines: list[str] = []
+    for cat in cats:
+        lines += [f"## {cat}"]
+        lines += [f"- [{_escape_title(it.title)}]({it.url})——{it.hook}【{cat}】★{it.importance}"
+                  for it in groups[cat]]
+        lines.append("")
+    return "\n".join(lines).strip()
+
+
+def build_digest(section_slug: str, *, force: bool = False, dry_run: bool = False,
+                 cfg: SectionConfig | None = None) -> Digest | None:
+    """生成当期日报并落库；已存在返回 None（force 且未推送则覆盖），dry-run 只生成不落库。"""
+    cfg = cfg or load_section(section_slug)
+    daily = cfg.digest["daily"]
+    section = Section.objects.get(slug=section_slug)
+    items = list(_select(section, daily))
+    period_key = dj_tz.localtime().date().isoformat()
+    fields = dict(
+        section=section, period=Digest.Period.DAILY, period_key=period_key,
+        title=daily["title_template"].format(date=period_key),
+        lead="",  # M4-T2 接入 LLM 导读
+        content_md=_render(items, cfg) or EMPTY_TEXT,
+        item_ids=[it.id for it in items])
+
+    if dry_run:
+        return Digest(**fields)
+
+    existing = Digest.objects.filter(
+        section=section, period=Digest.Period.DAILY, period_key=period_key).first()
+    if existing:
+        pushed = existing.push_logs.filter(status=PushLog.Status.SENT).exists()
+        if not force or pushed:
+            return None
+        for name, value in fields.items():
+            setattr(existing, name, value)
+        existing.save(update_fields=list(fields))
+        return existing
+    try:
+        return Digest.objects.create(**fields)
+    except IntegrityError:  # cron 重叠/并发生成竞态：已存在即让位
+        return None
