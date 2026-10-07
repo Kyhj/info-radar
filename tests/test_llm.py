@@ -44,13 +44,17 @@ TAXONOMY = {"模型发布": "新模型发布", "研究进展": "论文与方法"
 @override_settings(LLM_API_KEY="key-test", LLM_BASE_URL="http://llm.test/v4",
                    LLM_MODEL="test-model")
 def test_client_config_from_settings(monkeypatch):
-    """TC-M2-06：api_key/base_url 来自 settings，超时 30s，JSON mode + 模型名传递。"""
+    """TC-M2-06：api_key/base_url 来自 settings，超时显式传递，JSON mode + 模型名。
+
+    超时 300s（Ruling）：30s 是按 DeepSeek 标定的；实测智谱 glm-5.3-flash 常思考，
+    单条小请求 ~12s、3 条真实批 138s、10 条 >300s 超时——详见 ledger/上线事项。
+    """
     fake, captured = _fake_client()
     monkeypatch.setattr(llm, "OpenAI", fake)
     llm.complete_batch(ENTRIES, "输出结构化 JSON。分类候选：{taxonomy}", TAXONOMY)
     assert captured["api_key"] == "key-test"
     assert captured["base_url"] == "http://llm.test/v4"
-    assert captured["timeout"] == 30
+    assert captured["timeout"] == 300
     kwargs = captured["create_kwargs"]
     assert kwargs["model"] == "test-model"
     assert kwargs["response_format"] == {"type": "json_object"}

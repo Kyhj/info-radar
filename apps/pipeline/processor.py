@@ -108,7 +108,7 @@ def consume_once(limit: int | None = None) -> int:
             logger.exception("版块配置加载失败，本轮跳过：%s", section.slug)
             continue
         while limit is None or done < limit:
-            items = queue.claim(section)
+            items = queue.claim(section, n=settings.LLM_BATCH)
             if not items:
                 break
             try:

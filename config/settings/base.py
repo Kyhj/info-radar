@@ -105,6 +105,8 @@ LLM_DAILY_COST_LIMIT_CNY = float(os.environ.get("LLM_DAILY_COST_LIMIT_CNY", "3")
 # 单价（元/百万 token）：现用智谱 glm-5.3-flash 常规价（0.8/2.8，2026-08）；换厂商改 .env
 LLM_PRICE_IN = Decimal(os.environ.get("LLM_PRICE_IN", "0.8"))
 LLM_PRICE_OUT = Decimal(os.environ.get("LLM_PRICE_OUT", "2.8"))
+# 一次 LLM 请求的条数（架构 §15 平衡点=10；glm-5.3-flash 实测 10 条 >300s 超时，.env 调 3）
+LLM_BATCH = int(os.environ.get("LLM_BATCH", "10"))
 INFORADAR_API_KEY = os.environ.get("INFORADAR_API_KEY", "")
 FEISHU_WEBHOOK_URL = os.environ.get("FEISHU_WEBHOOK_URL", "")
 SMTP_HOST = os.environ.get("SMTP_HOST", "")

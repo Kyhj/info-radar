@@ -16,7 +16,9 @@ from openai import OpenAI
 
 logger = logging.getLogger(__name__)
 
-TIMEOUT_SECONDS = 30  # 防坑 #13：httpx/openai 默认无超时，慢响应会挂死线程
+# 实测智谱 glm-5.3-flash 常思考：单条小请求 ~12s、3 条真实批 138s、10 条 >300s——
+# 30s 是按 DeepSeek 标定的旧值；换回快厂商后 300s 也无害（消费循环 max_instances=1 不堆积）
+TIMEOUT_SECONDS = 300
 
 last_usage: tuple[int, int] | None = None  # 最近一次响应 (prompt_tokens, completion_tokens)
 
