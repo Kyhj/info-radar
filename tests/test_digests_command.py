@@ -64,7 +64,7 @@ def test_dry_run_prints_without_persist_or_push(env, push_log):
     _item(env[0], env[1], "入选A")
     out = _run("ai", "--dry-run")
 
-    assert "AI 情报日报" in out and "## 模型发布" in out
+    assert "AI 情报雷达日报" in out and "## 模型发布" in out
     assert not Digest.objects.exists() and push_log == []
 
 
