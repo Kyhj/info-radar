@@ -46,6 +46,8 @@ services:
     restart: unless-stopped
 
   web:
+    # TLS 由 gateway(Caddy) 终结：web 不再对宿主机发布端口，仅 compose 网内可达
+    ports: !override []
     environment:
       DATABASE_URL: mysql://inforadar:${MYSQL_PASSWORD}@db:3306/inforadar
       ELASTICSEARCH_URL: http://es:9200
@@ -64,6 +66,19 @@ services:
         condition: service_healthy
       es:
         condition: service_started
+
+  gateway:
+    image: caddy:2-alpine
+    container_name: inforadar-gateway
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   db-data:

@@ -1,0 +1,11 @@
+# InfoRadar 云端 TLS 终结（waitress 不支持 TLS，由 Caddy 代劳）
+# 证书：腾讯云 DV kyin.site（至 2027-01-06），./certs/ 只读挂载
+# 备案通过后：改 8000 为 443 并同步 compose 端口，即可去掉 URL 里的端口号
+{
+	admin off
+}
+
+:8000 {
+	tls /certs/kyin.site_bundle.crt /certs/kyin.site.key
+	reverse_proxy web:8000
+}
