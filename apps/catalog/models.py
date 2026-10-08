@@ -1,7 +1,8 @@
 """catalog 七模型（字段级设计：架构设计文档 §6.2/§6.3，含细化文档 §3 定案 #7/#8 补充）。
 
 通用约定（架构 §6.1）：时间一律 UTC DateTimeField；定义在 YAML、状态在 DB。
-每个字段必须带 verbose_name 与 help_text（开发流程 §3.3 硬性要求）。
+每个字段必须带 verbose_name 与 help_text（开发流程 §3.3 硬性要求）；
+help_text 经模块尾部的循环同步为 MySQL 列注释（db_comment），表注释见各 Meta.db_table_comment。
 """
 from decimal import Decimal
 
@@ -40,6 +41,7 @@ class Section(models.Model):
     class Meta:
         verbose_name = "版块"
         verbose_name_plural = "版块"
+        db_table_comment = "版块定义表：与 config/sections/<slug>/ 配置目录一一对应，经 seed_sections 幂等同步"
 
     def __str__(self):
         return f"{self.name}({self.slug})"
@@ -100,6 +102,7 @@ class Source(models.Model):
     class Meta:
         verbose_name = "信源"
         verbose_name_plural = "信源"
+        db_table_comment = "信源表：定义字段来自 YAML（seed 同步），运行状态（etag/退避/启用）只由采集调度写"
         indexes = [Index(fields=["section", "enabled", "next_run_at"])]
 
     def __str__(self):
@@ -192,6 +195,10 @@ class Item(models.Model):
     class Meta:
         verbose_name = "条目"
         verbose_name_plural = "条目"
+        db_table_comment = (
+            "条目主表（唯一事实源）：pipeline.ingest 唯一落库入口，"
+            "LLM 消费状态机围绕 status 运转；ES 为其派生索引"
+        )
         indexes = [
             Index(fields=["section", "-heat_score"]),
             Index(fields=["section", "-published_at"]),
@@ -229,6 +236,7 @@ class Digest(models.Model):
     class Meta:
         verbose_name = "日报"
         verbose_name_plural = "日报"
+        db_table_comment = "日报表：每天/每周一期，全文 Markdown 存库；(section, period, period_key) 唯一保幂等"
         constraints = [
             models.UniqueConstraint(
                 fields=["section", "period", "period_key"], name="uniq_digest_period")
@@ -269,6 +277,7 @@ class PushLog(models.Model):
     class Meta:
         verbose_name = "推送记录"
         verbose_name_plural = "推送记录"
+        db_table_comment = "推送记录表：(digest, channel) 唯一——日报渠道防重推的幂等落点"
         constraints = [
             models.UniqueConstraint(fields=["digest", "channel"], name="uniq_push_digest_channel")
         ]
@@ -307,6 +316,7 @@ class FetchLog(models.Model):
     class Meta:
         verbose_name = "抓取日志"
         verbose_name_plural = "抓取日志"
+        db_table_comment = "抓取日志表：每源每轮一行，看板「今日概览」数字来源；保留 90 天"
         indexes = [Index(fields=["source", "created_at"])]
 
     def __str__(self):
@@ -335,7 +345,22 @@ class LLMUsage(models.Model):
     class Meta:
         verbose_name = "LLM 用量"
         verbose_name_plural = "LLM 用量"
+        db_table_comment = "LLM 用量表：每批一行，只记账不拦截（成本观测用）；保留 90 天"
         indexes = [Index(fields=["created_at"])]
 
     def __str__(self):
         return f"{self.model}×{self.items_count}:{self.cost_cny}元"
+
+
+# help_text 同步为 MySQL 列注释（db_comment）：verbose_name/help_text 只进 Admin/表单，
+# DB 工具里看不到；有了列注释，HeidiSQL 等工具里每列含义可直接读（开发流程 §3.3 的落库形态）。
+# 新字段只要写了 help_text 就自动获得注释；个别字段想另写注释就显式传 db_comment 并置 help_text 为空。
+# 生成列（Item.deadline）除外：MySQL 不支持 ALTER 生成列，注释只能建表时给，事后补会报 3106。
+from django.db.models import GeneratedField  # noqa: E402
+
+for _model in (Section, Source, Item, Digest, PushLog, FetchLog, LLMUsage):
+    for _field in _model._meta.local_fields:
+        if isinstance(_field, GeneratedField):
+            continue
+        if _field.help_text and not _field.db_comment:
+            _field.db_comment = str(_field.help_text)
