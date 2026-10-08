@@ -28,7 +28,7 @@ SEARCH_DOWN = _SearchDown()
 
 
 def list_items(section, *, order="heat", category=None, source=None, min_importance=None,
-               since=None, page=1, page_size=20, include_irrelevant=False):
+               since=None, until=None, page=1, page_size=20, include_irrelevant=False):
     """信息流列表：processed + 默认滤 relevant=False 与 duplicate（include_irrelevant
     只放行 relevant=False，duplicate 始终滤）。返回 {total, items}。
 
@@ -47,6 +47,8 @@ def list_items(section, *, order="heat", category=None, source=None, min_importa
         qs = qs.filter(importance__gte=min_importance)
     if since:
         qs = qs.filter(published_at__gte=since)
+    if until:
+        qs = qs.filter(published_at__lt=until)
     page_size = min(max(int(page_size or 20), 1), 100)
     page = max(int(page or 1), 1)
     total = qs.count()
@@ -62,13 +64,14 @@ def get_item(section, pk):
     return Item.objects.filter(section=section, pk=pk).select_related("source").first()
 
 
-def search_items(q, section, days=30, category=None, page=1):
+def search_items(q, section, days=30, category=None, page=1, since=None, until=None):
     """搜索分发：先 ES 拿 item_id+高亮，再回 MySQL 补详情（保 ES 序）。
 
     ES 异常 → SEARCH_DOWN 哨兵（看板渲染提示条，API 返 5000 信封），不抛 500。
     """
     try:
-        res = es_sync.search(q, section.slug, days=days, category=category, page=page)
+        res = es_sync.search(q, section.slug, days=days, category=category, page=page,
+                             since=since, until=until)
     except Exception:
         logger.warning("ES 搜索不可用，走降级分支（q=%r section=%s）", q, section.slug)
         return SEARCH_DOWN
@@ -106,5 +109,7 @@ def category_counts(section, filters) -> dict:
         qs = qs.filter(importance__gte=filters["min_importance"])
     if filters.get("since"):
         qs = qs.filter(published_at__gte=filters["since"])
+    if filters.get("until"):
+        qs = qs.filter(published_at__lt=filters["until"])
     return {row["category"]: row["n"]
             for row in qs.values("category").annotate(n=Count("id"))}

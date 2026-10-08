@@ -23,5 +23,6 @@
     <button class="cat {% if f.h == '24' %}on{% endif %}" data-go="{{ urls.h24 }}" hx-get="{{ urls.h24 }}" hx-push-url="true" hx-target="#item-list" hx-swap="innerHTML show:no-scroll">近 24 小时</button>
     <button class="cat {% if f.h == '72' %}on{% endif %}" data-go="{{ urls.h72 }}" hx-get="{{ urls.h72 }}" hx-push-url="true" hx-target="#item-list" hx-swap="innerHTML show:no-scroll">近 3 天</button>
     <button class="cat {% if f.h == 'all' %}on{% endif %}" data-go="{{ urls.hall }}" hx-get="{{ urls.hall }}" hx-push-url="true" hx-target="#item-list" hx-swap="innerHTML show:no-scroll">全部</button>
+    <input type="date" data-go-date="{{ urls.d_base }}" value="{{ f.d|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" aria-label="按日期查看">
   </div>
 </div>

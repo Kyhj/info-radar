@@ -120,17 +120,24 @@ def flush_retry_set() -> int:
 SEARCH_PAGE_SIZE = 20
 
 
-def search(q, section, days=30, category=None, page=1):
-    """ES 检索：q 命中 title+summary_zh，section/category/days 过滤，带高亮。
+def search(q, section, days=30, category=None, page=1, since=None, until=None):
+    """ES 检索：q 命中 title+summary_zh，section/category/时间（days 滑窗或 since/until
+    显式区间）过滤，带高亮。
 
     返回 {total, hits:[{item_id, highlight}]}；连接异常向上抛，由调用方降级。
     """
     filters = [{"term": {"section": section}}]
     if category:
         filters.append({"term": {"category": category}})
-    if days:
-        gte = (timezone.now() - timedelta(days=days)).isoformat()
-        filters.append({"range": {"published_at": {"gte": gte}}})
+    if days or since or until:
+        rng = {}
+        if since:
+            rng["gte"] = since.isoformat()
+        elif days:
+            rng["gte"] = (timezone.now() - timedelta(days=days)).isoformat()
+        if until:
+            rng["lt"] = until.isoformat()
+        filters.append({"range": {"published_at": rng}})
     body = {
         "query": {"bool": {
             "must": [{"multi_match": {

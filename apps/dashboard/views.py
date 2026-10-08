@@ -5,7 +5,7 @@
 hx-push-url 推的是 partial URL，刷新后状态仍在且是整页。
 """
 import logging
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from urllib.parse import urlencode
 
 from django.shortcuts import get_object_or_404, redirect, render
@@ -36,18 +36,27 @@ def home(request):
 
 
 def _read_filters(request):
-    """GET → (order, category, source_id, min_importance, since, h)；非法值回默认。"""
+    """GET → 筛选字典；非法值回默认。d=YYYY-MM-DD 按本地日切整天，优先于 h（互斥）。"""
     params = request.GET
     order = params.get("order") if params.get("order") in query_services.ORDERINGS else "heat"
-    h = params.get("h") if params.get("h") in ("24", "72", "all") else "24"
-    since = (timezone.now() - timedelta(hours=int(h))) if h in ("24", "72") else None
+    try:
+        d = datetime.strptime(params.get("d") or "", "%Y-%m-%d").date()
+    except ValueError:
+        d = None
+    if d:
+        since = timezone.make_aware(datetime.combine(d, time.min))
+        h, until = None, since + timedelta(days=1)
+    else:
+        h = params.get("h") if params.get("h") in ("24", "72", "all") else "24"
+        since = (timezone.now() - timedelta(hours=int(h))) if h in ("24", "72") else None
+        until = None
     return {
         "order": order,
         "category": params.get("category") or None,
         "source": _int(params.get("source")),
         "min_importance": 4 if params.get("min_importance") == "4" else None,
         "include_irrelevant": params.get("include_irrelevant") == "1",
-        "since": since, "h": h,
+        "since": since, "until": until, "h": h, "d": d,
         "page": max(_int(params.get("page")) or 1, 1),
     }
 
@@ -94,8 +103,13 @@ def _list_cards(section, filters):
 
 def _search_cards(section, q, filters, page):
     """ES 搜索路径：异常 → SEARCH_DOWN 哨兵（模板渲染提示条 + 空态，不回落列表）。"""
-    days = {"24": 1, "72": 3}.get(filters["h"], 9999)
-    out = query_services.search_items(q, section, days=days,
+    if filters["d"]:
+        since = timezone.make_aware(datetime.combine(filters["d"], time.min))
+        days, until = None, since + timedelta(days=1)
+    else:
+        days = {"24": 1, "72": 3}.get(filters["h"], 9999)
+        since = until = None
+    out = query_services.search_items(q, section, days=days, since=since, until=until,
                                       category=filters["category"], page=page)
     if out is query_services.SEARCH_DOWN:
         return None, []
@@ -133,7 +147,7 @@ def _page_context(request, section):
         total = total or 0  # 降级时按 0 参与分页，模板走 search_down 提示条
     else:
         search_down = False
-        qs_filters = {k: v for k, v in filters.items() if k != "h"}
+        qs_filters = {k: v for k, v in filters.items() if k not in ("h", "d")}
         total, cards = _list_cards(section, {**qs_filters, "page": page})
     pages = max((total + PAGE_SIZE - 1) // PAGE_SIZE, 1)
 
@@ -183,7 +197,8 @@ def _control_urls(params, cats, sources, slug):
 
     return {
         "cat_all": u(category=""), "src_all": u(source=""),
-        "h24": u(h="24"), "h72": u(h="72"), "hall": u(h="all"),
+        "h24": u(h="24", d=""), "h72": u(h="72", d=""), "hall": u(h="all", d=""),
+        "d_base": u(h="", d=""),
         "order_heat": u(order="heat"), "order_time": u(order="time"),
         "imp_toggle": u(min_importance="" if params.get("min_importance") == "4" else "4"),
         "cats": {c: u(category=c) for c in cats},

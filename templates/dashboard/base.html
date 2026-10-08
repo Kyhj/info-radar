@@ -28,7 +28,8 @@
           <circle cx="6" cy="6" r="4.2"/><path d="M9.2 9.2 12 12"/>
         </svg>
       </span>
-      <input type="hidden" name="h" value="{{ f.h }}">
+      <input type="hidden" name="h" value="{{ f.h|default:'' }}">
+      <input type="hidden" name="d" value="{{ f.d|date:'Y-m-d' }}">
       <input type="search" name="q" value="{{ q }}" placeholder="搜索标题与摘要，例：agent 框架">
       <kbd>Ctrl K</kbd>
     </form>
@@ -65,14 +66,20 @@ document.addEventListener("click", function (e) {
   if (t && !t.closest("[hx-get]")) window.location.href = t.dataset.go;
 });
 document.addEventListener("change", function (e) {
-  var sel = e.target.closest("select[data-go-select]");
-  if (!sel) return;
-  var opt = sel.querySelector("option:checked");
-  if (!opt || !opt.dataset.go) return;
+  var el = e.target.closest("[data-go-select],[data-go-date]");
+  if (!el) return;
+  var url = el.dataset.goDate;
+  if (url === undefined) {
+    var opt = el.querySelector("option:checked");
+    if (!opt || !opt.dataset.go) return;
+    url = opt.dataset.go;
+  } else if (el.value) {
+    url += (url.indexOf("?") < 0 ? "?" : "&") + "d=" + el.value;
+  }
   if (window.htmx) {
-    history.pushState(null, "", opt.dataset.go);
-    htmx.ajax("GET", opt.dataset.go, {target: "#item-list", swap: "innerHTML show:no-scroll"});
-  } else window.location.href = opt.dataset.go;
+    history.pushState(null, "", url);
+    htmx.ajax("GET", url, {target: "#item-list", swap: "innerHTML show:no-scroll"});
+  } else window.location.href = url;
 });
 </script>
 </body>

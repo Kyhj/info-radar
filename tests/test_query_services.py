@@ -113,7 +113,7 @@ def test_search_dispatch_ok(env, monkeypatch):
     hit = _item(section, source, "命中")
     monkeypatch.setattr(
         es_sync, "search",
-        lambda q, slug, days=30, category=None, page=1: {
+        lambda q, slug, days=30, category=None, page=1, **kw: {
             "total": 1, "hits": [{"item_id": hit.pk, "highlight": {"title": ["<em>命中</em>"]}}]})
     out = query_services.search_items("命中", section)
     assert out["total"] == 1

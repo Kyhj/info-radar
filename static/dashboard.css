@@ -111,7 +111,7 @@
   .cat .n{font-size:12px;color:var(--faint)}
   .cat.on .n{color:var(--signal)}
   .tick{display:inline-block;width:8px;height:8px;border-radius:1px;margin-right:8px;vertical-align:0}
-  .rail-left select{
+  .rail-left select,.rail-left input[type="date"]{
     width:100%;padding:6px 8px;border:1px solid var(--line-strong);
     border-radius:var(--radius);background:var(--desk);font:inherit;color:var(--ink);
   }

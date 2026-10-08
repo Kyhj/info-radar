@@ -55,3 +55,19 @@ def test_category_counts_render(env):
 
     counts = query_services.category_counts(section, {"h": "all"})
     assert counts["模型发布"] == 1 and counts["研究进展"] == 1
+
+
+def test_date_filter_d(env):
+    """日期筛选 ?d=：只出该本地日条目（until 生效）；非法 d 回落 h 默认 24h。"""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    section, source = env
+    _item(section, source, "今天的")
+    _item(section, source, "昨天的", published_at=timezone.now() - timedelta(days=1))
+    yesterday = (timezone.localdate() - timedelta(days=1)).isoformat()
+    html = Client().get(f"/s/ai/?d={yesterday}").content.decode()
+    assert "昨天的" in html and "今天的" not in html
+    html = Client().get("/s/ai/?d=not-a-date").content.decode()
+    assert "今天的" in html
