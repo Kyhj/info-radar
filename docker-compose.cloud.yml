@@ -1,0 +1,70 @@
+# ==========================================================
+# 上云覆盖：MySQL/ES 变为自包含容器（本机开发不用此文件）
+#   生产：docker compose -f docker-compose.yml -f docker-compose.cloud.yml up -d
+#   前置：宿主机 sysctl vm.max_map_count>=262144（ES 要求）：
+#     echo 'vm.max_map_count=262144' | sudo tee /etc/sysctl.d/99-es.conf && sudo sysctl -p /etc/sysctl.d/99-es.conf
+#   凭据：.env 里需提供 MYSQL_PASSWORD / MYSQL_ROOT_PASSWORD（compose 插值用）
+#   db/es 不映射宿主端口，仅 compose 网络内可达，不对公网暴露
+# ==========================================================
+
+services:
+  db:
+    image: mysql:8.0.35
+    container_name: inforadar-db
+    environment:
+      MYSQL_DATABASE: inforadar
+      MYSQL_USER: inforadar
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      TZ: Asia/Shanghai
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uinforadar", "-p${MYSQL_PASSWORD}"]
+      interval: 10s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+
+  es:
+    build:
+      context: .
+      dockerfile: es.Dockerfile
+    container_name: inforadar-es
+    environment:
+      discovery.type: single-node
+      ES_JAVA_OPTS: -Xms512m -Xmx512m   # 2G 小内存机型稳妥值；4G 机型可调 1g
+      TZ: Asia/Shanghai
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:9200/_cluster/health"]
+      interval: 15s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+
+  web:
+    environment:
+      DATABASE_URL: mysql://inforadar:${MYSQL_PASSWORD}@db:3306/inforadar
+      ELASTICSEARCH_URL: http://es:9200
+    depends_on:
+      db:
+        condition: service_healthy
+      es:
+        condition: service_started
+
+  worker:
+    environment:
+      DATABASE_URL: mysql://inforadar:${MYSQL_PASSWORD}@db:3306/inforadar
+      ELASTICSEARCH_URL: http://es:9200
+    depends_on:
+      db:
+        condition: service_healthy
+      es:
+        condition: service_started
+
+volumes:
+  db-data:
+  es-data:
