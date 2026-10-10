@@ -11,9 +11,21 @@ logger = logging.getLogger(__name__)
 
 MISFIRE_GRACE_SECONDS = 300  # 错过触发点 5min 内仍补跑（与 heat 同级宽容度）
 
+_scheduler = None  # register_digest_jobs 注入；push_retry 借此排补推 job（测试可注入替身）
+
+
+def set_scheduler(scheduler) -> None:
+    global _scheduler
+    _scheduler = scheduler
+
+
+def get_scheduler():
+    return _scheduler
+
 
 def register_digest_jobs(scheduler, base_dir=None):
     """每版块一个 digest job；daily.enabled=false 不注册。"""
+    set_scheduler(scheduler)
     for cfg in load_all_sections(base_dir):
         daily = cfg.digest.get("daily") or {}
         if not daily.get("enabled"):

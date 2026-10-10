@@ -1,13 +1,38 @@
-"""推送渠道测试（M4-T3/T5；TC-M4-06~10、15）。httpx 全 mock，无真实网络。"""
+"""推送渠道测试（M4-T3/T5；TC-M4-06~10、15 + 20261010 补推 hotfix）。httpx 全 mock，无真实网络。"""
 
 import django.db
 import httpx
 import pytest
 
 from apps.catalog.models import Digest, PushLog, Section
+from apps.digests import scheduling as digest_scheduling
 from apps.digests.channels import email as email_mod
 from apps.digests.channels import feishu as feishu_mod
 from apps.digests.channels import telegram as telegram_mod
+
+
+class FakeScheduler:
+    """捕获 add_job 的假调度器（补推断言用）。"""
+
+    def __init__(self):
+        self.jobs = []
+
+    def add_job(self, fn, trigger, **kw):
+        self.jobs.append({"fn": fn, "trigger": trigger, **kw})
+
+
+@pytest.fixture
+def fake_sched(monkeypatch):
+    sched = FakeScheduler()
+    monkeypatch.setattr(digest_scheduling, "_scheduler", sched)
+    return sched
+
+
+def http_error(status: int) -> httpx.HTTPStatusError:
+    """带真实 response 的 HTTPStatusError（FeishuChannel 按状态码分级）。"""
+    req = httpx.Request("POST", "https://open.feishu.cn/hook/test-token")
+    return httpx.HTTPStatusError(
+        f"server error ({status})", request=req, response=httpx.Response(status, request=req))
 
 
 @pytest.fixture
@@ -73,22 +98,24 @@ def test_send_success_writes_sent_log(env, post_log):
 
 
 @pytest.mark.django_db
-def test_body_code_not_zero_is_failure(env, post_log):
-    """TC-M4-07：HTTP 200 但 body code≠0（关键词不匹配）→ PushLog=failed + error。"""
+def test_body_code_not_zero_is_failure(env, post_log, fake_sched):
+    """TC-M4-07：HTTP 200 但 body code≠0（关键词不匹配，永久错误）→ failed 且不排补推。"""
     calls = post_log(FakeResp(code=19001, msg="key words not found"))
     log = feishu_mod.FeishuChannel().push(env)
 
     assert log.status == PushLog.Status.FAILED
     assert "19001" in log.error and len(calls) == 1
+    assert fake_sched.jobs == []
 
 
 @pytest.mark.django_db
-def test_rate_limited_code_is_failure_no_retry(env, post_log):
-    """TC-M4-15：限流 code≠0 → failed，本次不重试（无重试循环）。"""
+def test_rate_limited_code_is_failure_no_retry(env, post_log, fake_sched):
+    """TC-M4-15：限流 code=9499（不在可重试码集）→ failed，本次不重试、不排补推。"""
     post_log(FakeResp(code=9499, msg="too many requests"))
     log = feishu_mod.FeishuChannel().push(env)
 
     assert log.status == PushLog.Status.FAILED and "9499" in log.error
+    assert fake_sched.jobs == []
 
 
 @pytest.mark.django_db
@@ -178,3 +205,80 @@ def test_channel_failure_does_not_block_next_channel(env, post_log):
     assert rows["email"].status == PushLog.Status.FAILED
     assert rows["feishu"].status == PushLog.Status.SENT
     assert len(calls) == 1
+
+
+# ---- 20261010 hotfix：瞬时失败分级 + 延后补推 ----
+
+@pytest.mark.django_db
+def test_11232_frequency_limited_schedules_retry(env, post_log, fake_sched):
+    """2026-10-10 实测故障：body code=11232 频控 → failed 且排 5 分钟后补推 job。"""
+    post_log(FakeResp(code=11232, msg="frequency limited"))
+    log = feishu_mod.FeishuChannel().push(env)
+
+    assert log.status == PushLog.Status.FAILED
+    assert len(fake_sched.jobs) == 1
+    job = fake_sched.jobs[0]
+    assert job["id"] == f"push-retry-feishu-{env.pk}-2"
+    from datetime import timedelta
+
+    from django.utils import timezone as dj_tz
+    assert timedelta(minutes=4) < job["trigger"].run_date - dj_tz.now() < timedelta(minutes=6)
+
+
+@pytest.mark.django_db
+def test_network_error_schedules_retry(env, post_log, fake_sched):
+    """网络瞬断（ConnectError）→ failed 且排补推。"""
+    post_log(error=httpx.ConnectError("connection refused"))
+    log = feishu_mod.FeishuChannel().push(env)
+
+    assert log.status == PushLog.Status.FAILED
+    assert len(fake_sched.jobs) == 1
+    assert fake_sched.jobs[0]["id"].endswith("-2")
+
+
+@pytest.mark.django_db
+def test_http_429_and_5xx_schedules_retry(env, post_log, fake_sched):
+    """HTTP 429 / 500 → 瞬时，failed 且排补推。"""
+    for status in (429, 500):
+        post_log(error=http_error(status))
+        log = feishu_mod.FeishuChannel().push(env)
+        assert log.status == PushLog.Status.FAILED
+        assert len(fake_sched.jobs) == 1
+        fake_sched.jobs.clear()
+
+
+@pytest.mark.django_db
+def test_http_404_does_not_schedule_retry(env, post_log, fake_sched):
+    """HTTP 404（webhook 坏了，永久错误）→ failed 且不排补推。"""
+    post_log(error=http_error(404))
+    log = feishu_mod.FeishuChannel().push(env)
+
+    assert log.status == PushLog.Status.FAILED
+    assert fake_sched.jobs == []
+
+
+@pytest.mark.django_db
+def test_retry_attempt_cap(env, post_log, fake_sched):
+    """补推上限：attempt=2 失败排 attempt=3；attempt=3 失败不再排（当日最多 3 次）。"""
+    post_log(FakeResp(code=11232, msg="frequency limited"))
+
+    log2 = feishu_mod.FeishuChannel().push(env, attempt=2)
+    assert log2.status == PushLog.Status.FAILED
+    assert [j["id"] for j in fake_sched.jobs] == [f"push-retry-feishu-{env.pk}-3"]
+
+    fake_sched.jobs.clear()
+    feishu_mod.FeishuChannel().push(env, attempt=3)
+    assert fake_sched.jobs == []
+
+
+@pytest.mark.django_db
+def test_retry_success_updates_failed_log(env, post_log):
+    """补推成功路径复用既有记账：failed 行更新为 sent（同日重试成功语义的 attempt 版）。"""
+    row = PushLog.objects.create(
+        digest=env, channel="feishu", status=PushLog.Status.FAILED, error="旧错误")
+    calls = post_log(FakeResp(code=0))
+
+    log = feishu_mod.FeishuChannel().push(env, attempt=2)
+
+    assert log.pk == row.pk and log.status == PushLog.Status.SENT
+    assert PushLog.objects.count() == 1 and len(calls) == 1
