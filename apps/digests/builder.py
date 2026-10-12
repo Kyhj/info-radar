@@ -44,16 +44,24 @@ def _escape_title(title: str) -> str:
 
 
 def _select(section: Section, daily: dict):
-    """取条目口径（与看板默认视图对齐）：processed + relevant≠False + 非重复，
-    窗口 / 重要度下限 / 上限 / -published_at——日报不推重复与无关条目。"""
-    return (Item.objects
+    """取条目口径（与看板默认视图对齐）：processed + relevant≠False + 非重复 + 窗口内。
+    主筛选 importance≥min_importance 按 -published_at 取上限；不足 max_items 时
+    其余合格条目按重要度优先补齐（hotfix-20261012），最终列表仍按 -published_at 展示。"""
+    base = (Item.objects
             .filter(
                 section=section, status=Item.Status.PROCESSED,
                 duplicate_of__isnull=True,
-                published_at__gte=dj_tz.now() - timedelta(hours=daily["window_hours"]),
-                importance__gte=daily["min_importance"])
-            .exclude(relevant=False)
-            .order_by("-published_at")[: daily["max_items"]])
+                published_at__gte=dj_tz.now() - timedelta(hours=daily["window_hours"]))
+            .exclude(relevant=False))
+    max_items = daily["max_items"]
+    items = list(base.filter(importance__gte=daily["min_importance"])
+                 .order_by("-published_at")[:max_items])
+    if len(items) < max_items:
+        items += list(base.filter(importance__lt=daily["min_importance"])
+                      .order_by("-importance", "-published_at")
+                      [: max_items - len(items)])
+        items.sort(key=lambda it: it.published_at, reverse=True)
+    return items
 
 
 def _render(items: list[Item], cfg: SectionConfig) -> str:

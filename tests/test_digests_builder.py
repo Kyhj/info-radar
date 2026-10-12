@@ -62,13 +62,12 @@ def _item(section, source, title, **kw):
 
 # ---- TC-M4-01：取条目口径 ----
 
-def test_select_filters_window_importance_relevant_dup_status(env):
-    """窗口外、重要度不足、无关、重复、未 processed 都不进日报。"""
+def test_select_filters_window_relevant_dup_status(env):
+    """窗口外、无关、重复、未 processed 都不进日报（低重要度见补齐测试）。"""
     section, source, cfg = env
     keep1 = _item(section, source, "入选A", published_at=dj_tz.now() - timedelta(hours=2))
     _item(section, source, "窗口外", importance=5,
           published_at=dj_tz.now() - timedelta(hours=25))
-    _item(section, source, "三星", importance=3)
     _item(section, source, "无关", importance=5, relevant=False)
     _item(section, source, "重复", importance=5, duplicate_of=keep1)
     _item(section, source, "未处理", importance=5, status=Item.Status.LLM_PENDING)
@@ -88,6 +87,39 @@ def test_select_order_and_cap(env):
     assert len(digest.item_ids) == DIGEST_YAML["daily"]["max_items"]
     times = [items[i].published_at for i in digest.item_ids]
     assert times == sorted(times, reverse=True)
+
+
+# ---- hotfix-20261012：min_importance 主筛选不足时按重要度补齐 ----
+
+def test_select_backfills_below_importance_when_short(env):
+    """主筛选≥min_importance 不足 max_items → 窗口内其余合格条目参与补齐，
+    补齐同样排除重复/无关/窗口外；最终列表仍按 -published_at 展示。"""
+    section, source, cfg = env
+    keep = _item(section, source, "入选A", published_at=dj_tz.now() - timedelta(hours=1))
+    three = _item(section, source, "三星旧", importance=3,
+                  published_at=dj_tz.now() - timedelta(hours=3))
+    two = _item(section, source, "两星", importance=2,
+                published_at=dj_tz.now() - timedelta(hours=2))
+    _item(section, source, "重复", importance=5, duplicate_of=keep)
+    _item(section, source, "无关", importance=5, relevant=False)
+    _item(section, source, "窗口外三星", importance=3,
+          published_at=dj_tz.now() - timedelta(hours=25))
+
+    digest = builder.build_digest("ai", dry_run=True, cfg=cfg)
+    assert digest.item_ids == [keep.id, two.id, three.id]  # 时间倒序，补齐的★3也按时间排
+
+
+def test_select_backfill_prefers_importance_when_cap_binds(env):
+    """补齐名额不够时按重要度优先（★3 抢到名额而非更新的★2）。"""
+    section, source, cfg = env
+    keep = _item(section, source, "入选A", published_at=dj_tz.now() - timedelta(hours=1))
+    _item(section, source, "两星新", importance=2,
+          published_at=dj_tz.now() - timedelta(hours=2))
+    three = _item(section, source, "三星旧", importance=3,
+                  published_at=dj_tz.now() - timedelta(hours=3))
+
+    digest = builder.build_digest("ai", dry_run=True, cfg=_cfg(max_items=2))
+    assert digest.item_ids == [keep.id, three.id]
 
 
 # ---- TC-M4-02：分组与渲染 ----
@@ -158,9 +190,9 @@ def test_force_refused_when_already_sent(env):
 # ---- TC-M4-05：空窗版 ----
 
 def test_empty_window_still_builds(env):
-    """窗口内无入选 → 「今日无重要动态」版照常生成（不静默、不为 None）。"""
+    """窗口内无任何合格条目（低重要度已被补齐，只剩无关）→ 「今日无重要动态」照常生成。"""
     section, source, cfg = env
-    _item(section, source, "三星", importance=3)
+    _item(section, source, "无关", importance=5, relevant=False)
 
     digest = builder.build_digest("ai", dry_run=True, cfg=cfg)
     assert digest is not None and digest.item_ids == []
@@ -192,9 +224,9 @@ def test_lead_skipped_when_disabled(env, mock_lead):
 
 
 def test_lead_skipped_on_empty_window(env, mock_lead):
-    """空窗 → 没有可导读的条目，不调 LLM。"""
+    """空窗（无任何合格条目）→ 没有可导读的条目，不调 LLM。"""
     section, source, cfg = env
-    _item(section, source, "三星", importance=3)
+    _item(section, source, "无关", importance=5, relevant=False)
 
     digest = builder.build_digest("ai", dry_run=True, cfg=cfg)
     assert digest.lead == "" and mock_lead == []
