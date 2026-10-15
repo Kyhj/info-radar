@@ -47,10 +47,13 @@
 {% block content %}{% endblock %}
 
 <script>
-/* 展开摘要（事件委托，partial 换入的卡片同样生效） */
+/* 展开/收起摘要（默认展开，事件委托，partial 换入的卡片同样生效） */
 document.addEventListener("click", function (e) {
   var t = e.target.closest("[data-toggle]");
-  if (t) t.closest(".item").classList.toggle("sum-open");
+  if (!t) return;
+  var it = t.closest(".item");
+  it.classList.toggle("sum-off");
+  t.textContent = it.classList.contains("sum-off") ? "展开摘要" : "收起摘要";
 });
 /* Ctrl-K 聚焦搜索 */
 document.addEventListener("keydown", function (e) {
