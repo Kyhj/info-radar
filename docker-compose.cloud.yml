@@ -71,7 +71,8 @@ services:
     image: caddy:2-alpine
     container_name: inforadar-gateway
     ports:
-      - "8000:8000"
+      - "80:80"
+      - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./certs:/certs:ro
