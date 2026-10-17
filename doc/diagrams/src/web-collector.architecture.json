@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "v1.1 网页采集器：规则驱动双通道接入既有管道",
+    "output": "doc/diagrams/web-collector.architecture.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "views": [
+      { "id": "html-path", "label": "html 路径", "focus": ["pages-yaml", "page-rules", "html-col", "site", "runner", "ingest"], "note": "静态可抓的站：httpx 直取列表与详情，etag/304 协商省请求。" },
+      { "id": "playwright-path", "label": "playwright 路径", "focus": ["pw-col", "site", "runner", "ingest"], "note": "JS 渲染/WAF 站：chromium 按需起停，抓完即关，空闲零驻留。" }
+    ]
+  },
+  "layout": { "mode": "grid", "cols": 4, "gapX": 96, "gapY": 56 },
+  "components": [
+    { "id": "pages-yaml", "type": "database", "label": "pages/kr36.yaml", "sublabel": "每站一个规则文件", "tag": "八件套之八", "row": 0, "col": 0 },
+    { "id": "page-rules", "type": "backend", "label": "PageRule 模型", "sublabel": "get_rule_for · pydantic", "tag": "新站 = 新 YAML", "row": 0, "col": 1 },
+    { "id": "html-col", "type": "backend", "label": "HtmlCollector", "sublabel": "type=html · httpx", "row": 1, "col": 0 },
+    { "id": "site", "type": "external", "label": "36kr", "sublabel": "列表页 / 详情页", "tag": "只抓文章", "row": 1, "col": 1 },
+    { "id": "pw-col", "type": "backend", "label": "PlaywrightCollector", "sublabel": "type=playwright", "tag": "Fetcher 按需起停 · 可注入", "row": 1, "col": 2 },
+    { "id": "runner", "type": "backend", "label": "runner.fetch_source", "sublabel": "编排 · 退避 · FetchLog（既有）", "row": 2, "col": 1 },
+    { "id": "ingest", "type": "backend", "label": "pipeline.ingest", "sublabel": "判重 · 落库（既有）", "row": 2, "col": 2 },
+    { "id": "llm", "type": "backend", "label": "LLM → ES → 看板", "sublabel": "content_snip 截 4000（既有）", "row": 2, "col": 3 }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "apps/collector · v1.1 新增", "wraps": ["page-rules", "html-col", "pw-col"] },
+    { "kind": "region", "label": "既有管道 · 零改动", "wraps": ["runner", "ingest", "llm"] }
+  ],
+  "connections": [
+    { "id": "yaml-to-rules", "from": "pages-yaml", "to": "page-rules", "label": "load_page_rule" },
+    { "id": "rules-to-html", "from": "page-rules", "to": "html-col", "label": "get_rule_for" },
+    { "id": "rules-to-pw", "from": "page-rules", "to": "pw-col" },
+    { "id": "html-to-site", "from": "html-col", "to": "site" },
+    { "id": "pw-to-site", "from": "pw-col", "to": "site" },
+    { "id": "html-to-runner", "from": "html-col", "to": "runner", "label": "RawItem · parse.py" },
+    { "id": "pw-to-runner", "from": "pw-col", "to": "runner", "label": "RawItem · 同一套 parse.py" },
+    { "id": "runner-to-ingest", "from": "runner", "to": "ingest", "label": "落库·判重", "labelDy": 22 },
+    { "id": "ingest-to-llm", "from": "ingest", "to": "llm", "label": "content_snip" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "规则层（OCP）", "items": ["pages/ 每站一个 YAML，源条目 config.rules 引用", "pydantic extra=forbid，typo 即报错", "新增站点 = 新文件 + 一行引用，引擎零改动"] },
+    { "dot": "emerald", "title": "双通道采集", "items": ["html：httpx + etag/304 协商；playwright：按需起停、抓完即关", "列表/详情解析共用 parse.py 纯函数（selectolax，表驱动 TDD）", "类型人工指定；解析 0 条/403 报错提示换 playwright"] },
+    { "dot": "amber", "title": "既有管道零改动", "items": ["runner 退避 / ingest 判重 / LLM 队列 / ES 全复用", "正文走 content_snip 通道，仅 LLM 消费", "详情页失败兜底列表导语，条目不丢"] }
+  ]
+}

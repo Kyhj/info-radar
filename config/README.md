@@ -1,13 +1,14 @@
 # config/ 目录说明
 
-## 版块七件套（`sections/<slug>/`）
+## 版块八件套（`sections/<slug>/`）
 
-一个版块 = 一个配置目录，共七个文件。**引擎与版块解耦：新增版块只加目录，不改代码。**
+一个版块 = 一个配置目录：七个必配文件 + `pages/` 站点抓取规则目录（每站一个 YAML，按需——版块含 html/playwright 信源时必配，信源经 `config.rules` 引用规则名）。**引擎与版块解耦：新增版块只加目录，不改代码。**
 
 | 文件 | 职责 |
 |------|------|
 | `section.yaml` | 元信息：slug、名称、启停、热度参数 |
 | `sources.yaml` | 订阅信源清单（rss/api/html/search/playwright） |
+| `pages/*.yaml` | 站点抓取规则（第八件，按需）：html/playwright 源的列表/详情页解析规则 |
 | `search.yaml` | 搜索关键词与站点限定（订阅制之外的第二条通道） |
 | `taxonomy.yaml` | 分类体系 + 判定说明（约束 LLM 归类） |
 | `prompt.md` | 版块专属 LLM 提示词 |
