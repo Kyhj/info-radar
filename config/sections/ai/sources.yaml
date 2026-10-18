@@ -155,3 +155,14 @@ sources:
     interval_minutes: 120
     weight: 0.9
     enabled: false
+
+  # ---- 网页采集（v1.1）----
+  - name: 36kr
+    type: playwright            # P1-T1 实测：静态全路径被火山引擎 WAF 挑战页硬拦，headless 可过（细化 §5）
+    url: https://36kr.com/information/web_news/
+    interval_minutes: 30
+    weight: 1.2
+    enabled: true               # P3-T2 验证期置 true（fetch --source 拒绝 disabled 源）；生产升级随 YAML 带入
+    config:
+      rules: kr36
+    note: 网页采集（v1.1，playwright 型）；robots 核验：/information/ 与 /p/<id> 均未禁（2026-10-18，细化 §5）

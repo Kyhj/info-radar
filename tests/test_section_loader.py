@@ -9,9 +9,9 @@ from apps.collector.core import SectionConfigError, load_section
 
 
 def test_full_config_loads(ai_section):
-    """TC-M0-14：完整配置加载——19 源 / 7 类，七件套齐备。"""
+    """TC-M0-14：完整配置加载——20 源（19 rss/api + v1.1 的 36kr）/ 7 类，八件套齐备。"""
     assert ai_section.slug == "ai"
-    assert len(ai_section.sources) == 19
+    assert len(ai_section.sources) == 20
     assert len(ai_section.taxonomy) == 7
     assert ai_section.taxonomy["模型发布"]
     assert ai_section.prompt and "JSON" in ai_section.prompt
@@ -114,3 +114,61 @@ def test_errors_carry_file_and_line(section_dir, filename, mutate):
     msg = str(ei.value)
     assert f"[{filename}" in msg, msg
     assert "第" in msg and "行" in msg, msg
+
+
+# ==================== v1.1 扩展（TC-P1-06~09）：pages/ 规则加载 ====================
+
+def test_page_rule_file_missing(section_dir):
+    """TC-P1-06：pages/<key>.yaml 不存在 → 报错带 [kr36.yaml 风格定位。
+
+    （用例锚 key 用 nosuch：仓库 ai 版块已落配真实 kr36.yaml，copytree 随行进 tmp。）
+    """
+    from apps.collector.core import load_page_rule
+
+    with pytest.raises(SectionConfigError) as ei:
+        load_page_rule("ai", "nosuch", base_dir=section_dir)
+    assert "[nosuch.yaml" in str(ei.value)
+
+
+def test_page_rule_top_level_not_mapping(section_dir):
+    """TC-P1-07：规则文件顶层是列表 → 报错带行号。"""
+    from apps.collector.core import load_page_rule
+
+    pages = section_dir / "ai" / "pages"
+    pages.mkdir(exist_ok=True)  # 仓库 ai 版块已带 pages/（kr36），copytree 随行
+    (pages / "bad.yaml").write_text("- just\n- a\n- list\n", encoding="utf-8")
+    with pytest.raises(SectionConfigError) as ei:
+        load_page_rule("ai", "bad", base_dir=section_dir)
+    msg = str(ei.value)
+    assert "[bad.yaml" in msg and "第" in msg and "行" in msg
+
+
+def test_html_source_without_rules_rejected(section_dir):
+    """TC-P1-08：html 源没带 config.rules → load_section 报错指明该源。"""
+    p = section_dir / "ai" / "sources.yaml"
+    p.write_text(
+        p.read_text(encoding="utf-8")
+        + "\n  - name: 网页示例源\n    type: html\n    url: https://e.com/\n"
+          "    interval_minutes: 30\n",
+        encoding="utf-8")
+    with pytest.raises(SectionConfigError) as ei:
+        load_section("ai", base_dir=section_dir)
+    msg = str(ei.value)
+    assert "网页示例源" in msg and "config.rules" in msg
+
+
+def test_html_source_with_rules_and_rss_api_untouched(section_dir):
+    """TC-P1-09：html 源带 config.rules 照常加载；既有 rss/api 源无 config 不受影响。"""
+    p = section_dir / "ai" / "sources.yaml"
+    p.write_text(
+        p.read_text(encoding="utf-8")
+        + "\n  - name: 网页示例源\n    type: html\n    url: https://e.com/\n"
+          "    interval_minutes: 30\n    config:\n      rules: kr36\n",
+        encoding="utf-8")
+    cfg = load_section("ai", base_dir=section_dir)
+    html_src = [s for s in cfg.sources if s["name"] == "网页示例源"]
+    assert len(html_src) == 1
+    assert html_src[0]["config"] == {"rules": "kr36"}
+    # 带 rules 的源恰为网页类（真实 36kr 落配 + 测试追加），rss/api 均不带也照常加载
+    assert {s["name"] for s in cfg.sources if s.get("config", {}).get("rules")} == \
+        {"网页示例源", "36kr"}

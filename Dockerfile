@@ -1,6 +1,6 @@
 # InfoRadar 运行镜像（web/worker 容器共用；docker compose build 构建）
 # 仅 pyproject.toml 依赖变更后需重新 build；纯代码变更经 bind mount 生效
-# Playwright 兜底采集（browser extra）暂不进镜像，M5 需要时再扩展
+# Playwright 兜底采集（v1.1）：browser extra + chromium 进镜像（实测增量 +1.2GB，非压缩口径）
 FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
@@ -11,5 +11,9 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends gcc pkg-config default-libmysqlclient-dev \
  && rm -rf /var/lib/apt/lists/*
 COPY . .
-# dev 依赖（pytest/pytest-django/ruff）进镜像：提交前自查 ruff check 与 pytest 是文档规定的标准流程
-RUN pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple ".[dev]"
+# dev 依赖（pytest/pytest-django/ruff）+ browser extra（playwright，v1.1）进镜像
+# chromium 下载走 npmmirror（细化 §6 坑 3）；--with-deps 补 slim 缺失的 chromium 系统库（坑 4）
+ENV PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright
+RUN pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple ".[dev,browser]" \
+ && playwright install --with-deps chromium \
+ && rm -rf /var/lib/apt/lists/*

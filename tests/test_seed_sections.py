@@ -119,3 +119,14 @@ def test_seed_updates_config(ai_cfg, section_dir):
     name, diffs = report.sources_updated[0]
     assert name == "机器之心" and any("config" in d for d in diffs)
     assert Source.objects.get(name="机器之心").config == {"page_size": 20}
+
+
+@pytest.mark.django_db
+def test_36kr_web_source_seeds_correctly(ai_cfg):
+    """TC-P3-01：36kr 定义落库——type/config.rules 正确，二遍无变更。"""
+    sync_section(ai_cfg)
+    src = Source.objects.get(name="36kr")
+    assert src.type == "playwright"
+    assert src.config == {"rules": "kr36"}
+    assert src.enabled is True  # YAML 值 true（P3-T2 验证期起启用，生产升级随 YAML 带入）
+    assert not sync_section(ai_cfg).changed

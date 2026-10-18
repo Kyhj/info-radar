@@ -65,3 +65,49 @@ def fake_now(monkeypatch):
         return dt
 
     return _freeze
+
+
+class FakeFetcher:
+    """假页面驱动（v1.1 测试用例 §0.1）：不起真浏览器，记录 open/close/html 调用序列。
+
+    用法：FakeFetcher(pages={url: html})；error 注入后 html() 必抛（转译路径用例）。
+    """
+
+    def __init__(self, pages=None, error=None):
+        self.pages = dict(pages or {})
+        self.error = error
+        self.calls = []
+        self.opened = 0
+        self.closed = 0
+
+    def open(self):
+        self.opened += 1
+        self.calls.append("open")
+
+    def html(self, url, wait_selector=""):
+        self.calls.append(f"html:{url}")
+        if self.error is not None:
+            raise self.error
+        return self.pages.get(url, "")
+
+    def close(self):
+        self.closed += 1
+        self.calls.append("close")
+
+
+@pytest.fixture
+def fake_fetcher():
+    """假驱动类（测试内实例化并经 monkeypatch 注入 browser.PlaywrightFetcher）。"""
+    return FakeFetcher
+
+
+class FakeFetcherWaitSelector(FakeFetcher):
+    """FakeFetcher 扩展：记录 html() 收到的 wait_selector（v1.1 渲染等待布线用）。"""
+
+    def __init__(self, pages=None, error=None):
+        super().__init__(pages=pages, error=error)
+        self.waits = []
+
+    def html(self, url, wait_selector=""):
+        self.waits.append(wait_selector)
+        return super().html(url)

@@ -1,0 +1,18 @@
+# ============================================
+# AI 版块 · 站点抓取规则（八件套之八）：36kr
+# 语法：字段值 "selector" 取 text；"selector@attr" 取属性（selector 部分不得含 @）
+# 实测依据：2026-10-18 P1-T1（细化 §5），快照 tests/fixtures/pages/kr36_*.html
+# ============================================
+list:                      # 列表页解析；列表页地址 = Source.url（不在此重复）
+  item: ".kr-flow-article-item"
+  fields:
+    title: ".article-item-title"
+    link: ".article-item-title@href"   # 相对链 /p/<id>，parse 层 urljoin 成绝对 URL
+    excerpt: ".article-item-description"
+    # 列表时间为「8分钟前」相对格式，strptime/ISO 均不可解 → 不配 published_at，
+    # None → ingest 落抓取时刻（既有口径，30 分钟一轮可接受）
+  time_format: ""
+detail:                    # 文末版权声明（.editor-note）不是正文，先剔再取
+  content: ".articleDetailContent"
+  drop:
+    - ".editor-note"

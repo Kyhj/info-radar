@@ -3,5 +3,6 @@ from .loader import (  # noqa: F401
     SectionConfig,
     SectionConfigError,
     load_all_sections,
+    load_page_rule,
     load_section,
 )

@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import io
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -81,6 +82,26 @@ def _default_dir() -> Path:
     return Path(settings.INFORADAR_SECTIONS_DIR)
 
 
+def load_page_rule(slug: str, key: str, base_dir=None) -> dict:
+    """读 config/sections/<slug>/pages/<key>.yaml 返回原始 dict（八件套之八，v1.1）。
+
+    轻校验沿主加载器口径：规则名白名单（拼路径前，防穿越）、文件存在、顶层映射；
+    字段结构深校验归 page_rules.py（pydantic）。pages/ 按需存在，缺文件即报错。
+    """
+    if not re.fullmatch(r"[a-z0-9_-]+", key or ""):
+        raise SectionConfigError(
+            f"[pages/{key}.yaml] 规则名 {key!r} 非法（只允许 [a-z0-9_-]+）")
+    directory = (Path(base_dir) if base_dir else _default_dir()) / slug
+    path = directory / "pages" / f"{key}.yaml"
+    if not path.is_file():
+        raise SectionConfigError(f"[{key}.yaml] 规则文件不存在：{path}")
+    doc, root = _read_yaml(directory / "pages", f"{key}.yaml")
+    if not isinstance(doc, dict):
+        raise SectionConfigError(_err(
+            f"{key}.yaml", _line(root), "顶层必须是映射"))
+    return doc
+
+
 def load_section(slug: str, base_dir=None) -> SectionConfig:
     """读 config/sections/<slug>/ 七件套并校验；base_dir 供测试注入临时目录。"""
     directory = (Path(base_dir) if base_dir else _default_dir()) / slug
@@ -125,6 +146,11 @@ def load_section(slug: str, base_dir=None) -> SectionConfig:
             raise SectionConfigError(_err(
                 "sources.yaml", _line(_node(src_node, "sources", i)),
                 "type=api 的信源必须带 parser 字段"))
+        if stype in ("html", "playwright") and not (s.get("config") or {}).get("rules"):
+            raise SectionConfigError(_err(
+                "sources.yaml", _line(_node(src_node, "sources", i)),
+                f"type={stype} 的信源 {name!r} 必须带非空 config.rules"
+                f"（指向 pages/<key>.yaml）"))
         interval = s.get("interval_minutes")
         if not isinstance(interval, int) or isinstance(interval, bool) \
                 or interval < MIN_INTERVAL_MINUTES:

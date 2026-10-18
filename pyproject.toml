@@ -53,7 +53,8 @@ select = ["E", "F", "I", "B", "UP", "DJ"]
 DJANGO_SETTINGS_MODULE = "config.settings.dev"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
-addopts = "-q"
+addopts = "-q -m \"not smoke\""          # 冒烟（真实站，需真网+chromium）默认排除，pytest -m smoke 手动跑
+markers = ["smoke: 真实站冒烟用例（手动执行，v1.1）"]
 
 [build-system]
 requires = ["setuptools>=68"]
