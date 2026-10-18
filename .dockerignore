@@ -11,6 +11,7 @@ __pycache__/
 logs/
 backups/
 doc/
+.ua/
 staticfiles/
 .pytest_cache/
 .ruff_cache/

@@ -37,7 +37,8 @@ def parse_time(text: str, time_format: str) -> datetime | None:
         return None
     if time_format:
         try:
-            return datetime.strptime(text, time_format).replace(tzinfo=UTC)
+            parsed = datetime.strptime(text, time_format)
+            return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
         except ValueError:
             pass
     try:

@@ -205,3 +205,35 @@ def test_driver_error_message_carries_cause(with_rules, fake_fetcher, monkeypatc
     with pytest.raises(CollectorError) as ei:
         browser_module.PlaywrightCollector().fetch(_source())
     assert "等待选择器超时" in str(ei.value)
+
+
+class _FakePage:
+    """最小 page 替身：goto 只回状态码，走到等待选择器即失败（证明 4xx 提前抛）。"""
+
+    def __init__(self, status):
+        self._status = status
+
+    def goto(self, url, timeout=None, wait_until=None):
+        return SimpleNamespace(status=self._status)
+
+    def wait_for_selector(self, *args, **kwargs):
+        raise AssertionError("HTTP 错误态应提前抛出，不应走到等待选择器")
+
+    def content(self):
+        return "<html></html>"
+
+    def close(self):
+        pass
+
+
+@pytest.mark.parametrize("status, needle", [(403, "WAF"), (404, "HTTP 404"), (500, "HTTP 500")])
+def test_http_error_status_raises_immediately(status, needle):
+    """goto 不因 HTTP 错误态抛错：403/429 报 WAF 文案，其余 4xx/5xx 也须立即抛（对齐
+    html 采集器 raise_for_status 口径），而非白等选择器超时后报「渲染失败」。"""
+    from apps.collector.drivers import PlaywrightFetcher
+
+    fetcher = PlaywrightFetcher()
+    fetcher._context = SimpleNamespace(new_page=lambda: _FakePage(status))
+    with pytest.raises(CollectorError) as ei:
+        fetcher.html(LIST_URL, wait_selector=".it")
+    assert needle in str(ei.value)

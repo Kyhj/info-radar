@@ -7,6 +7,12 @@
 #   node_modules/, .git/, dist/, build/, obj/, *.lock, *.min.js, etc.
 #
 
+# --- Analysis tool's own output (active — never analyze generated data) ---
+fingerprints.json
+knowledge-graph.json
+meta.json
+intermediate/
+
 # --- From .gitignore (uncomment to exclude) ---
 
 # *.py[cod]

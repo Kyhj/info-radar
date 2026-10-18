@@ -172,3 +172,17 @@ def test_html_source_with_rules_and_rss_api_untouched(section_dir):
     # 带 rules 的源恰为网页类（真实 36kr 落配 + 测试追加），rss/api 均不带也照常加载
     assert {s["name"] for s in cfg.sources if s.get("config", {}).get("rules")} == \
         {"网页示例源", "36kr"}
+
+
+def test_html_source_config_non_mapping_rejected(section_dir):
+    """config 手写成标量（YAML typo）→ 仍按 SectionConfigError 定位报错，不炸 AttributeError。"""
+    p = section_dir / "ai" / "sources.yaml"
+    p.write_text(
+        p.read_text(encoding="utf-8")
+        + "\n  - name: 网页示例源\n    type: html\n    url: https://e.com/\n"
+          "    interval_minutes: 30\n    config: kr36\n",  # 少缩进一层 → 标量
+        encoding="utf-8")
+    with pytest.raises(SectionConfigError) as ei:
+        load_section("ai", base_dir=section_dir)
+    msg = str(ei.value)
+    assert "网页示例源" in msg and "config.rules" in msg

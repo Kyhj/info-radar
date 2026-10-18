@@ -64,3 +64,6 @@ def get_rule_for(source) -> PageRule:
         raise CollectorError(f"源 {name}：{e}") from e
     except ValidationError as e:
         raise CollectorError(f"源 {name}：规则 {key}.yaml 字段校验失败：{e}") from e
+    except (OSError, UnicodeDecodeError) as e:
+        # 规则文件读不了（权限/IO 竞态/存成 GBK）同样转译：runner 只接 CollectorError 走退避
+        raise CollectorError(f"源 {name}：规则 {key}.yaml 读取失败：{e}") from e

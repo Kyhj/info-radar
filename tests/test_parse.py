@@ -103,6 +103,8 @@ def test_missing_title_or_link_skipped_with_count(caplog):
          datetime(2026, 10, 18, 10, 55, tzinfo=UTC)),
         ("2026-10-18T10:55:00+08:00", "",
          datetime(2026, 10, 18, 10, 55, tzinfo=TZ8)),
+        ("2026-10-18 10:55:00 +0800", "%Y-%m-%d %H:%M:%S %z",
+         datetime(2026, 10, 18, 10, 55, tzinfo=TZ8)),  # %z 真实偏移保留，不得覆盖成 UTC
         ("8分钟前", "%Y年%m月%d日 %H:%M", None),  # 格式不符不抛，链尾 None
     ],
 )

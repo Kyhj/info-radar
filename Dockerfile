@@ -10,10 +10,13 @@ RUN sed -i 's@http://deb.debian.org@https://mirrors.aliyun.com@g' /etc/apt/sourc
 RUN apt-get update \
  && apt-get install -y --no-install-recommends gcc pkg-config default-libmysqlclient-dev \
  && rm -rf /var/lib/apt/lists/*
-COPY . .
+# 依赖层只拷构建清单（镜像 packages=[] 只承载依赖，代码经 bind mount/下方 COPY 进容器），
+# 放在 COPY . . 之前：代码变更不击穿 chromium+pip 重缓存层（增量 +1.2GB）
+COPY pyproject.toml README.md ./
 # dev 依赖（pytest/pytest-django/ruff）+ browser extra（playwright，v1.1）进镜像
 # chromium 下载走 npmmirror（细化 §6 坑 3）；--with-deps 补 slim 缺失的 chromium 系统库（坑 4）
 ENV PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright
 RUN pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple ".[dev,browser]" \
  && playwright install --with-deps chromium \
  && rm -rf /var/lib/apt/lists/*
+COPY . .

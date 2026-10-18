@@ -38,7 +38,7 @@ dev = [
     "ruff>=0.5",
 ]
 browser = [
-    "playwright>=1.45",          # 兜底采集，按需安装：pip install -e ".[browser]"
+    "playwright==1.64.0",        # 锁实测版本：镜像按此下载对应 chromium；浮动版本 + npmmirror 滞后易构建失败
 ]
 
 [tool.ruff]

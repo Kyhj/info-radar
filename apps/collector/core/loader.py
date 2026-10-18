@@ -146,7 +146,10 @@ def load_section(slug: str, base_dir=None) -> SectionConfig:
             raise SectionConfigError(_err(
                 "sources.yaml", _line(_node(src_node, "sources", i)),
                 "type=api 的信源必须带 parser 字段"))
-        if stype in ("html", "playwright") and not (s.get("config") or {}).get("rules"):
+        cfg = s.get("config")
+        if not isinstance(cfg, dict):  # config 手写成标量/列表时按缺省报错，不炸 AttributeError
+            cfg = {}
+        if stype in ("html", "playwright") and not cfg.get("rules"):
             raise SectionConfigError(_err(
                 "sources.yaml", _line(_node(src_node, "sources", i)),
                 f"type={stype} 的信源 {name!r} 必须带非空 config.rules"

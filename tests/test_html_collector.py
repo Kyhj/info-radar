@@ -216,3 +216,17 @@ def section_dir_pages(source):
     from django.conf import settings
 
     return Path(settings.INFORADAR_SECTIONS_DIR) / "ai" / "pages"
+
+
+def test_unreadable_rule_file_translated_to_collector_error(web_source):
+    """评审：规则文件存成 GBK → UnicodeDecodeError（及 OSError）同样转译 CollectorError；
+    runner 只捕获 CollectorError 走退避，裸异常会穿透炸 worker 循环、无 FetchLog。"""
+    from apps.collector.page_rules import get_rule_for
+
+    pages = section_dir_pages(web_source)
+    # 规则主体 ASCII + 注释是 GBK 字节（"这行是 GBK"），合起来不是合法 UTF-8
+    (pages / "t1.yaml").write_bytes(
+        RULE_YAML.encode("utf-8") + "# 这行是 GBK\n".encode("gbk"))
+    with pytest.raises(CollectorError) as ei:
+        get_rule_for(web_source)
+    assert "读取失败" in str(ei.value)
