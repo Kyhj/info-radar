@@ -1,0 +1,1466 @@
+{
+  "name": "inforadar",
+  "description": "资讯雷达（InfoRadar）：按版块自动搜索与抓取有用信息，完成筛选、中文摘要与重要度分级，并通过网页看板、每日日报推送、REST API 三种方式交付的个人情报引擎；技术基座为 Django 5、MySQL 8、Elasticsearch 与 Django Ninja。 Note: this project has over 100 source files; consider scoping analysis to a subdirectory for faster results.",
+  "languages": [
+    "atom",
+    "config",
+    "css",
+    "dockerfile",
+    "html",
+    "json",
+    "markdown",
+    "python",
+    "toml",
+    "txt",
+    "unknown",
+    "xml",
+    "yaml"
+  ],
+  "frameworks": [
+    "Django",
+    "Django Ninja",
+    "Pydantic",
+    "Pytest",
+    "Docker",
+    "Docker Compose"
+  ],
+  "files": [
+    {
+      "path": ".dockerignore",
+      "language": "unknown",
+      "sizeLines": 20,
+      "fileCategory": "infra"
+    },
+    {
+      "path": ".env.example",
+      "language": "config",
+      "sizeLines": 42,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/config.json",
+      "language": "json",
+      "sizeLines": 3,
+      "fileCategory": "config"
+    },
+    {
+      "path": "Caddyfile",
+      "language": "unknown",
+      "sizeLines": 15,
+      "fileCategory": "code"
+    },
+    {
+      "path": "Dockerfile",
+      "language": "dockerfile",
+      "sizeLines": 15,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "sizeLines": 24,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "apps/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/api.py",
+      "language": "python",
+      "sizeLines": 160,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/catalog/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/catalog/admin.py",
+      "language": "python",
+      "sizeLines": 63,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/catalog/migrations/0001_initial.py",
+      "language": "python",
+      "sizeLines": 190,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/catalog/migrations/0002_fulltext.py",
+      "language": "python",
+      "sizeLines": 25,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/catalog/migrations/0003_alter_item_relevant.py",
+      "language": "python",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/catalog/migrations/0004_catalog_db_comments.py",
+      "language": "python",
+      "sizeLines": 418,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/catalog/migrations/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/catalog/models.py",
+      "language": "python",
+      "sizeLines": 366,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/catalog/query_services.py",
+      "language": "python",
+      "sizeLines": 115,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/collector/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/collector/api.py",
+      "language": "python",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/collector/base.py",
+      "language": "python",
+      "sizeLines": 108,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/collector/core/__init__.py",
+      "language": "python",
+      "sizeLines": 7,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/collector/core/loader.py",
+      "language": "python",
+      "sizeLines": 179,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/collector/core/seed.py",
+      "language": "python",
+      "sizeLines": 109,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/collector/management/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/collector/management/commands/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/collector/management/commands/fetch.py",
+      "language": "python",
+      "sizeLines": 44,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/collector/management/commands/runworker.py",
+      "language": "python",
+      "sizeLines": 55,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/collector/management/commands/seed_sections.py",
+      "language": "python",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/collector/management/commands/stats.py",
+      "language": "python",
+      "sizeLines": 50,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/collector/parsers/__init__.py",
+      "language": "python",
+      "sizeLines": 88,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/collector/rss.py",
+      "language": "python",
+      "sizeLines": 95,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/collector/runner.py",
+      "language": "python",
+      "sizeLines": 83,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/collector/scheduler.py",
+      "language": "python",
+      "sizeLines": 82,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/dashboard/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/dashboard/templatetags/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/dashboard/templatetags/dashboard_extras.py",
+      "language": "python",
+      "sizeLines": 9,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/dashboard/urls.py",
+      "language": "python",
+      "sizeLines": 12,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/dashboard/views.py",
+      "language": "python",
+      "sizeLines": 214,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/digests/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/digests/builder.py",
+      "language": "python",
+      "sizeLines": 139,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/digests/channels/__init__.py",
+      "language": "python",
+      "sizeLines": 7,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/digests/channels/base.py",
+      "language": "python",
+      "sizeLines": 58,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/digests/channels/email.py",
+      "language": "python",
+      "sizeLines": 9,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/digests/channels/feishu.py",
+      "language": "python",
+      "sizeLines": 50,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/digests/channels/telegram.py",
+      "language": "python",
+      "sizeLines": 9,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/digests/management/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/digests/management/commands/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/digests/management/commands/build_digest.py",
+      "language": "python",
+      "sizeLines": 29,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/digests/push_retry.py",
+      "language": "python",
+      "sizeLines": 48,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/digests/scheduling.py",
+      "language": "python",
+      "sizeLines": 45,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/pipeline/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/pipeline/dedupe.py",
+      "language": "python",
+      "sizeLines": 52,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/pipeline/es_sync.py",
+      "language": "python",
+      "sizeLines": 177,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/pipeline/heat.py",
+      "language": "python",
+      "sizeLines": 84,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/pipeline/ingest.py",
+      "language": "python",
+      "sizeLines": 76,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/pipeline/llm.py",
+      "language": "python",
+      "sizeLines": 84,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/pipeline/management/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/pipeline/management/commands/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/pipeline/management/commands/init_es.py",
+      "language": "python",
+      "sizeLines": 15,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/pipeline/management/commands/process.py",
+      "language": "python",
+      "sizeLines": 25,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/pipeline/management/commands/rebuild_es.py",
+      "language": "python",
+      "sizeLines": 12,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/pipeline/normalize.py",
+      "language": "python",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/pipeline/processor.py",
+      "language": "python",
+      "sizeLines": 150,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/pipeline/queue.py",
+      "language": "python",
+      "sizeLines": 70,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/pipeline/schemas.py",
+      "language": "python",
+      "sizeLines": 60,
+      "fileCategory": "code"
+    },
+    {
+      "path": "config/README.md",
+      "language": "markdown",
+      "sizeLines": 22,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "config/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "config/sections/ai/digest.yaml",
+      "language": "yaml",
+      "sizeLines": 24,
+      "fileCategory": "config"
+    },
+    {
+      "path": "config/sections/ai/prompt.md",
+      "language": "markdown",
+      "sizeLines": 49,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "config/sections/ai/schema.yaml",
+      "language": "yaml",
+      "sizeLines": 27,
+      "fileCategory": "config"
+    },
+    {
+      "path": "config/sections/ai/search.yaml",
+      "language": "yaml",
+      "sizeLines": 31,
+      "fileCategory": "config"
+    },
+    {
+      "path": "config/sections/ai/section.yaml",
+      "language": "yaml",
+      "sizeLines": 25,
+      "fileCategory": "config"
+    },
+    {
+      "path": "config/sections/ai/sources.yaml",
+      "language": "yaml",
+      "sizeLines": 157,
+      "fileCategory": "config"
+    },
+    {
+      "path": "config/sections/ai/taxonomy.yaml",
+      "language": "yaml",
+      "sizeLines": 27,
+      "fileCategory": "config"
+    },
+    {
+      "path": "config/settings/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "config/settings/base.py",
+      "language": "python",
+      "sizeLines": 140,
+      "fileCategory": "code"
+    },
+    {
+      "path": "config/settings/dev.py",
+      "language": "python",
+      "sizeLines": 4,
+      "fileCategory": "code"
+    },
+    {
+      "path": "config/settings/prod.py",
+      "language": "python",
+      "sizeLines": 8,
+      "fileCategory": "code"
+    },
+    {
+      "path": "doc/diagrams/README.md",
+      "language": "markdown",
+      "sizeLines": 15,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "doc/diagrams/deployment.architecture.html",
+      "language": "html",
+      "sizeLines": 15011,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "doc/diagrams/e2e-lifecycle.sequence.html",
+      "language": "html",
+      "sizeLines": 15046,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "doc/diagrams/fetch-backoff.lifecycle.html",
+      "language": "html",
+      "sizeLines": 14913,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "doc/diagrams/item-status.lifecycle.html",
+      "language": "html",
+      "sizeLines": 14943,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "doc/diagrams/llm-batch.workflow.html",
+      "language": "html",
+      "sizeLines": 14963,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "doc/diagrams/milestones.workflow.html",
+      "language": "html",
+      "sizeLines": 14966,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "doc/diagrams/src/deployment.architecture.json",
+      "language": "json",
+      "sizeLines": 50,
+      "fileCategory": "config"
+    },
+    {
+      "path": "doc/diagrams/src/deployment.architecture.visual-check.html",
+      "language": "html",
+      "sizeLines": 32,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "doc/diagrams/src/deployment.architecture.visual-check.json",
+      "language": "json",
+      "sizeLines": 548,
+      "fileCategory": "config"
+    },
+    {
+      "path": "doc/diagrams/src/e2e-lifecycle.sequence.json",
+      "language": "json",
+      "sizeLines": 51,
+      "fileCategory": "config"
+    },
+    {
+      "path": "doc/diagrams/src/e2e-lifecycle.sequence.visual-check.html",
+      "language": "html",
+      "sizeLines": 32,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "doc/diagrams/src/e2e-lifecycle.sequence.visual-check.json",
+      "language": "json",
+      "sizeLines": 548,
+      "fileCategory": "config"
+    },
+    {
+      "path": "doc/diagrams/src/fetch-backoff.lifecycle.json",
+      "language": "json",
+      "sizeLines": 41,
+      "fileCategory": "config"
+    },
+    {
+      "path": "doc/diagrams/src/fetch-backoff.lifecycle.visual-check.html",
+      "language": "html",
+      "sizeLines": 32,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "doc/diagrams/src/fetch-backoff.lifecycle.visual-check.json",
+      "language": "json",
+      "sizeLines": 548,
+      "fileCategory": "config"
+    },
+    {
+      "path": "doc/diagrams/src/item-status.lifecycle.json",
+      "language": "json",
+      "sizeLines": 46,
+      "fileCategory": "config"
+    },
+    {
+      "path": "doc/diagrams/src/item-status.lifecycle.visual-check.html",
+      "language": "html",
+      "sizeLines": 32,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "doc/diagrams/src/item-status.lifecycle.visual-check.json",
+      "language": "json",
+      "sizeLines": 548,
+      "fileCategory": "config"
+    },
+    {
+      "path": "doc/diagrams/src/llm-batch.workflow.json",
+      "language": "json",
+      "sizeLines": 46,
+      "fileCategory": "config"
+    },
+    {
+      "path": "doc/diagrams/src/llm-batch.workflow.visual-check.html",
+      "language": "html",
+      "sizeLines": 32,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "doc/diagrams/src/llm-batch.workflow.visual-check.json",
+      "language": "json",
+      "sizeLines": 548,
+      "fileCategory": "config"
+    },
+    {
+      "path": "doc/diagrams/src/milestones.workflow.json",
+      "language": "json",
+      "sizeLines": 167,
+      "fileCategory": "config"
+    },
+    {
+      "path": "doc/diagrams/src/milestones.workflow.visual-check.html",
+      "language": "html",
+      "sizeLines": 32,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "doc/diagrams/src/milestones.workflow.visual-check.json",
+      "language": "json",
+      "sizeLines": 548,
+      "fileCategory": "config"
+    },
+    {
+      "path": "doc/diagrams/src/web-collector.architecture.json",
+      "language": "json",
+      "sizeLines": 45,
+      "fileCategory": "config"
+    },
+    {
+      "path": "doc/diagrams/src/web-collector.architecture.visual-check.html",
+      "language": "html",
+      "sizeLines": 32,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "doc/diagrams/src/web-collector.architecture.visual-check.json",
+      "language": "json",
+      "sizeLines": 548,
+      "fileCategory": "config"
+    },
+    {
+      "path": "doc/diagrams/web-collector.architecture.html",
+      "language": "html",
+      "sizeLines": 14977,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "doc/feature/feature-mvp/上线事项.md",
+      "language": "markdown",
+      "sizeLines": 95,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "doc/feature/feature-mvp/任务清单.md",
+      "language": "markdown",
+      "sizeLines": 291,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "doc/feature/feature-mvp/开发细化文档.md",
+      "language": "markdown",
+      "sizeLines": 935,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "doc/feature/feature-mvp/测试用例.md",
+      "language": "markdown",
+      "sizeLines": 344,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "doc/feature/feature-mvp/版本计划.md",
+      "language": "markdown",
+      "sizeLines": 161,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "doc/feature/feature-playwright/上线事项.md",
+      "language": "markdown",
+      "sizeLines": 76,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "doc/feature/feature-playwright/任务清单.md",
+      "language": "markdown",
+      "sizeLines": 112,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "doc/feature/feature-playwright/开发细化文档.md",
+      "language": "markdown",
+      "sizeLines": 210,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "doc/feature/feature-playwright/测试用例.md",
+      "language": "markdown",
+      "sizeLines": 123,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "doc/feature/feature-playwright/版本计划.md",
+      "language": "markdown",
+      "sizeLines": 111,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "doc/开发流程文档.md",
+      "language": "markdown",
+      "sizeLines": 187,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "doc/部署指南.md",
+      "language": "markdown",
+      "sizeLines": 228,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "doc/需求文档.md",
+      "language": "markdown",
+      "sizeLines": 234,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "doc/项目架构设计文档.md",
+      "language": "markdown",
+      "sizeLines": 586,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "doc/项目背景.md",
+      "language": "markdown",
+      "sizeLines": 66,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docker-compose.cloud.yml",
+      "language": "yaml",
+      "sizeLines": 86,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "docker-compose.override.yml",
+      "language": "yaml",
+      "sizeLines": 15,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "docker-compose.yml",
+      "language": "yaml",
+      "sizeLines": 47,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "es.Dockerfile",
+      "language": "dockerfile",
+      "sizeLines": 5,
+      "fileCategory": "code"
+    },
+    {
+      "path": "inforadar/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "inforadar/urls.py",
+      "language": "python",
+      "sizeLines": 19,
+      "fileCategory": "code"
+    },
+    {
+      "path": "inforadar/wsgi.py",
+      "language": "python",
+      "sizeLines": 8,
+      "fileCategory": "code"
+    },
+    {
+      "path": "manage.py",
+      "language": "python",
+      "sizeLines": 21,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pyproject.toml",
+      "language": "toml",
+      "sizeLines": 65,
+      "fileCategory": "config"
+    },
+    {
+      "path": "static/dashboard.css",
+      "language": "css",
+      "sizeLines": 313,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "templates/dashboard/_filters.html",
+      "language": "html",
+      "sizeLines": 28,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "templates/dashboard/_item_list.html",
+      "language": "html",
+      "sizeLines": 47,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "templates/dashboard/base.html",
+      "language": "html",
+      "sizeLines": 91,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "templates/dashboard/empty.html",
+      "language": "html",
+      "sizeLines": 5,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "templates/dashboard/section.html",
+      "language": "html",
+      "sizeLines": 38,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "tests/conftest.py",
+      "language": "python",
+      "sizeLines": 67,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/fixtures/api/arxiv.atom",
+      "language": "atom",
+      "sizeLines": 1475,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/fixtures/api/hf_papers.json",
+      "language": "json",
+      "sizeLines": 242,
+      "fileCategory": "config"
+    },
+    {
+      "path": "tests/fixtures/api/hn_algolia.json",
+      "language": "json",
+      "sizeLines": 1,
+      "fileCategory": "config"
+    },
+    {
+      "path": "tests/fixtures/llm/bad_json.txt",
+      "language": "txt",
+      "sizeLines": 1,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/fixtures/llm/fenced_output.txt",
+      "language": "txt",
+      "sizeLines": 15,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/fixtures/llm/good_output.json",
+      "language": "json",
+      "sizeLines": 31,
+      "fileCategory": "config"
+    },
+    {
+      "path": "tests/fixtures/llm/out_of_range.json",
+      "language": "json",
+      "sizeLines": 22,
+      "fileCategory": "config"
+    },
+    {
+      "path": "tests/fixtures/rss/bad_missing_fields.xml",
+      "language": "xml",
+      "sizeLines": 22,
+      "fileCategory": "config"
+    },
+    {
+      "path": "tests/fixtures/rss/qbitai.xml",
+      "language": "xml",
+      "sizeLines": 178,
+      "fileCategory": "config"
+    },
+    {
+      "path": "tests/fixtures/rss/techcrunch.xml",
+      "language": "xml",
+      "sizeLines": 385,
+      "fileCategory": "config"
+    },
+    {
+      "path": "tests/test_api.py",
+      "language": "python",
+      "sizeLines": 165,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_dashboard_views.py",
+      "language": "python",
+      "sizeLines": 73,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_dedupe.py",
+      "language": "python",
+      "sizeLines": 144,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_digests_builder.py",
+      "language": "python",
+      "sizeLines": 275,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_digests_channels.py",
+      "language": "python",
+      "sizeLines": 284,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_digests_command.py",
+      "language": "python",
+      "sizeLines": 196,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_es_sync.py",
+      "language": "python",
+      "sizeLines": 236,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_fetch_command.py",
+      "language": "python",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_heat.py",
+      "language": "python",
+      "sizeLines": 126,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_ingest.py",
+      "language": "python",
+      "sizeLines": 175,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_llm.py",
+      "language": "python",
+      "sizeLines": 135,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_normalize_url.py",
+      "language": "python",
+      "sizeLines": 74,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_parsers.py",
+      "language": "python",
+      "sizeLines": 107,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_processor.py",
+      "language": "python",
+      "sizeLines": 292,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_push_retry.py",
+      "language": "python",
+      "sizeLines": 80,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_query_services.py",
+      "language": "python",
+      "sizeLines": 174,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_queue.py",
+      "language": "python",
+      "sizeLines": 133,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_rss_collector.py",
+      "language": "python",
+      "sizeLines": 174,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_runner.py",
+      "language": "python",
+      "sizeLines": 101,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_scheduler.py",
+      "language": "python",
+      "sizeLines": 179,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_schemas.py",
+      "language": "python",
+      "sizeLines": 72,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_section_loader.py",
+      "language": "python",
+      "sizeLines": 116,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_seed_sections.py",
+      "language": "python",
+      "sizeLines": 121,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_stats.py",
+      "language": "python",
+      "sizeLines": 50,
+      "fileCategory": "code"
+    },
+    {
+      "path": "效果图-看板原型.html",
+      "language": "html",
+      "sizeLines": 746,
+      "fileCategory": "markup"
+    }
+  ],
+  "totalFiles": 174,
+  "filteredByIgnore": 0,
+  "estimatedComplexity": "large",
+  "importMap": {
+    ".dockerignore": [],
+    ".env.example": [],
+    ".ua/config.json": [],
+    "Caddyfile": [],
+    "Dockerfile": [],
+    "README.md": [],
+    "apps/__init__.py": [],
+    "apps/api/__init__.py": [],
+    "apps/api/api.py": [
+      "apps/catalog/__init__.py",
+      "apps/catalog/models.py",
+      "apps/catalog/query_services.py"
+    ],
+    "apps/catalog/__init__.py": [],
+    "apps/catalog/admin.py": [
+      "apps/catalog/models.py"
+    ],
+    "apps/catalog/migrations/0001_initial.py": [],
+    "apps/catalog/migrations/0002_fulltext.py": [],
+    "apps/catalog/migrations/0003_alter_item_relevant.py": [],
+    "apps/catalog/migrations/0004_catalog_db_comments.py": [],
+    "apps/catalog/migrations/__init__.py": [],
+    "apps/catalog/models.py": [],
+    "apps/catalog/query_services.py": [
+      "apps/catalog/models.py",
+      "apps/pipeline/__init__.py",
+      "apps/pipeline/es_sync.py"
+    ],
+    "apps/collector/__init__.py": [
+      "apps/collector/api.py",
+      "apps/collector/rss.py"
+    ],
+    "apps/collector/api.py": [
+      "apps/collector/base.py",
+      "apps/collector/parsers/__init__.py"
+    ],
+    "apps/collector/base.py": [],
+    "apps/collector/core/__init__.py": [
+      "apps/collector/core/loader.py"
+    ],
+    "apps/collector/core/loader.py": [],
+    "apps/collector/core/seed.py": [
+      "apps/catalog/models.py"
+    ],
+    "apps/collector/management/__init__.py": [],
+    "apps/collector/management/commands/__init__.py": [],
+    "apps/collector/management/commands/fetch.py": [
+      "apps/catalog/models.py",
+      "apps/collector/base.py",
+      "apps/collector/runner.py",
+      "apps/collector/scheduler.py"
+    ],
+    "apps/collector/management/commands/runworker.py": [
+      "apps/collector/scheduler.py",
+      "apps/digests/scheduling.py",
+      "apps/pipeline/es_sync.py",
+      "apps/pipeline/heat.py",
+      "apps/pipeline/processor.py"
+    ],
+    "apps/collector/management/commands/seed_sections.py": [
+      "apps/collector/core/__init__.py",
+      "apps/collector/core/seed.py"
+    ],
+    "apps/collector/management/commands/stats.py": [
+      "apps/catalog/models.py"
+    ],
+    "apps/collector/parsers/__init__.py": [
+      "apps/collector/base.py",
+      "apps/collector/rss.py"
+    ],
+    "apps/collector/rss.py": [
+      "apps/collector/base.py"
+    ],
+    "apps/collector/runner.py": [
+      "apps/catalog/models.py",
+      "apps/collector/base.py",
+      "apps/pipeline/ingest.py"
+    ],
+    "apps/collector/scheduler.py": [
+      "apps/catalog/models.py",
+      "apps/collector/runner.py"
+    ],
+    "apps/dashboard/__init__.py": [],
+    "apps/dashboard/templatetags/__init__.py": [],
+    "apps/dashboard/templatetags/dashboard_extras.py": [],
+    "apps/dashboard/urls.py": [
+      "apps/dashboard/__init__.py",
+      "apps/dashboard/views.py"
+    ],
+    "apps/dashboard/views.py": [
+      "apps/catalog/__init__.py",
+      "apps/catalog/models.py",
+      "apps/catalog/query_services.py",
+      "apps/collector/core/__init__.py"
+    ],
+    "apps/digests/__init__.py": [],
+    "apps/digests/builder.py": [
+      "apps/catalog/models.py",
+      "apps/collector/core/loader.py",
+      "apps/digests/channels/__init__.py",
+      "apps/pipeline/__init__.py",
+      "apps/pipeline/llm.py"
+    ],
+    "apps/digests/channels/__init__.py": [
+      "apps/digests/channels/base.py",
+      "apps/digests/channels/email.py",
+      "apps/digests/channels/feishu.py",
+      "apps/digests/channels/telegram.py"
+    ],
+    "apps/digests/channels/base.py": [
+      "apps/catalog/models.py"
+    ],
+    "apps/digests/channels/email.py": [
+      "apps/digests/channels/base.py"
+    ],
+    "apps/digests/channels/feishu.py": [
+      "apps/catalog/models.py",
+      "apps/digests/channels/base.py"
+    ],
+    "apps/digests/channels/telegram.py": [
+      "apps/digests/channels/base.py"
+    ],
+    "apps/digests/management/__init__.py": [],
+    "apps/digests/management/commands/__init__.py": [],
+    "apps/digests/management/commands/build_digest.py": [
+      "apps/digests/__init__.py",
+      "apps/digests/builder.py"
+    ],
+    "apps/digests/push_retry.py": [
+      "apps/catalog/models.py",
+      "apps/digests/__init__.py",
+      "apps/digests/channels/__init__.py",
+      "apps/digests/scheduling.py"
+    ],
+    "apps/digests/scheduling.py": [
+      "apps/collector/core/loader.py"
+    ],
+    "apps/pipeline/__init__.py": [],
+    "apps/pipeline/dedupe.py": [
+      "apps/catalog/models.py"
+    ],
+    "apps/pipeline/es_sync.py": [
+      "apps/catalog/models.py"
+    ],
+    "apps/pipeline/heat.py": [
+      "apps/catalog/models.py"
+    ],
+    "apps/pipeline/ingest.py": [
+      "apps/catalog/models.py",
+      "apps/pipeline/dedupe.py",
+      "apps/pipeline/normalize.py"
+    ],
+    "apps/pipeline/llm.py": [],
+    "apps/pipeline/management/__init__.py": [],
+    "apps/pipeline/management/commands/__init__.py": [],
+    "apps/pipeline/management/commands/init_es.py": [
+      "apps/pipeline/__init__.py",
+      "apps/pipeline/es_sync.py"
+    ],
+    "apps/pipeline/management/commands/process.py": [
+      "apps/pipeline/__init__.py",
+      "apps/pipeline/processor.py",
+      "apps/pipeline/queue.py"
+    ],
+    "apps/pipeline/management/commands/rebuild_es.py": [
+      "apps/pipeline/__init__.py",
+      "apps/pipeline/es_sync.py"
+    ],
+    "apps/pipeline/normalize.py": [],
+    "apps/pipeline/processor.py": [
+      "apps/catalog/models.py",
+      "apps/collector/core/__init__.py",
+      "apps/pipeline/__init__.py",
+      "apps/pipeline/es_sync.py",
+      "apps/pipeline/heat.py",
+      "apps/pipeline/llm.py",
+      "apps/pipeline/queue.py",
+      "apps/pipeline/schemas.py"
+    ],
+    "apps/pipeline/queue.py": [
+      "apps/catalog/models.py"
+    ],
+    "apps/pipeline/schemas.py": [],
+    "config/README.md": [],
+    "config/__init__.py": [],
+    "config/sections/ai/digest.yaml": [],
+    "config/sections/ai/prompt.md": [],
+    "config/sections/ai/schema.yaml": [],
+    "config/sections/ai/search.yaml": [],
+    "config/sections/ai/section.yaml": [],
+    "config/sections/ai/sources.yaml": [],
+    "config/sections/ai/taxonomy.yaml": [],
+    "config/settings/__init__.py": [],
+    "config/settings/base.py": [],
+    "config/settings/dev.py": [
+      "config/settings/base.py"
+    ],
+    "config/settings/prod.py": [
+      "config/settings/base.py"
+    ],
+    "doc/diagrams/README.md": [],
+    "doc/diagrams/deployment.architecture.html": [],
+    "doc/diagrams/e2e-lifecycle.sequence.html": [],
+    "doc/diagrams/fetch-backoff.lifecycle.html": [],
+    "doc/diagrams/item-status.lifecycle.html": [],
+    "doc/diagrams/llm-batch.workflow.html": [],
+    "doc/diagrams/milestones.workflow.html": [],
+    "doc/diagrams/src/deployment.architecture.json": [],
+    "doc/diagrams/src/deployment.architecture.visual-check.html": [],
+    "doc/diagrams/src/deployment.architecture.visual-check.json": [],
+    "doc/diagrams/src/e2e-lifecycle.sequence.json": [],
+    "doc/diagrams/src/e2e-lifecycle.sequence.visual-check.html": [],
+    "doc/diagrams/src/e2e-lifecycle.sequence.visual-check.json": [],
+    "doc/diagrams/src/fetch-backoff.lifecycle.json": [],
+    "doc/diagrams/src/fetch-backoff.lifecycle.visual-check.html": [],
+    "doc/diagrams/src/fetch-backoff.lifecycle.visual-check.json": [],
+    "doc/diagrams/src/item-status.lifecycle.json": [],
+    "doc/diagrams/src/item-status.lifecycle.visual-check.html": [],
+    "doc/diagrams/src/item-status.lifecycle.visual-check.json": [],
+    "doc/diagrams/src/llm-batch.workflow.json": [],
+    "doc/diagrams/src/llm-batch.workflow.visual-check.html": [],
+    "doc/diagrams/src/llm-batch.workflow.visual-check.json": [],
+    "doc/diagrams/src/milestones.workflow.json": [],
+    "doc/diagrams/src/milestones.workflow.visual-check.html": [],
+    "doc/diagrams/src/milestones.workflow.visual-check.json": [],
+    "doc/diagrams/src/web-collector.architecture.json": [],
+    "doc/diagrams/src/web-collector.architecture.visual-check.html": [],
+    "doc/diagrams/src/web-collector.architecture.visual-check.json": [],
+    "doc/diagrams/web-collector.architecture.html": [],
+    "doc/feature/feature-mvp/上线事项.md": [],
+    "doc/feature/feature-mvp/任务清单.md": [],
+    "doc/feature/feature-mvp/开发细化文档.md": [],
+    "doc/feature/feature-mvp/测试用例.md": [],
+    "doc/feature/feature-mvp/版本计划.md": [],
+    "doc/feature/feature-playwright/上线事项.md": [],
+    "doc/feature/feature-playwright/任务清单.md": [],
+    "doc/feature/feature-playwright/开发细化文档.md": [],
+    "doc/feature/feature-playwright/测试用例.md": [],
+    "doc/feature/feature-playwright/版本计划.md": [],
+    "doc/开发流程文档.md": [],
+    "doc/部署指南.md": [],
+    "doc/需求文档.md": [],
+    "doc/项目架构设计文档.md": [],
+    "doc/项目背景.md": [],
+    "docker-compose.cloud.yml": [],
+    "docker-compose.override.yml": [],
+    "docker-compose.yml": [],
+    "es.Dockerfile": [],
+    "inforadar/__init__.py": [],
+    "inforadar/urls.py": [
+      "apps/api/api.py"
+    ],
+    "inforadar/wsgi.py": [],
+    "manage.py": [],
+    "pyproject.toml": [],
+    "static/dashboard.css": [],
+    "templates/dashboard/_filters.html": [],
+    "templates/dashboard/_item_list.html": [],
+    "templates/dashboard/base.html": [],
+    "templates/dashboard/empty.html": [],
+    "templates/dashboard/section.html": [],
+    "tests/conftest.py": [],
+    "tests/fixtures/api/arxiv.atom": [],
+    "tests/fixtures/api/hf_papers.json": [],
+    "tests/fixtures/api/hn_algolia.json": [],
+    "tests/fixtures/llm/bad_json.txt": [],
+    "tests/fixtures/llm/fenced_output.txt": [],
+    "tests/fixtures/llm/good_output.json": [],
+    "tests/fixtures/llm/out_of_range.json": [],
+    "tests/fixtures/rss/bad_missing_fields.xml": [],
+    "tests/fixtures/rss/qbitai.xml": [],
+    "tests/fixtures/rss/techcrunch.xml": [],
+    "tests/test_api.py": [
+      "apps/catalog/models.py",
+      "apps/pipeline/__init__.py",
+      "apps/pipeline/es_sync.py"
+    ],
+    "tests/test_dashboard_views.py": [
+      "apps/catalog/models.py"
+    ],
+    "tests/test_dedupe.py": [
+      "apps/catalog/models.py",
+      "apps/pipeline/dedupe.py"
+    ],
+    "tests/test_digests_builder.py": [
+      "apps/catalog/models.py",
+      "apps/collector/core/loader.py",
+      "apps/digests/__init__.py",
+      "apps/digests/builder.py",
+      "apps/pipeline/__init__.py",
+      "apps/pipeline/llm.py"
+    ],
+    "tests/test_digests_channels.py": [
+      "apps/catalog/models.py",
+      "apps/digests/__init__.py",
+      "apps/digests/channels/__init__.py"
+    ],
+    "tests/test_digests_command.py": [
+      "apps/catalog/models.py",
+      "apps/digests/__init__.py",
+      "apps/digests/builder.py",
+      "apps/digests/channels/__init__.py",
+      "apps/digests/scheduling.py"
+    ],
+    "tests/test_es_sync.py": [
+      "apps/catalog/models.py",
+      "apps/pipeline/__init__.py",
+      "apps/pipeline/es_sync.py"
+    ],
+    "tests/test_fetch_command.py": [
+      "apps/catalog/models.py"
+    ],
+    "tests/test_heat.py": [
+      "apps/catalog/models.py",
+      "apps/collector/core/__init__.py",
+      "apps/pipeline/heat.py"
+    ],
+    "tests/test_ingest.py": [
+      "apps/catalog/models.py",
+      "apps/collector/base.py",
+      "apps/pipeline/ingest.py"
+    ],
+    "tests/test_llm.py": [
+      "apps/pipeline/__init__.py",
+      "apps/pipeline/llm.py"
+    ],
+    "tests/test_normalize_url.py": [
+      "apps/pipeline/normalize.py"
+    ],
+    "tests/test_parsers.py": [
+      "apps/collector/api.py",
+      "apps/collector/base.py",
+      "apps/collector/parsers/__init__.py"
+    ],
+    "tests/test_processor.py": [
+      "apps/catalog/models.py",
+      "apps/pipeline/__init__.py",
+      "apps/pipeline/llm.py",
+      "apps/pipeline/processor.py"
+    ],
+    "tests/test_push_retry.py": [
+      "apps/catalog/models.py",
+      "apps/digests/__init__.py",
+      "apps/digests/push_retry.py"
+    ],
+    "tests/test_query_services.py": [
+      "apps/catalog/__init__.py",
+      "apps/catalog/models.py",
+      "apps/catalog/query_services.py",
+      "apps/pipeline/__init__.py",
+      "apps/pipeline/es_sync.py"
+    ],
+    "tests/test_queue.py": [
+      "apps/catalog/models.py",
+      "apps/pipeline/__init__.py",
+      "apps/pipeline/queue.py"
+    ],
+    "tests/test_rss_collector.py": [
+      "apps/collector/__init__.py",
+      "apps/collector/base.py",
+      "apps/collector/rss.py"
+    ],
+    "tests/test_runner.py": [
+      "apps/catalog/models.py",
+      "apps/collector/base.py",
+      "apps/collector/runner.py"
+    ],
+    "tests/test_scheduler.py": [
+      "apps/catalog/models.py",
+      "apps/collector/base.py",
+      "apps/collector/runner.py",
+      "apps/collector/scheduler.py"
+    ],
+    "tests/test_schemas.py": [
+      "apps/pipeline/schemas.py"
+    ],
+    "tests/test_section_loader.py": [
+      "apps/collector/core/__init__.py"
+    ],
+    "tests/test_seed_sections.py": [
+      "apps/catalog/models.py",
+      "apps/collector/core/__init__.py",
+      "apps/collector/core/seed.py"
+    ],
+    "tests/test_stats.py": [
+      "apps/catalog/models.py"
+    ],
+    "效果图-看板原型.html": []
+  }
+}
