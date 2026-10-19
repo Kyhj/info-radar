@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>资讯雷达 · 方向 D 墨水屏阅读器风（设计对比稿）</title>
+<style>
+:root{
+  --paper:#F3F3EF; --ink:#1B1C1E; --sub:#57585D; --faint:#8E9095;
+  --line:#DADAD3; --line2:#C6C6BE; --pen:#C2401F;
+  --c-model:#1B7F4E; --c-research:#2E6BC4; --c-product:#A87B14; --c-funding:#7E4FC0;
+  --c-policy:#C13B2E; --c-tutorial:#0E86B8; --c-opinion:#C04680;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);
+  font:15px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;padding-bottom:70px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+
+/* ── 设备状态条 ── */
+.devbar{border-bottom:1px solid var(--line);font-size:12.5px;color:var(--sub)}
+.devbar-row{display:flex;align-items:center;gap:14px;height:34px}
+.devbar .mid{flex:1;text-align:center;letter-spacing:.18em;font-size:11.5px;color:var(--faint)}
+.devbar .bt{display:inline-flex;align-items:center;gap:6px}
+.batt{display:inline-block;width:20px;height:10px;border:1px solid var(--sub);border-radius:2px;position:relative}
+.batt::before{content:"";position:absolute;inset:1.5px;right:5px;background:var(--sub)}
+.batt::after{content:"";position:absolute;right:-3px;top:2.5px;width:2px;height:5px;background:var(--sub)}
+
+/* ── 导航 ── */
+.nav{border-bottom:1px solid var(--line)}
+.nav-row{display:flex;align-items:center;gap:26px;height:52px}
+.brand{font-size:19px;font-weight:800;letter-spacing:.01em}
+.brand .en{font-size:12px;font-weight:500;color:var(--faint);margin-left:6px;letter-spacing:.06em}
+.nav-links{display:flex;gap:4px}
+.nav-links button{padding:5px 12px;font-size:14.5px;color:var(--sub);border-radius:2px}
+.nav-links button .cnt{font-size:11.5px;color:var(--faint);margin-left:3px}
+.nav-links button.on{background:var(--ink);color:var(--paper)}
+.nav-links button.on .cnt{color:var(--paper);opacity:.7}
+.status{margin-left:auto;font-size:12.5px;color:var(--sub);display:inline-flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--pen)}
+
+/* ── 搜索 ── */
+.searchbox{display:flex;align-items:center;gap:10px;margin:16px 0 4px;
+  border:1px solid var(--line2);border-radius:2px;padding:9px 14px;background:var(--paper)}
+.searchbox svg{flex:none;color:var(--faint)}
+.searchbox input{flex:1;border:0;background:none;outline:none;font-size:14.5px}
+.searchbox input::placeholder{color:var(--faint)}
+.searchbox kbd{font-size:11px;color:var(--faint);border:1px solid var(--line);border-radius:2px;padding:1px 6px}
+
+/* ── 分类行 ── */
+.cat-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 0 4px}
+.cat-row .lab{font-size:12.5px;color:var(--faint);margin-right:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4.5px 11px;font-size:13px;
+  color:var(--sub);border:1px solid transparent;border-radius:2px}
+.chip i{width:8px;height:8px;border-radius:1px;flex:none}
+.chip .n{font-size:11.5px;color:var(--faint)}
+.chip.on{background:var(--ink);color:var(--paper)}
+.chip.on .n{color:var(--paper);opacity:.65}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:2px;overflow:hidden}
+.seg button{padding:4.5px 12px;font-size:13px;color:var(--sub)}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.date-lite{border:1px solid var(--line2);border-radius:2px;padding:4px 8px;font-size:13px;background:none;color:var(--sub)}
+.select-lite{border:1px solid var(--line2);border-radius:2px;padding:4.5px 8px;font-size:13px;background:none;color:var(--sub)}
+
+/* ── 统计横条 ── */
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:14px}
+.stat{padding:14px 20px;text-align:left}
+.stat+.stat{border-left:1px dotted var(--line2)}
+.stat b{display:block;font-size:27px;font-weight:700;line-height:1.15}
+.stat span{font-size:12px;color:var(--sub)}
+.stat.hot b{color:var(--pen)}
+
+/* ── 布局 ── */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:34px;margin-top:8px}
+
+/* ── 工具行 ── */
+.toolbar{display:flex;align-items:center;gap:16px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.toolbar .lab{font-size:12.5px;color:var(--faint)}
+.tog{font-size:13px;color:var(--sub);display:inline-flex;align-items:center;gap:5px}
+.tog::before{content:"☐";font-size:14px;color:var(--faint)}
+.tog[aria-pressed="true"]{color:var(--ink)}
+.tog[aria-pressed="true"]::before{content:"☑";color:var(--pen)}
+.count{margin-left:auto;font-size:12.5px;color:var(--faint)}
+.count b{color:var(--ink)}
+
+/* ── 信息流：列表行 ── */
+.feed-list{list-style:none}
+.item{padding:16px 2px 15px;border-bottom:1px solid var(--line)}
+.item-top{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--sub)}
+.cat{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.cat i{width:8px;height:8px;border-radius:1px;flex:none}
+.item-top .when{color:var(--faint)}
+.stamp{font-size:11px;color:var(--faint);border:1px solid var(--line2);border-radius:2px;padding:0 5px;line-height:1.6}
+.mr{margin-left:auto;display:inline-flex;align-items:center;gap:12px}
+.imp{font-size:11px;letter-spacing:2px;color:var(--ink)}
+.imp .off{color:var(--line2)}
+.star{font-size:17px;line-height:1;color:var(--faint)}
+.star[aria-pressed="true"]{color:var(--pen)}
+.item h3{font-size:17px;font-weight:700;line-height:1.5;margin:5px 0 2px}
+.item h3 a:hover{color:var(--pen)}
+.hook{font-size:13.5px;color:var(--sub)}
+.sum{font-size:14.5px;line-height:1.75;margin-top:4px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.sum.open{-webkit-line-clamp:unset}
+.acts{margin-top:6px;display:flex;gap:18px}
+.acts button,.acts a{font-size:13px;color:var(--sub);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2)}
+.acts button:hover,.acts a:hover{color:var(--pen);text-decoration-color:var(--pen)}
+.item.read .stamp{display:inline}
+.item.read h3 a{color:var(--faint)}
+.item.read .sum,.item.read .hook{color:var(--faint)}
+
+/* ── 右栏 ── */
+.rail{border-left:1px solid var(--line);padding-left:26px}
+.rail section{padding:18px 0;border-bottom:1px dotted var(--line2)}
+.rail section:first-child{padding-top:14px}
+.rail h4{font-size:12.5px;font-weight:600;color:var(--faint);letter-spacing:.1em;margin-bottom:12px}
+.lead-row{display:flex;align-items:baseline;font-size:13.5px;color:var(--sub);padding:3.5px 0}
+.lead-row i{flex:1;border-bottom:1px dotted var(--line2);margin:0 10px;transform:translateY(-3px)}
+.lead-row b{font-size:16px;color:var(--ink)}
+.lead-row.hot b{color:var(--pen)}
+.dist-row{display:grid;grid-template-columns:30px 1fr 22px;align-items:center;gap:10px;padding:3.5px 0}
+.dist-row .lab{font-size:12px;color:var(--sub)}
+.dist-row .bar{height:7px;background:var(--line);border-radius:1px;overflow:hidden}
+.dist-row .bar i{display:block;height:100%;background:var(--ink)}
+.dist-row.pen .bar i{background:var(--pen)}
+.dist-row b{font-size:12.5px;text-align:right;color:var(--sub)}
+.slip{border:1px dashed var(--line2);border-radius:2px;padding:12px 14px;font-size:13px;color:var(--sub);line-height:1.8}
+.slip a{color:var(--pen);text-decoration:underline;text-underline-offset:3px}
+
+/* ── 分页 ── */
+.pager{display:flex;justify-content:center;align-items:center;gap:14px;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  margin:22px 0 0;padding:11px 0;font-size:13.5px;color:var(--sub)}
+.pager a{color:var(--sub)}
+.pager a:hover{color:var(--pen)}
+.pager .pg-num{color:var(--faint)}
+
+/* ── 备案 ── */
+.beian{text-align:center;padding:16px 0 10px;font-size:12px;color:var(--faint)}
+
+/* ── 原型对比导航（评审工具，实现时删除） ── */
+.proto-nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;
+  display:flex;align-items:center;gap:2px;padding:6px 10px;font-size:12px;
+  background:var(--paper);border:1px solid var(--line2);border-radius:2px;box-shadow:0 2px 10px rgba(27,28,30,.10)}
+.proto-nav .t{color:var(--faint);margin-right:6px}
+.proto-nav a{padding:3px 8px;color:var(--sub);border-radius:2px}
+.proto-nav a:hover{color:var(--pen)}
+.proto-nav b{padding:3px 8px;background:var(--ink);color:var(--paper);border-radius:2px;font-weight:600}
+
+@media (max-width:1120px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .rail{display:none}
+}
+@media (max-width:860px){
+  .wrap{padding:0 14px}
+  .stat-strip{grid-template-columns:repeat(2,1fr)}
+  .stat:nth-child(3){border-left:0}
+  .stat:nth-child(n+3){border-top:1px dotted var(--line2)}
+  .devbar .left,.devbar .mid{display:none}
+  .nav-row{gap:14px}
+  .toolbar{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- 设备状态条（墨水屏拟物） -->
+<div class="devbar">
+  <div class="wrap devbar-row">
+    <span class="left num">星期日 · 2026-10-18</span>
+    <span class="mid">INFO · RADAR · 电子墨水版</span>
+    <span class="bt num"><span class="batt" aria-hidden="true"></span>已同步 08:00 · 电量 82%</span>
+  </div>
+</div>
+
+<!-- 导航 -->
+<header class="nav">
+  <div class="wrap nav-row">
+    <div class="brand">资讯雷达<span class="en">InfoRadar</span></div>
+    <nav class="nav-links" aria-label="主导航">
+      <button class="on">信息流</button>
+      <button>收藏<span class="cnt num">12</span></button>
+      <button>信源</button>
+    </nav>
+    <span class="status"><i class="dot"></i>运行中</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- 搜索 -->
+  <label class="searchbox">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6" cy="6" r="4.2"/><path d="M9.2 9.2 12 12"/></svg>
+    <input type="search" id="q" placeholder="搜索标题与摘要，例：agent 框架">
+    <kbd class="num">Ctrl K</kbd>
+  </label>
+
+  <!-- 分类行 -->
+  <div class="cat-row">
+    <span class="lab">分类</span>
+    <button class="chip"><i style="background:var(--c-model)"></i>模型发布<span class="n num">6</span></button>
+    <button class="chip"><i style="background:var(--c-research)"></i>研究进展<span class="n num">4</span></button>
+    <button class="chip"><i style="background:var(--c-product)"></i>产品动态<span class="n num">5</span></button>
+    <button class="chip"><i style="background:var(--c-funding)"></i>行业融资<span class="n num">2</span></button>
+    <button class="chip"><i style="background:var(--c-policy)"></i>政策监管<span class="n num">3</span></button>
+    <button class="chip"><i style="background:var(--c-tutorial)"></i>教程资源<span class="n num">2</span></button>
+    <button class="chip"><i style="background:var(--c-opinion)"></i>观点讨论<span class="n num">1</span></button>
+    <span style="flex:1"></span>
+    <select class="select-lite" aria-label="按信源筛选">
+      <option>全部信源</option><option>36kr</option><option>Hacker News</option><option>arXiv</option><option>机器之心</option><option>量子位</option><option>The Verge</option>
+    </select>
+    <div class="seg" role="group" aria-label="时间窗">
+      <button class="on">近 24 小时</button><button>近 3 天</button><button>全部</button>
+    </div>
+    <input class="date-lite num" type="date" value="2026-10-18" aria-label="按日期查看">
+  </div>
+
+  <!-- 统计横条 -->
+  <div class="stat-strip num">
+    <div class="stat"><b>47</b><span>今日捕获</span></div>
+    <div class="stat"><b>12</b><span>去重合并</span></div>
+    <div class="stat hot"><b>23</b><span>值得你看</span></div>
+    <div class="stat"><b>9</b><span>成功源</span></div>
+  </div>
+
+  <div class="layout">
+    <main>
+      <div class="toolbar">
+        <span class="lab">排序</span>
+        <div class="seg" role="group" aria-label="排序">
+          <button class="on">热度</button><button>最新</button>
+        </div>
+        <button class="tog" aria-pressed="false">仅看 ★4 以上</button>
+        <button class="tog" aria-pressed="false">仅收藏</button>
+        <button class="tog" aria-pressed="false">未读</button>
+        <span class="count num">显示 <b>23</b> 条</span>
+      </div>
+      <ol class="feed-list" id="feed"></ol>
+      <div class="pager num">
+        <a href="#">‹ 上一页</a>
+        <span class="pg-num">第 1 / 3 页</span>
+        <a href="#">下一页 ›</a>
+      </div>
+    </main>
+
+    <aside class="rail">
+      <section>
+        <h4>今日概览</h4>
+        <div class="lead-row"><span>捕获入库</span><i></i><b class="num">47</b></div>
+        <div class="lead-row"><span>去重合并</span><i></i><b class="num">12</b></div>
+        <div class="lead-row hot"><span>值得你看</span><i></i><b class="num">23</b></div>
+        <div class="lead-row"><span>成功源</span><i></i><b class="num">9</b></div>
+      </section>
+      <section>
+        <h4>重要度分布</h4>
+        <div class="dist-row pen"><span class="lab num">★5</span><span class="bar"><i style="width:13%"></i></span><b class="num">3</b></div>
+        <div class="dist-row"><span class="lab num">★4</span><span class="bar"><i style="width:22%"></i></span><b class="num">5</b></div>
+        <div class="dist-row"><span class="lab num">★3</span><span class="bar"><i style="width:35%"></i></span><b class="num">8</b></div>
+        <div class="dist-row"><span class="lab num">★2</span><span class="bar"><i style="width:22%"></i></span><b class="num">5</b></div>
+        <div class="dist-row"><span class="lab num">★1</span><span class="bar"><i style="width:9%"></i></span><b class="num">2</b></div>
+      </section>
+      <section>
+        <h4>本期日报</h4>
+        <div class="slip">今晨 08:00 已生成并推送飞书。<br><a href="#">阅读本期 →</a></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="beian">粤ICP备2026157959号</footer>
+</div>
+
+<!-- 原型对比导航（评审工具，实现时删除） -->
+<nav class="proto-nav" aria-label="设计方向对比">
+  <span class="t">对比</span>
+  <a href="效果图-SPA原型-A晨报编辑风.html">A 晨报编辑</a>
+  <a href="效果图-SPA原型-B现代SaaS风.html">B 现代 SaaS</a>
+  <a href="效果图-SPA原型-C暗色雷达风.html">C 暗色雷达</a>
+  <b>D 墨水屏</b>
+  <a href="效果图-SPA原型-E瑞士网格风.html">E 瑞士网格</a>
+  <a href="效果图-SPA原型-F蓝图工程风.html">F 蓝图工程</a>
+  <a href="效果图-SPA原型-G档案卷宗风.html">G 档案卷宗</a>
+  <a href="效果图-SPA原型-J剪报手账风.html">J 剪报手账</a>
+  <a href="效果图-SPA原型-K荧光笔记风.html">K 荧光笔记</a>
+  <a href="效果图-SPA原型-N玻璃拟态风.html">N 玻璃拟态</a>
+</nav>
+
+<script>
+const CATS = {
+  model:["模型发布","var(--c-model)"], research:["研究进展","var(--c-research)"],
+  product:["产品动态","var(--c-product)"], funding:["行业融资","var(--c-funding)"],
+  policy:["政策监管","var(--c-policy)"], tutorial:["教程资源","var(--c-tutorial)"],
+  opinion:["观点讨论","var(--c-opinion)"]
+};
+const ITEMS = [
+ {cat:"model",src:"36kr",time:"09:42",imp:5,star:true,read:false,
+  title:"国内团队开源 32B 推理模型，数学与代码基准逼近闭源旗舰",
+  hook:"MIT 协议、单机 8 卡可跑，权重与评测脚本全部公开",
+  sum:"团队称训练全程消耗不足同类闭源模型十分之一算力，在三项数学基准与两项代码基准上进入第一梯队；同步放出 4-bit 量化版与本地部署脚本。评论区对「逼近」的口径有讨论：与闭源旗舰的差距集中在长链路推理。"},
+ {cat:"research",src:"arXiv",time:"08:15",imp:5,star:false,read:true,
+  title:"Scaling Law 在稀疏 MoE 上失效边界的实证研究",
+  hook:"专家数超过阈值后，增参收益曲线出现平台期",
+  sum:"作者用 400 组受控训练拟合出稀疏度—收益曲面，指出当激活专家占比低于 12% 时，参数规模的外推不再成立；对下一代 MoE 预算分配有直接参考价值。"},
+ {cat:"product",src:"机器之心",time:"10:05",imp:4,star:false,read:false,
+  title:"Agent 框架 2.0：把工具调用编排下沉到运行时",
+  hook:"声明式工作流替代硬编码链路，长任务失败可断点续跑",
+  sum:"新版把「调用哪个工具、以什么顺序」从代码移进配置，运行时负责重试与断点；官方数据显示长任务（>30 步）成功率从 61% 提到 84%。迁移成本与社区插件兼容性是讨论焦点。"},
+ {cat:"policy",src:"36kr",time:"昨天 21:30",imp:4,star:false,read:false,
+  title:"生成式 AI 服务管理细则公开征求意见，Deepfake 标识为硬性要求",
+  hook:"面向 C 端的服务需内置显式水印与隐式元数据双重标识",
+  sum:"意见稿给出现有服务 12 个月过渡期；对开源模型「可下载即免责」的边界做了澄清——提供微调后模型分发的主体被视作服务提供者。合规团队最关心标识技术标准的落地节奏。"},
+ {cat:"funding",src:"量子位",time:"07:50",imp:4,star:false,read:false,
+  title:"具身智能初创完成 3 亿元 A 轮，落地工业质检与分拣",
+  hook:"单臂方案已在三家工厂投产，物料种类覆盖 2000+ SKU",
+  sum:"本轮由产业资本领投，资金主要用于双臂工作站与抓取数据闭环建设；团队称质检场景的误检率已低于人工抽检基线。募资用途中「数据采集产线」占比过半，被投资人视为正确押注。"},
+ {cat:"research",src:"Hacker News",time:"11:20",imp:3,star:false,read:false,
+  title:"长上下文的「中间遗忘」：128K 窗口内的检索衰减曲线",
+  hook:"关键信息放在上下文中段，召回率较首尾下降约三成",
+  sum:"实验横跨五个商用模型与两种提示结构，衰减曲线呈 U 形；把检索片段移到窗口两端可稳定挽回 8~15 个点。附测试脚本。"},
+ {cat:"tutorial",src:"机器之心",time:"昨天 20:12",imp:3,star:false,read:true,
+  title:"从零实现一个最小 RAG：150 行 Python 的教学向拆解",
+  hook:"不引框架，只用向量库原生接口把检索—重排—生成串起来",
+  sum:"适合读过概念但没落过地的人：分块策略只用固定窗口，重排用交叉编码器小模型，全文重点在「每一步为什么这么少」。"},
+ {cat:"opinion",src:"Hacker News",time:"昨天 18:40",imp:3,star:false,read:false,
+  title:"评测集正在反噬模型训练：基准泄漏的产业链",
+  hook:"当测试题混进训练语料，「跑分」还能说明什么",
+  sum:"作者梳理了三起可复现的泄漏案例，并给出一份「防污染评测」的清单：私有保留集、动态出题、双向去重。评论区对动态出题的可验证性分歧很大。"},
+ {cat:"product",src:"The Verge",time:"昨天 17:05",imp:2,star:false,read:false,
+  title:"办公套件全面嵌入 AI 副驾，按次计费引发存量用户争议",
+  hook:"免费档每月 30 次，超出后单次约 0.4 元",
+  sum:"文档摘要、表格公式生成、PPT 初排三件套全量上线；老用户认为应并入订阅价，官方回应称推理成本「按用量传导」。"},
+ {cat:"model",src:"量子位",time:"昨天 16:22",imp:2,star:false,read:false,
+  title:"端侧 3B 多模态模型更新，中端手机实测 18 token/s",
+  hook:"新量化方案把视觉编码器压到 600MB 出头",
+  sum:"主要提升在中文场景 OCR 与图表理解；官方 Demo 支持离线运行，功耗较上一版下降约两成。"}
+];
+
+const feed = document.getElementById("feed");
+feed.innerHTML = ITEMS.map(it => {
+  const [name, color] = CATS[it.cat];
+  const dots = "●".repeat(it.imp) + `<span class="off">${"●".repeat(5 - it.imp)}</span>`;
+  return `<li class="item${it.read ? " read" : ""}">
+    <div class="item-top">
+      <span class="cat"><i style="background:${color}"></i>${name}</span>
+      <span>${it.src}</span><span class="when num">${it.time}</span>
+      ${it.read ? '<span class="stamp">已读</span>' : ""}
+      <span class="mr">
+        <span class="imp num" title="重要度 ${it.imp}/5">${dots}</span>
+        <button class="star" aria-pressed="${it.star}" title="${it.star ? "已收藏" : "收藏"}">${it.star ? "★" : "☆"}</button>
+      </span>
+    </div>
+    <h3><a href="#">${it.title}</a></h3>
+    <p class="hook">${it.hook}</p>
+    <p class="sum">${it.sum}</p>
+    <div class="acts"><button data-toggle>收起摘要</button><a href="#">原文 ↗</a></div>
+  </li>`;
+}).join("");
+
+feed.addEventListener("click", e => {
+  const star = e.target.closest(".star");
+  if (star) {
+    const on = star.getAttribute("aria-pressed") !== "true";
+    star.setAttribute("aria-pressed", on);
+    star.textContent = on ? "★" : "☆";
+    star.title = on ? "已收藏" : "收藏";
+    return;
+  }
+  const tog = e.target.closest("[data-toggle]");
+  if (tog) {
+    const sum = tog.closest(".item").querySelector(".sum");
+    const open = sum.classList.toggle("open");
+    tog.textContent = open ? "收起摘要" : "展开摘要";
+  }
+});
+
+document.querySelectorAll(".chip,.seg button").forEach(b =>
+  b.addEventListener("click", () => {
+    const box = b.closest(".chip") ? b.parentElement : b.parentElement;
+    box.querySelectorAll(".on").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+  }));
+document.querySelectorAll(".tog").forEach(b =>
+  b.addEventListener("click", () =>
+    b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true")));
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); document.getElementById("q").focus(); }
+});
+</script>
+</body>
+</html>

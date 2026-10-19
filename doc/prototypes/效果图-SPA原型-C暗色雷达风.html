@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方向 C · 暗色雷达风 — InfoRadar SPA 原型</title>
+<!-- InfoRadar v2.0 重设计原型：方向 C（暗色雷达风）
+     设计计划：仪表 metaphor——深墨绿黑仪表台底色 + 荧光青信号色 + 琥珀警示色双强调；
+     数字/时间/标签用等宽字体（仪表读数感）；顶栏状态灯、晨报条做成仪表读数行（大号
+     mono 数字），卡片左缘信号分段发光；载入一次雷达扫掠（prefers-reduced-motion 关）。
+     暗面分类色已过 dataviz 六检（surface #0E1A17）。 -->
+<style>
+:root{
+  --bg:#0E1A17; --panel:#132119; --panel-2:#182A23; --ink:#DCE9E3; --muted:#8FA69D; --faint:#5E7269;
+  --line:#1E332C; --line-strong:#2A443B;
+  --signal:#3FD9A4; --signal-dim:#1E5C48;
+  --amber:#D9A62E; --red:#E06A5A;
+  /* 暗面分类色（已过 dataviz 六检 @ surface #0E1A17） */
+  --c-model:#2FA371; --c-research:#5A93E8; --c-product:#B5861F; --c-funding:#9668D6;
+  --c-policy:#D4574A; --c-tutorial:#2FA3C9; --c-opinion:#CE6494;
+  --radius:6px;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"SFMono-Regular",monospace;
+  color-scheme: dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    repeating-linear-gradient(0deg,rgba(63,217,164,.022) 0 1px,transparent 1px 56px),
+    repeating-linear-gradient(90deg,rgba(63,217,164,.022) 0 1px,transparent 1px 56px);
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:var(--signal);text-decoration:none}
+:focus-visible{outline:2px solid var(--signal);outline-offset:2px;border-radius:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 28px}
+
+/* ===== 顶栏（仪表状态条） ===== */
+.mast{background:rgba(19,33,25,.9);border-bottom:1px solid var(--line-strong);position:sticky;top:0;z-index:20;backdrop-filter:blur(6px)}
+.mast-row{display:flex;align-items:center;gap:22px;padding:13px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:.5px;white-space:nowrap}
+.mark{width:30px;height:30px;border-radius:var(--radius);background:var(--signal-dim);display:grid;place-items:center;color:var(--signal);position:relative;overflow:hidden}
+.mark svg{position:relative;z-index:1}
+.mark::after{content:"";position:absolute;inset:-100%;background:conic-gradient(from 0deg,transparent 0 340deg,rgba(63,217,164,.5) 352deg,transparent 360deg);animation:sweep 4.5s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.brand .en{font-family:var(--mono);font-weight:400;font-size:11px;color:var(--faint);letter-spacing:1.5px}
+.search{flex:1;max-width:520px;position:relative}
+.search input{width:100%;padding:8px 76px 8px 36px;border:1px solid var(--line-strong);border-radius:var(--radius);background:#0B1512;color:var(--ink);font:inherit}
+.search input::placeholder{color:var(--faint)}
+.search input:focus{border-color:var(--signal);outline:none;box-shadow:0 0 0 3px rgba(63,217,164,.12)}
+.search .icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--faint)}
+.search kbd{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:11px;color:var(--faint);border:1px solid var(--line-strong);border-radius:3px;padding:1px 6px;background:var(--panel)}
+.mast-right{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:12px;color:var(--muted);white-space:nowrap}
+.led{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--signal);box-shadow:0 0 6px rgba(63,217,164,.8);margin-right:6px;vertical-align:1px}
+.mast-right .fav{color:var(--muted);font-family:var(--mono);letter-spacing:1px}
+.mast-right .fav:hover{color:var(--signal)}
+.sect-row{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--line)}
+.sect{padding:8px 14px 9px;font-size:13.5px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.sect:hover{color:var(--ink)}
+.sect.on{color:var(--signal);border-bottom-color:var(--signal)}
+.sect .soon{font-family:var(--mono);font-size:10px;color:var(--amber);border:1px solid rgba(217,166,46,.4);border-radius:2px;padding:0 5px;margin-left:6px}
+.sect.ghost{color:var(--faint)}
+
+/* ===== 晨报条：仪表读数行 ===== */
+.briefing{display:flex;align-items:center;gap:34px;padding:22px 0 18px;flex-wrap:wrap}
+.brief-date{font-family:var(--mono);white-space:nowrap}
+.brief-date .d{font-size:26px;font-weight:700;letter-spacing:1px;color:var(--ink)}
+.brief-date .w{display:block;font-size:11px;color:var(--faint);letter-spacing:3px;margin-top:2px}
+.readout{display:flex;gap:34px;align-items:baseline}
+.readout .cell .v{font-family:var(--mono);font-size:28px;font-weight:700;color:var(--ink);line-height:1}
+.readout .cell.hot .v{color:var(--signal);text-shadow:0 0 14px rgba(63,217,164,.35)}
+.readout .cell .k{font-size:11px;color:var(--faint);letter-spacing:2px;margin-top:4px}
+.brief-note{font-size:13px;color:var(--muted);max-width:30em}
+.brief-note em{color:var(--signal);font-style:normal}
+
+/* ===== 三栏 ===== */
+.layout{display:grid;grid-template-columns:176px minmax(0,1fr) 256px;gap:30px;align-items:start;padding:4px 0 56px}
+
+/* 左栏：频道 */
+.rail-left{position:sticky;top:60px;font-size:13px}
+.rail-h{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:3px;margin:20px 0 8px}
+.rail-h:first-child{margin-top:2px}
+.cat{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:5px 10px;border-radius:var(--radius);color:var(--muted);margin-bottom:1px;border:1px solid transparent}
+.cat:hover{background:var(--panel);color:var(--ink)}
+.cat.on{background:rgba(63,217,164,.08);border-color:rgba(63,217,164,.35);color:var(--signal)}
+.cat .n{font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+.cat.on .n{color:var(--signal)}
+.tick{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:8px}
+.rail-left select,.rail-left .datebox{width:100%;padding:6px 8px;border:1px solid var(--line-strong);border-radius:var(--radius);background:#0B1512;font:inherit;color:var(--ink);margin-bottom:6px}
+.personal{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.pswitch{display:flex;justify-content:space-between;align-items:center;padding:5px 10px;border-radius:var(--radius);color:var(--muted);border:1px solid transparent}
+.pswitch:hover{background:var(--panel)}
+.pswitch[aria-pressed="true"]{background:rgba(63,217,164,.08);border-color:rgba(63,217,164,.35);color:var(--signal)}
+
+/* 中栏 */
+.feed{min-width:0}
+.feed-bar{display:flex;align-items:center;gap:16px;padding:2px 2px 11px;border-bottom:1px solid var(--line-strong)}
+.sort{display:flex;border:1px solid var(--line-strong);border-radius:var(--radius);overflow:hidden;background:#0B1512}
+.sort button{padding:4px 14px;font-size:12.5px;color:var(--muted)}
+.sort button.on{background:var(--signal-dim);color:var(--ink)}
+.imp-filter{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;user-select:none}
+.imp-filter input{accent-color:var(--signal)}
+.feed-count{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.feed-count b{color:var(--ink)}
+
+#feed{list-style:none}
+.item{position:relative;padding:15px 18px 14px 58px;border-bottom:1px solid var(--line);transition:background .15s}
+.item:hover{background:var(--panel)}
+.item.read{opacity:.5}
+/* 信号分段：左缘发光刻度 */
+.sig{position:absolute;left:22px;top:18px;bottom:15px;width:12px;display:flex;align-items:flex-end;gap:2px}
+.sig i{width:3px;border-radius:1.5px;background:var(--line-strong)}
+.sig .s1{height:22%}.sig .s2{height:40%}.sig .s3{height:58%}.sig .s4{height:78%}.sig .s5{height:100%}
+.sig.lit-3 i:nth-child(-n+3){background:var(--amber);box-shadow:0 0 5px rgba(217,166,46,.5)}
+.sig.lit-4 i:nth-child(-n+4){background:var(--signal);box-shadow:0 0 5px rgba(63,217,164,.5)}
+.sig.lit-5 i{background:var(--signal);box-shadow:0 0 6px rgba(63,217,164,.55)}
+.item-top{display:flex;align-items:center;gap:9px;margin-bottom:5px}
+.cat-tag{font-size:11.5px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.item-src{font-size:11.5px;color:var(--faint)}
+.item-time{font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+.item-actions-r{margin-left:auto;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.imp-stars{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:1px}
+.imp-stars .off{color:var(--line-strong)}
+.star{color:var(--faint);font-size:14px;padding:0 3px}
+.star:hover{color:var(--amber)}
+.star[aria-pressed="true"]{color:var(--amber)}
+.item h3{font-size:15.5px;font-weight:650;line-height:1.5;margin-bottom:4px;max-width:38em}
+.item h3 a{color:var(--ink)}
+.item h3 a:hover{color:var(--signal)}
+.item .hook{font-size:13px;font-weight:600;color:var(--signal);margin-bottom:4px;max-width:42em}
+.item .sum{display:block;font-size:13px;color:#A8BCB3;line-height:1.75;max-width:46em;margin-bottom:8px}
+.item.sum-off .sum{display:none}
+.item-actions{display:flex;align-items:center;gap:16px;font-size:12px}
+.btn-ghost{color:var(--faint)}
+.btn-ghost:hover{color:var(--signal)}
+.pager{display:flex;align-items:center;justify-content:center;gap:18px;padding:16px 0 4px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.pager a{color:var(--signal)}
+.feed-end{text-align:center;color:var(--faint);font-size:11.5px;padding:20px 0 0;letter-spacing:3px}
+
+/* 右栏：读数板 */
+.rail-right{position:sticky;top:60px;display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.panel .rail-h{margin:0 0 10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px}
+.stat .v{font-family:var(--mono);font-size:22px;font-weight:700;line-height:1.1}
+.stat.hot .v{color:var(--signal)}
+.stat .k{font-size:11px;color:var(--faint);margin-top:2px;letter-spacing:1px}
+.dist{margin-top:2px}
+.dist-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.dist-row .lab{width:28px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.dist-row .bar{height:6px;border-radius:3px;background:#0B1512;flex:1;overflow:hidden;border:1px solid var(--line)}
+.dist-row .bar i{display:block;height:100%;background:var(--signal-dim);border-radius:3px}
+.dist-row.hot .bar i{background:var(--signal)}
+.dist-row .n{width:20px;text-align:right;font-family:var(--mono);font-size:11px;color:var(--faint)}
+
+.beian{text-align:center;padding:18px 0 30px;font-size:12px;color:var(--faint)}
+
+@media (max-width:1120px){
+  .layout{grid-template-columns:176px minmax(0,1fr)}
+  .rail-right{display:none}
+}
+@media (max-width:860px){
+  .wrap{padding:0 16px}
+  .layout{grid-template-columns:1fr;gap:12px;padding:10px 0 44px}
+  .rail-left{position:static;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .rail-left .rail-h{display:none}
+  .cat,.pswitch{width:auto;white-space:nowrap;margin:0}
+  .rail-left select,.rail-left .datebox{width:auto;flex:none;margin:0}
+  .personal{flex-direction:row}
+  .briefing{gap:18px;padding:14px 0}
+  .readout{gap:20px}
+  .mast-row{flex-wrap:wrap;padding:11px 0}
+  .search{order:3;max-width:none;flex-basis:100%}
+  .item{padding-left:46px}
+  .sig{left:14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <div class="mast-row">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="9" width="2.6" height="5" rx="0.6" fill="currentColor" opacity=".55"/><rect x="6.7" y="6" width="2.6" height="8" rx="0.6" fill="currentColor" opacity=".8"/><rect x="11.4" y="2" width="2.6" height="12" rx="0.6" fill="currentColor"/></svg>
+        </span>
+        资讯雷达<span class="en">InfoRadar</span>
+      </div>
+      <form class="search" onsubmit="return false">
+        <span class="icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="4.2"/><path d="M9.2 9.2 12 12"/></svg></span>
+        <input type="search" placeholder="搜索标题与摘要，例：agent 框架">
+        <kbd>CTRL K</kbd>
+      </form>
+      <div class="mast-right">
+        <a class="fav" href="#favorites">[★ 收藏]</a>
+        <span><span class="led"></span>运行中</span>
+      </div>
+    </div>
+    <nav class="sect-row" aria-label="版块">
+      <span class="sect on" aria-current="page">AI 情报</span>
+      <button class="sect ghost" title="第二版块规划中">国家政策<span class="soon">规划中</span></button>
+    </nav>
+    <div class="briefing">
+      <div class="brief-date"><span class="d">2026-10-18 周日</span><span class="w">MORNING BRIEFING</span></div>
+      <div class="readout" role="list" aria-label="今日概览">
+        <div class="cell" role="listitem"><div class="v">47</div><div class="k">捕获</div></div>
+        <div class="cell" role="listitem"><div class="v">12</div><div class="k">去重</div></div>
+        <div class="cell hot" role="listitem"><div class="v">23</div><div class="k">值得你看</div></div>
+      </div>
+      <p class="brief-note">较昨日多 <em>9</em> 条；★5 有 <em>3</em> 条，建议先读。</p>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="layout">
+    <aside class="rail-left" aria-label="筛选">
+      <div class="rail-h">分类</div>
+      <button class="cat on"><span><i class="tick" style="background:var(--c-model)"></i>模型发布</span><span class="n">6</span></button>
+      <button class="cat"><span><i class="tick" style="background:var(--c-research)"></i>研究进展</span><span class="n">4</span></button>
+      <button class="cat"><span><i class="tick" style="background:var(--c-product)"></i>产品动态</span><span class="n">5</span></button>
+      <button class="cat"><span><i class="tick" style="background:var(--c-funding)"></i>行业融资</span><span class="n">2</span></button>
+      <button class="cat"><span><i class="tick" style="background:var(--c-policy)"></i>政策监管</span><span class="n">3</span></button>
+      <button class="cat"><span><i class="tick" style="background:var(--c-tutorial)"></i>教程资源</span><span class="n">2</span></button>
+      <button class="cat"><span><i class="tick" style="background:var(--c-opinion)"></i>观点讨论</span><span class="n">1</span></button>
+      <div class="rail-h">信源</div>
+      <select aria-label="按信源筛选">
+        <option>全部信源</option><option>36kr</option><option>Hacker News</option><option>arXiv</option><option>机器之心</option><option>量子位</option><option>The Verge</option>
+      </select>
+      <div class="rail-h">时间</div>
+      <button class="cat on">近 24 小时</button>
+      <button class="cat">近 3 天</button>
+      <button class="cat">全部</button>
+      <input class="datebox" type="date" value="2026-10-18" aria-label="按日期查看">
+      <div class="rail-h">我的</div>
+      <div class="personal">
+        <button class="pswitch" aria-pressed="false">仅收藏 <span>☆</span></button>
+        <button class="pswitch" aria-pressed="false">未读 <span>○</span></button>
+      </div>
+    </aside>
+
+    <main class="feed">
+      <div class="feed-bar">
+        <div class="sort" role="group" aria-label="排序">
+          <button class="on">热度</button><button>最新</button>
+        </div>
+        <label class="imp-filter"><input type="checkbox"> 仅看 ★4 以上</label>
+        <span class="feed-count">显示 <b>23</b> 条</span>
+      </div>
+
+      <ol id="feed">
+        <li class="item">
+          <span class="sig lit-5" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></span>
+          <div class="item-top">
+            <span class="cat-tag"><i class="tick" style="background:var(--c-model)"></i>模型发布</span>
+            <span class="item-src">36kr</span><span class="item-time">09:42</span>
+            <span class="item-actions-r">
+              <span class="imp-stars" title="重要度 5/5">★★★★★</span>
+              <button class="star" aria-pressed="true" title="已收藏">★</button>
+            </span>
+          </div>
+          <h3><a href="#">国内团队开源 32B 推理模型，数学与代码基准逼近闭源旗舰</a></h3>
+          <p class="hook">MIT 协议、单机 8 卡可跑，权重与评测脚本全部公开</p>
+          <p class="sum">团队称训练全程消耗不足同类闭源模型十分之一算力，在三项数学基准与两项代码基准上进入第一梯队；同步放出 4-bit 量化版与本地部署脚本。评论区对「逼近」的口径有讨论：与闭源旗舰的差距集中在长链路推理。</p>
+          <div class="item-actions"><button class="btn-ghost" data-toggle>收起摘要</button><a class="btn-ghost" href="#">原文 ↗</a></div>
+        </li>
+
+        <li class="item read">
+          <span class="sig lit-5" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></span>
+          <div class="item-top">
+            <span class="cat-tag"><i class="tick" style="background:var(--c-research)"></i>研究进展</span>
+            <span class="item-src">arXiv</span><span class="item-time">08:15</span>
+            <span class="item-actions-r">
+              <span class="imp-stars" title="重要度 5/5">★★★★★</span>
+              <button class="star" aria-pressed="false" title="收藏">☆</button>
+            </span>
+          </div>
+          <h3><a href="#">Scaling Law 在稀疏 MoE 上失效边界的实证研究</a></h3>
+          <p class="hook">专家数超过阈值后，增参收益曲线出现平台期</p>
+          <p class="sum">作者用 400 组受控训练拟合出稀疏度—收益曲面，指出当激活专家占比低于 12% 时，参数规模的外推不再成立；对下一代 MoE 预算分配有直接参考价值。</p>
+          <div class="item-actions"><button class="btn-ghost" data-toggle>展开摘要</button><a class="btn-ghost" href="#">原文 ↗</a></div>
+        </li>
+
+        <li class="item">
+          <span class="sig lit-4" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></span>
+          <div class="item-top">
+            <span class="cat-tag"><i class="tick" style="background:var(--c-product)"></i>产品动态</span>
+            <span class="item-src">机器之心</span><span class="item-time">10:05</span>
+            <span class="item-actions-r">
+              <span class="imp-stars" title="重要度 4/5">★★★★<span class="off">★</span></span>
+              <button class="star" aria-pressed="false" title="收藏">☆</button>
+            </span>
+          </div>
+          <h3><a href="#">Agent 框架 2.0：把工具调用编排下沉到运行时</a></h3>
+          <p class="hook">声明式工作流替代硬编码链路，长任务失败可断点续跑</p>
+          <p class="sum">新版把「调用哪个工具、以什么顺序」从代码移进配置，运行时负责重试与断点；官方数据显示长任务（&gt;30 步）成功率从 61% 提到 84%。迁移成本与社区插件兼容性是讨论焦点。</p>
+          <div class="item-actions"><button class="btn-ghost" data-toggle>收起摘要</button><a class="btn-ghost" href="#">原文 ↗</a></div>
+        </li>
+
+        <li class="item">
+          <span class="sig lit-4" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></span>
+          <div class="item-top">
+            <span class="cat-tag"><i class="tick" style="background:var(--c-policy)"></i>政策监管</span>
+            <span class="item-src">36kr</span><span class="item-time">昨天 21:30</span>
+            <span class="item-actions-r">
+              <span class="imp-stars" title="重要度 4/5">★★★★<span class="off">★</span></span>
+              <button class="star" aria-pressed="false" title="收藏">☆</button>
+            </span>
+          </div>
+          <h3><a href="#">生成式 AI 服务管理细则公开征求意见，Deepfake 标识为硬性要求</a></h3>
+          <p class="hook">面向 C 端的服务需内置显式水印与隐式元数据双重标识</p>
+          <p class="sum">意见稿给出现有服务 12 个月过渡期；对开源模型「可下载即免责」的边界做了澄清——提供微调后模型分发的主体被视作服务提供者。合规团队最关心标识技术标准的落地节奏。</p>
+          <div class="item-actions"><button class="btn-ghost" data-toggle>收起摘要</button><a class="btn-ghost" href="#">原文 ↗</a></div>
+        </li>
+
+        <li class="item">
+          <span class="sig lit-4" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></span>
+          <div class="item-top">
+            <span class="cat-tag"><i class="tick" style="background:var(--c-funding)"></i>行业融资</span>
+            <span class="item-src">量子位</span><span class="item-time">07:50</span>
+            <span class="item-actions-r">
+              <span class="imp-stars" title="重要度 4/5">★★★★<span class="off">★</span></span>
+              <button class="star" aria-pressed="false" title="收藏">☆</button>
+            </span>
+          </div>
+          <h3><a href="#">具身智能初创完成 3 亿元 A 轮，落地工业质检与分拣</a></h3>
+          <p class="hook">单臂方案已在三家工厂投产，物料种类覆盖 2000+ SKU</p>
+          <p class="sum">本轮由产业资本领投，资金主要用于双臂工作站与抓取数据闭环建设；团队称质检场景的误检率已低于人工抽检基线。募资用途中「数据采集产线」占比过半，被投资人视为正确押注。</p>
+          <div class="item-actions"><button class="btn-ghost" data-toggle>收起摘要</button><a class="btn-ghost" href="#">原文 ↗</a></div>
+        </li>
+
+        <li class="item">
+          <span class="sig lit-3" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></span>
+          <div class="item-top">
+            <span class="cat-tag"><i class="tick" style="background:var(--c-research)"></i>研究进展</span>
+            <span class="item-src">Hacker News</span><span class="item-time">11:20</span>
+            <span class="item-actions-r">
+              <span class="imp-stars" title="重要度 3/5">★★★<span class="off">★★</span></span>
+              <button class="star" aria-pressed="false" title="收藏">☆</button>
+            </span>
+          </div>
+          <h3><a href="#">长上下文的「中间遗忘」：128K 窗口内的检索衰减曲线</a></h3>
+          <p class="hook">关键信息放在上下文中段，召回率较首尾下降约三成</p>
+          <p class="sum">实验横跨五个商用模型与两种提示结构，衰减曲线呈 U 形；把检索片段移到窗口两端可稳定挽回 8~15 个点。附测试脚本。</p>
+          <div class="item-actions"><button class="btn-ghost" data-toggle>收起摘要</button><a class="btn-ghost" href="#">原文 ↗</a></div>
+        </li>
+
+        <li class="item read">
+          <span class="sig lit-3" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></span>
+          <div class="item-top">
+            <span class="cat-tag"><i class="tick" style="background:var(--c-tutorial)"></i>教程资源</span>
+            <span class="item-src">机器之心</span><span class="item-time">昨天 20:12</span>
+            <span class="item-actions-r">
+              <span class="imp-stars" title="重要度 3/5">★★★<span class="off">★★</span></span>
+              <button class="star" aria-pressed="false" title="收藏">☆</button>
+            </span>
+          </div>
+          <h3><a href="#">从零实现一个最小 RAG：150 行 Python 的教学向拆解</a></h3>
+          <p class="hook">不引框架，只用向量库原生接口把检索—重排—生成串起来</p>
+          <p class="sum">适合读过概念但没落过地的人：分块策略只用固定窗口，重排用交叉编码器小模型，全文重点在「每一步为什么这么少」。</p>
+          <div class="item-actions"><button class="btn-ghost" data-toggle>展开摘要</button><a class="btn-ghost" href="#">原文 ↗</a></div>
+        </li>
+
+        <li class="item">
+          <span class="sig lit-3" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></span>
+          <div class="item-top">
+            <span class="cat-tag"><i class="tick" style="background:var(--c-opinion)"></i>观点讨论</span>
+            <span class="item-src">Hacker News</span><span class="item-time">昨天 18:40</span>
+            <span class="item-actions-r">
+              <span class="imp-stars" title="重要度 3/5">★★★<span class="off">★★</span></span>
+              <button class="star" aria-pressed="false" title="收藏">☆</button>
+            </span>
+          </div>
+          <h3><a href="#">评测集正在反噬模型训练：基准泄漏的产业链</a></h3>
+          <p class="hook">当测试题混进训练语料，「跑分」还能说明什么</p>
+          <p class="sum">作者梳理了三起可复现的泄漏案例，并给出一份「防污染评测」的清单：私有保留集、动态出题、双向去重。评论区对动态出题的可验证性分歧很大。</p>
+          <div class="item-actions"><button class="btn-ghost" data-toggle>收起摘要</button><a class="btn-ghost" href="#">原文 ↗</a></div>
+        </li>
+
+        <li class="item">
+          <span class="sig lit-2" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></span>
+          <div class="item-top">
+            <span class="cat-tag"><i class="tick" style="background:var(--c-product)"></i>产品动态</span>
+            <span class="item-src">The Verge</span><span class="item-time">昨天 17:05</span>
+            <span class="item-actions-r">
+              <span class="imp-stars" title="重要度 2/5">★★<span class="off">★★★</span></span>
+              <button class="star" aria-pressed="false" title="收藏">☆</button>
+            </span>
+          </div>
+          <h3><a href="#">办公套件全面嵌入 AI 副驾，按次计费引发存量用户争议</a></h3>
+          <p class="hook">免费档每月 30 次，超出后单次约 0.4 元</p>
+          <p class="sum">文档摘要、表格公式生成、PPT 初排三件套全量上线；老用户认为应并入订阅价，官方回应称推理成本「按用量传导」。</p>
+          <div class="item-actions"><button class="btn-ghost" data-toggle>收起摘要</button><a class="btn-ghost" href="#">原文 ↗</a></div>
+        </li>
+
+        <li class="item">
+          <span class="sig lit-2" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></span>
+          <div class="item-top">
+            <span class="cat-tag"><i class="tick" style="background:var(--c-model)"></i>模型发布</span>
+            <span class="item-src">量子位</span><span class="item-time">昨天 16:22</span>
+            <span class="item-actions-r">
+              <span class="imp-stars" title="重要度 2/5">★★<span class="off">★★★</span></span>
+              <button class="star" aria-pressed="false" title="收藏">☆</button>
+            </span>
+          </div>
+          <h3><a href="#">端侧 3B 多模态模型更新，中端手机实测 18 token/s</a></h3>
+          <p class="hook">新量化方案把视觉编码器压到 600MB 出头</p>
+          <p class="sum">主要提升在中文场景 OCR 与图表理解；官方 Demo 支持离线运行，功耗较上一版下降约两成。</p>
+          <div class="item-actions"><button class="btn-ghost" data-toggle>收起摘要</button><a class="btn-ghost" href="#">原文 ↗</a></div>
+        </li>
+      </ol>
+
+      <div class="pager"><span>第 1 / 3 页</span><a href="#">下一页 ›</a></div>
+      <div class="feed-end">— 已经到最新 —</div>
+    </main>
+
+    <aside class="rail-right" aria-label="概览">
+      <section class="panel">
+        <div class="rail-h">今日概览</div>
+        <div class="stats">
+          <div class="stat"><div class="v">47</div><div class="k">捕获入库</div></div>
+          <div class="stat"><div class="v">12</div><div class="k">去重合并</div></div>
+          <div class="stat hot"><div class="v">23</div><div class="k">值得你看</div></div>
+          <div class="stat"><div class="v">9</div><div class="k">成功源</div></div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="rail-h">重要度分布</div>
+        <div class="dist">
+          <div class="dist-row hot"><span class="lab">★5</span><span class="bar"><i style="width:13%"></i></span><span class="n">3</span></div>
+          <div class="dist-row"><span class="lab">★4</span><span class="bar"><i style="width:22%"></i></span><span class="n">5</span></div>
+          <div class="dist-row"><span class="lab">★3</span><span class="bar"><i style="width:35%"></i></span><span class="n">8</span></div>
+          <div class="dist-row"><span class="lab">★2</span><span class="bar"><i style="width:22%"></i></span><span class="n">5</span></div>
+          <div class="dist-row"><span class="lab">★1</span><span class="bar"><i style="width:9%"></i></span><span class="n">2</span></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+  <footer class="beian">粤ICP备2026157959号</footer>
+</div>
+
+<script>
+document.addEventListener("click",function(e){
+  var s=e.target.closest(".star");if(s){s.setAttribute("aria-pressed",s.getAttribute("aria-pressed")!=="true");s.textContent=s.getAttribute("aria-pressed")==="true"?"★":"☆";return}
+  var t=e.target.closest("[data-toggle]");if(t){var it=t.closest(".item");it.classList.toggle("sum-off");t.textContent=it.classList.contains("sum-off")?"展开摘要":"收起摘要";return}
+  var c=e.target.closest(".cat,.sect,.sort button,.pswitch");if(c){if(c.classList.contains("pswitch")){c.setAttribute("aria-pressed",c.getAttribute("aria-pressed")!=="true");return}var p=c.parentElement;p.querySelectorAll(":scope>.on").forEach(function(x){x.classList.remove("on")});c.classList.add("on")}
+});
+</script>
+</body>
+</html>
