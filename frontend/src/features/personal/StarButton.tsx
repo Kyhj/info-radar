@@ -23,13 +23,17 @@ export function StarButton({ slug, item }: { slug: string; item: Item }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ starred: next }),
       }),
-    onMutate: (next) => patchItemInCaches(qc, item.id, { starred: next }),
+    onMutate: (next) => {
+      const restore = patchItemInCaches(qc, item.id, { starred: next });
+      return { restore };
+    },
     onSuccess: (r) => setConfirmed((r as { starred?: boolean }).starred ?? null),
-    onError: () => setOptimistic(null), // 回滚到服务端真值
+    onError: (_e, _v, ctx) => ctx?.restore(), // 星标渲染自缓存，失败须回滚快照
     onSettled: () => {
       setOptimistic(null);
       qc.invalidateQueries({ queryKey: ["items"] });
       qc.invalidateQueries({ queryKey: ["search"] });
+      qc.invalidateQueries({ queryKey: ["counts"] }); // 收藏 chips 与列表同基过滤
     },
   });
 
@@ -58,7 +62,7 @@ export function StarButton({ slug, item }: { slug: string; item: Item }) {
         <span className="absolute top-full right-0 z-50 mt-1 rounded-lg border border-white/70 bg-white/95 px-2.5 py-1 text-xs whitespace-nowrap text-sub shadow-[0_6px_18px_rgba(31,45,80,.18)]">
           <a
             className="font-bold text-teal-ink hover:underline"
-            href={`/admin/login/?next=${pathname}${search}`}
+            href={`/admin/login/?next=${encodeURIComponent(pathname + search)}`}
           >
             登录后可收藏
           </a>

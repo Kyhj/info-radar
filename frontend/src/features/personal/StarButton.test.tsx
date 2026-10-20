@@ -20,16 +20,16 @@ const item: Item = {
   url: "http://e.com", source: "36kr", starred: false, read_at: null,
 };
 
-function setup() {
+function setup(it: Item = item) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={qc}>
       <MemoryRouter initialEntries={["/s/ai?h=all"]}>
-        <StarButton slug="ai" item={item} />
+        <StarButton slug="ai" item={it} />
       </MemoryRouter>
     </QueryClientProvider>,
   );
-  return screen.getByRole("button", { name: /收藏/ });
+  return { btn: screen.getByRole("button", { name: /收藏/ }), qc };
 }
 
 describe("StarButton（TC-P2-16/17/18）", () => {
@@ -43,7 +43,7 @@ describe("StarButton（TC-P2-16/17/18）", () => {
         });
       return Promise.reject(new Error("unexpected"));
     });
-    const btn = setup();
+    const { btn } = setup();
     await screen.findByRole("button", { name: /收藏/ });
     await waitFor(() => expect(vi.mocked(apiFetch)).toHaveBeenCalledWith("/api/ui/me"));
     const user = userEvent.setup();
@@ -65,15 +65,23 @@ describe("StarButton（TC-P2-16/17/18）", () => {
         });
       return Promise.reject(new Error("unexpected"));
     });
-    const btn = setup();
+    const seeded: Item = { ...item, id: 9 };
+    const key = ["items", "ai", {}] as const;
+    const { btn, qc } = setup(seeded);
+    qc.setQueryData(key, { total: 1, page: 1, page_size: 20, items: [seeded] });
     const user = userEvent.setup();
     await waitFor(() => expect(vi.mocked(apiFetch)).toHaveBeenCalledWith("/api/ui/me"));
     await user.click(btn);
-    expect(btn).toHaveAttribute("aria-pressed", "true"); // 先乐观
+    expect(
+      (qc.getQueryData(key) as { items: Item[] }).items[0].starred,
+    ).toBe(true); // 先乐观进缓存
     await act(async () => {
       rejectPatch(new ApiError(2001, "未登录"));
     });
-    await waitFor(() => expect(btn).toHaveAttribute("aria-pressed", "false")); // 回滚
+    await waitFor(() => expect(btn).toHaveAttribute("aria-pressed", "false")); // 本地态回滚
+    expect(
+      (qc.getQueryData(key) as { items: Item[] }).items[0].starred,
+    ).toBe(false); // 缓存快照回滚（渲染源）
   });
 
   it("TC-P2-18 未登录提示：点击出提示，链接 next=当前路径；不发 PATCH", async () => {
@@ -81,12 +89,12 @@ describe("StarButton（TC-P2-16/17/18）", () => {
       if (String(p).includes("/me")) return Promise.resolve({ authenticated: false });
       return Promise.reject(new Error("PATCH 不应发出"));
     });
-    const btn = setup();
+    const { btn } = setup();
     const user = userEvent.setup();
     await waitFor(() => expect(vi.mocked(apiFetch)).toHaveBeenCalledWith("/api/ui/me"));
     await user.click(btn);
     const link = await screen.findByRole("link", { name: /登录后可收藏/ });
-    expect(link).toHaveAttribute("href", "/admin/login/?next=/s/ai?h=all");
+    expect(link).toHaveAttribute("href", "/admin/login/?next=%2Fs%2Fai%3Fh%3Dall");
     expect(vi.mocked(apiFetch)).not.toHaveBeenCalledWith(
       expect.stringContaining("items/7"),
       expect.objectContaining({ method: "PATCH" }),

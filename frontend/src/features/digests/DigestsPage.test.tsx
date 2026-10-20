@@ -16,6 +16,7 @@ const { apiFetch } = await import("../../api/client");
 const list = {
   total: 1,
   page: 1,
+  page_size: 20,
   items: [
     {
       id: 9, period: "daily" as const, period_key: "2026-10-19",

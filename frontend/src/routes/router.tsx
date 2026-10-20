@@ -27,4 +27,5 @@ export const router = createBrowserRouter([
   { path: "/s/:slug", element: <FeedPage /> },
   { path: "/s/:slug/favorites", element: <FavoritesPage /> },
   { path: "/s/:slug/digests", element: <DigestsPage /> },
+  { path: "*", element: <p className="p-8 text-center text-sub">页面不存在</p> },
 ]);

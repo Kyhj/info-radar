@@ -6,6 +6,8 @@ import { useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { apiFetch } from "../../api/client";
+import { useFilters } from "../../lib/useFilters";
+import { Pager } from "../feed/Pager";
 import { TopBar } from "../feed/TopBar";
 
 interface DigestRef {
@@ -25,6 +27,7 @@ interface DigestFull extends DigestRef {
 interface DigestList {
   total: number;
   page: number;
+  page_size: number;
   items: DigestRef[];
 }
 
@@ -36,10 +39,12 @@ const CHANNEL_LABEL: Record<string, string> = {
 
 export function DigestsPage() {
   const { slug = "" } = useParams();
+  const { filters, set } = useFilters();
+  const page = filters.page ?? 1;
   const [openId, setOpenId] = useState<number | null>(null);
   const listQ = useQuery({
-    queryKey: ["digests", slug],
-    queryFn: () => apiFetch<DigestList>(`/api/ui/${slug}/digests`),
+    queryKey: ["digests", slug, page],
+    queryFn: () => apiFetch<DigestList>(`/api/ui/${slug}/digests?page=${page}`),
   });
   const detailQ = useQuery({
     queryKey: ["digest", slug, openId],
@@ -96,9 +101,19 @@ export function DigestsPage() {
             )}
           </div>
         ))}
-        {!listQ.isPending && items.length === 0 && (
+        {listQ.isError && (
+          <p className="pt-8 text-center text-sm text-sub">列表加载失败，请稍后刷新</p>
+        )}
+        {!listQ.isPending && !listQ.isError && items.length === 0 && (
           <p className="pt-8 text-center text-sm text-faint">还没有日报</p>
         )}
+      </div>
+      <div className="text-center">
+        <Pager
+          page={page}
+          pages={listQ.data ? Math.max(Math.ceil(listQ.data.total / listQ.data.page_size), 1) : 1}
+          onChange={(p) => set({ page: p }, false)}
+        />
       </div>
     </div>
   );

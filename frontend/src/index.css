@@ -27,6 +27,11 @@
   --font-sans: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
+/* num：表格数字对齐（计数/日期/直方图等数字位） */
+@utility num {
+  font-variant-numeric: tabular-nums;
+}
+
 /* 页底：浅蓝灰 + 四角彩色光晕（fixed，滚动不动） */
 body {
   min-height: 100vh;

@@ -39,3 +39,4 @@ node_modules/
 
 # understand-anything 中间产物（每次扫描重写，图谱本体 .ua/*.json 保留入库）
 .ua/intermediate/
+.claude/*

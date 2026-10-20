@@ -88,6 +88,9 @@ export function FavoritesPage() {
         </div>
         <ol className="mt-3.5 flex list-none flex-col gap-3.5 p-0">
           {itemsQ.isPending && <li className="pt-8 text-center text-sm text-sub">加载中…</li>}
+          {itemsQ.isError && (
+            <li className="pt-8 text-center text-sm text-sub">列表加载失败，请稍后刷新</li>
+          )}
           {data?.items.length === 0 && (
             <li className="pt-8 text-center text-sm text-faint">
               还没有收藏，去 AI 情报点亮 ☆ 吧

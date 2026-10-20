@@ -8,7 +8,12 @@ http
   .createServer((req, res) => {
     let p = decodeURIComponent(req.url.split("?")[0]);
     if (p === "/") p = "/效果图-SPA原型-A晨报编辑风.html";
-    const file = path.join(root, p);
+    const file = path.resolve(root, "." + p);
+    if (path.relative(root, file).startsWith("..")) {
+      res.writeHead(403);
+      res.end("forbidden");
+      return;
+    }
     fs.readFile(file, (err, data) => {
       if (err) {
         res.writeHead(404);

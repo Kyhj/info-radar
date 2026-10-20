@@ -342,7 +342,8 @@ def ui_digests(request, section: str):
     page = _int_param(request.GET, "page", 1, ge=1)
     page_size = _int_param(request.GET, "page_size", 20, ge=1, le=100)
     return {"code": 0, "message": "ok",
-            "data": query_services.list_digests(sec, page=page, page_size=page_size)}
+            "data": query_services.list_digests(sec, page=page, page_size=page_size)
+            | {"page_size": page_size}}
 
 
 @api.get("/ui/{section}/digests/{digest_id}")

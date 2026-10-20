@@ -1,0 +1,108 @@
+{
+  "schema": "ocr-delegate-review/v1",
+  "from": "main",
+  "to": "feature-20261019-frontend-backend",
+  "base_commit": "2acc32b7acbd98fba48a9e53aef71835f55a2963",
+  "generated_at": "2026-10-20T22:20:00+08:00",
+  "mode": "delegate (ocr delegate spec + host-agent execution; external LLM unavailable: Gemini region-blocked via current proxy node, local gateway token not readable)",
+  "scope": "91 files, +13766/-19 (v2.0 前后端分离 + N 玻璃拟态改版)",
+  "verification": {
+    "backend_tests": "pytest tests/test_api_ui.py tests/test_query_services.py → 36 passed (docker compose run web)",
+    "backend_digest_tests_after_fix": "pytest -k digest → 4 passed",
+    "frontend_tests": "vitest run → 55 passed (15 files), after fixes",
+    "frontend_typecheck": "tsc -b → clean, after fixes"
+  },
+  "discarded_low_confidence": 3,
+  "comments": [
+    {
+      "file": "frontend/src/features/personal/StarButton.tsx",
+      "line": 26,
+      "severity": "high",
+      "category": "race",
+      "title": "收藏乐观翻转失败后缓存无回滚，星标渲染自被污染的查询缓存（双 agent 独立确认）",
+      "body": "onMutate 经 patchItemInCaches 翻转全部 items/search 缓存，onError 只清本地 optimistic 态；而按钮字形渲染 item.starred（缓存值）。PATCH 失败且重取也失败（断网）时，条目无限期显示已收藏而服务端未记录。单测 TC-P2-17 因把组件挂在查询缓存外而无法发现此缺陷。修复：onMutate 快照受影响缓存并返回恢复函数，onError 恢复快照。",
+      "fix": "fixed"
+    },
+    {
+      "file": "frontend/src/features/personal/StarButton.tsx",
+      "line": 31,
+      "severity": "medium",
+      "category": "stale-state",
+      "title": "星标翻转后 counts 查询不失效，收藏 chips 计数滞留",
+      "body": "onSettled 只失效 items/search；收藏页 chips 来自 /ui/{slug}/counts?starred=1（FavoritesPage.tsx:31-34），取消收藏后 chip 计数停留旧值直到重挂载。修复：onSettled 增加失效 [\"counts\"]。",
+      "fix": "fixed"
+    },
+    {
+      "file": "frontend/src/api/client.ts",
+      "line": 31,
+      "severity": "medium",
+      "category": "correctness",
+      "title": "inforadar:unauthorized 401 事件无人监听，会话过期无任何反馈",
+      "body": "client.ts 对所有 401 派发事件，但全仓无 addEventListener。会话过期后点收藏/标已读：PATCH 401 静默失败，叠加回滚缺失时星标看似成功。修复：main.tsx 启动时挂监听，转 /admin/login/?next=当前地址（/api/ui/me 匿名也返 200，能触发 401 的只有登录态写请求，无循环风险）。",
+      "fix": "fixed"
+    },
+    {
+      "file": "frontend/src/features/personal/StarButton.tsx",
+      "line": 61,
+      "severity": "medium",
+      "category": "correctness",
+      "title": "登录链接 next= 未 URL 编码，多参数筛选登录后丢失",
+      "body": "href 拼接 ${pathname}${search}：URL 含 &（如 ?order=heat&category=…）时 Django 侧 query 被截断，登录后只回到 ?order=heat，category 静默丢失。修复：encodeURIComponent(pathname + search)。",
+      "fix": "fixed"
+    },
+    {
+      "file": "frontend/src/features/personal/FavoritesPage.tsx",
+      "line": 90,
+      "severity": "medium",
+      "category": "correctness",
+      "title": "收藏/日报页把加载失败渲染成空态，错误被当成确定的空数据",
+      "body": "两页均无 isError 分支：FavoritesPage 失败时 toolbar 显示「★ 共 0 条收藏」；DigestsPage 失败时显示「还没有日报」。FeedPage.tsx:78 有现成口径。修复：两页补 isError 分支（文案同 FeedPage），DigestsPage 空态条件加 !isError。",
+      "fix": "fixed"
+    },
+    {
+      "file": "frontend/src/features/digests/DigestsPage.tsx",
+      "line": 42,
+      "severity": "medium",
+      "category": "contract",
+      "title": "日报页只取第 1 页且无翻页，存档静默封顶 20 期",
+      "body": "后端 /ui/{section}/digests 支持 page/page_size 并返回 total，但页面不传参、不渲染翻页；首期 20 天后旧报不可达，与「全文存档可回看」文案矛盾。修复：接 useFilters（URL page 参数）+ 复用 Pager；后端信封补 page_size（api.py ui_digests，与 items 端点对称）。",
+      "fix": "fixed"
+    },
+    {
+      "file": "frontend/src/routes/router.tsx",
+      "line": 25,
+      "severity": "medium",
+      "category": "router",
+      "title": "无兜底路由，未匹配 URL 渲染白页",
+      "body": "createBrowserRouter 只定义 4 条路由，无 * 兜底；旧书签/手误（如 /s/ai/favorite）只渲染静态壳（仅 ICP 页脚）。修复：追加 { path: \"*\" } → 「页面不存在」。",
+      "fix": "fixed"
+    },
+    {
+      "file": "frontend/.gitignore",
+      "line": 24,
+      "severity": "medium",
+      "category": "housekeeping",
+      "title": "Playwright test-results/ 未忽略且垃圾已入库",
+      "body": "frontend/test-results/.last-run.json 与 viewport-860.png（e2e 截图，personal.spec.ts:80 产物）已在 1a6a91b 入库，每次 e2e 都会弄脏工作区。修复：.gitignore 增加 test-results/playwright-report，git rm -r --cached 移除跟踪（本地文件保留）。",
+      "fix": "fixed"
+    },
+    {
+      "file": "frontend/src/index.css",
+      "line": 28,
+      "severity": "medium",
+      "category": "housekeeping",
+      "title": "全站 .num 类无任何 CSS 定义，表格数字对齐从未生效",
+      "body": "num 用于约 20 处（计数/日期/直方图数字/Ctrl-K），但无规则定义，Tailwind v4 无内置 num 工具类，静默无效。修复：@utility num { font-variant-numeric: tabular-nums; }（测试以 .num 作选择器钩子，类名保留）。",
+      "fix": "fixed"
+    },
+    {
+      "file": ".claude/proto-server.js",
+      "line": 11,
+      "severity": "medium",
+      "category": "security",
+      "title": "原型静态服务器路径穿越：/../../.env 可读仓库外文件",
+      "body": "decodeURIComponent 后直接 path.join(root, p)，GET /../../.env 即可越出仓库根读任意文件（含 SECRET_KEY/LLM_API_KEY）。仅本地开发用且同源策略拦住普通跨站读取，但 DNS rebinding 可绕过。修复：path.resolve + path.relative(root, file).startsWith(\"..\") → 403。",
+      "fix": "fixed"
+    }
+  ]
+}

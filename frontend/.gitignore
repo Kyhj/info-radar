@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Playwright 产物（e2e 截图/运行状态），不入库
+test-results
+playwright-report
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
