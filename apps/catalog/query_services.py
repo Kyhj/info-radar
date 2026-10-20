@@ -9,7 +9,7 @@ from datetime import datetime, time
 from django.db.models import Count, Sum
 from django.utils import timezone
 
-from apps.catalog.models import FetchLog, Item
+from apps.catalog.models import Digest, FetchLog, Item, PushLog
 from apps.pipeline import es_sync
 
 logger = logging.getLogger(__name__)
@@ -28,10 +28,12 @@ SEARCH_DOWN = _SearchDown()
 
 
 def list_items(section, *, order="heat", category=None, source=None, min_importance=None,
-               since=None, until=None, page=1, page_size=20, include_irrelevant=False):
+               since=None, until=None, page=1, page_size=20, include_irrelevant=False,
+               starred=None, unread=None):
     """信息流列表：processed + 默认滤 relevant=False 与 duplicate（include_irrelevant
     只放行 relevant=False，duplicate 始终滤）。返回 {total, items}。
 
+    starred/unread（v2.0 ui 公开组）：True→filter(starred=True)/未读；None 不过滤。
     卡片流 defer 大字段（content_snip/extra/entities 等，M3-T8）；详情走 get_item 取整行。
     ponytail: 深翻 page×size >1000 时 OFFSET 变慢——MVP 量级不优化（定案），量级上来再Keyset。
     """
@@ -39,6 +41,10 @@ def list_items(section, *, order="heat", category=None, source=None, min_importa
         section=section, status=Item.Status.PROCESSED, duplicate_of__isnull=True)
     if not include_irrelevant:
         qs = qs.exclude(relevant=False)
+    if starred:
+        qs = qs.filter(starred=True)
+    if unread:
+        qs = qs.filter(read_at__isnull=True)
     if category:
         qs = qs.filter(category=category)
     if source:
@@ -97,8 +103,8 @@ def today_overview(section) -> dict:
     return {"captured": new + dup, "merged": dup, "kept": new, "sources": sources}
 
 
-def category_counts(section, filters) -> dict:
-    """左栏分类计数：与 list_items 同一基过滤（除 category 自身与分页）——口径唯一。"""
+def _filtered_items(section, filters):
+    """列表/计数的公共基过滤（除 category 自身与分页）——口径唯一，勿在调用方重复。"""
     qs = Item.objects.filter(
         section=section, status=Item.Status.PROCESSED, duplicate_of__isnull=True)
     if not filters.get("include_irrelevant"):
@@ -107,9 +113,50 @@ def category_counts(section, filters) -> dict:
         qs = qs.filter(source_id=filters["source"])
     if filters.get("min_importance"):
         qs = qs.filter(importance__gte=filters["min_importance"])
+    if filters.get("starred"):
+        qs = qs.filter(starred=True)
+    if filters.get("unread"):
+        qs = qs.filter(read_at__isnull=True)
     if filters.get("since"):
         qs = qs.filter(published_at__gte=filters["since"])
     if filters.get("until"):
         qs = qs.filter(published_at__lt=filters["until"])
+    return qs
+
+
+def category_counts(section, filters) -> dict:
+    """左栏分类计数：与 list_items 同一基过滤——口径唯一。"""
     return {row["category"]: row["n"]
-            for row in qs.values("category").annotate(n=Count("id"))}
+            for row in _filtered_items(section, filters)
+            .values("category").annotate(n=Count("id"))}
+
+
+def importance_counts(section, filters) -> dict:
+    """重要度直方图（右栏分布条）：与 category_counts 同基，{star: n}。"""
+    return {row["importance"]: row["n"]
+            for row in _filtered_items(section, filters)
+            .values("importance").annotate(n=Count("id"))}
+
+
+DIGEST_PAGE_SIZE = 20
+
+
+def list_digests(section, page=1, page_size=DIGEST_PAGE_SIZE):
+    """日报列表（P3-T1）：period_key 倒序 + (digest, channel) 已推送渠道聚合（仅 sent）。"""
+    qs = Digest.objects.filter(section=section).order_by("-period_key")
+    start = (page - 1) * page_size
+    rows = list(qs[start:start + page_size])
+    sent = PushLog.objects.filter(
+        digest__in=rows, status=PushLog.Status.SENT).values_list("digest_id", "channel")
+    channels: dict[int, list[str]] = {}
+    for digest_id, channel in sent:
+        channels.setdefault(digest_id, []).append(channel)
+    return {"total": qs.count(), "page": page, "items": [
+        {"id": d.pk, "period": d.period, "period_key": d.period_key, "title": d.title,
+         "lead": d.lead, "item_count": len(d.item_ids or []),
+         "pushed_channels": channels.get(d.pk, [])} for d in rows]}
+
+
+def get_digest(section, pk):
+    """单期日报（他版块取不到 → 上层 3002）。"""
+    return Digest.objects.filter(section=section, pk=pk).first()

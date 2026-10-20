@@ -172,3 +172,22 @@ def test_today_overview_empty_day(env):
     section, _ = env
     assert query_services.today_overview(section) == {
         "captured": 0, "merged": 0, "kept": 0, "sources": 0}
+
+
+# ---- v2.0 P1-T2：list_items starred/unread kwargs（TC-P1-06 kwargs 层）----
+
+def test_list_items_starred_unread_kwargs(env):
+    """TC-P1-06：starred=True→仅收藏；unread=True→仅未读；None（默认）不过滤。"""
+    section, source = env
+    kept = _item(section, source, "已藏")
+    read = _item(section, source, "已读")
+    _item(section, source, "全新")
+    Item.objects.filter(pk=kept.pk).update(starred=True)
+    Item.objects.filter(pk=read.pk).update(read_at=dj_tz.now())
+
+    def titles(**kw):
+        return [i.title for i in query_services.list_items(section, **kw)["items"]]
+
+    assert titles(order="time", starred=True) == ["已藏"]
+    assert titles(order="time", unread=True) == ["全新", "已藏"]  # time 序最新在前
+    assert titles(order="time") == ["全新", "已读", "已藏"]  # 默认不受影响  # 默认不受影响

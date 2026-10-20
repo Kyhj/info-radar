@@ -41,7 +41,8 @@ class Section(models.Model):
     class Meta:
         verbose_name = "版块"
         verbose_name_plural = "版块"
-        db_table_comment = "版块定义表：与 config/sections/<slug>/ 配置目录一一对应，经 seed_sections 幂等同步"
+        db_table_comment = ("版块定义表：与 config/sections/<slug>/ 配置目录一一对应，"
+                            "经 seed_sections 幂等同步")
 
     def __str__(self):
         return f"{self.name}({self.slug})"
@@ -102,7 +103,8 @@ class Source(models.Model):
     class Meta:
         verbose_name = "信源"
         verbose_name_plural = "信源"
-        db_table_comment = "信源表：定义字段来自 YAML（seed 同步），运行状态（etag/退避/启用）只由采集调度写"
+        db_table_comment = ("信源表：定义字段来自 YAML（seed 同步），"
+                            "运行状态（etag/退避/启用）只由采集调度写")
         indexes = [Index(fields=["section", "enabled", "next_run_at"])]
 
     def __str__(self):
@@ -236,7 +238,8 @@ class Digest(models.Model):
     class Meta:
         verbose_name = "日报"
         verbose_name_plural = "日报"
-        db_table_comment = "日报表：每天/每周一期，全文 Markdown 存库；(section, period, period_key) 唯一保幂等"
+        db_table_comment = ("日报表：每天/每周一期，全文 Markdown 存库；"
+                            "(section, period, period_key) 唯一保幂等")
         constraints = [
             models.UniqueConstraint(
                 fields=["section", "period", "period_key"], name="uniq_digest_period")
@@ -354,7 +357,8 @@ class LLMUsage(models.Model):
 
 # help_text 同步为 MySQL 列注释（db_comment）：verbose_name/help_text 只进 Admin/表单，
 # DB 工具里看不到；有了列注释，HeidiSQL 等工具里每列含义可直接读（开发流程 §3.3 的落库形态）。
-# 新字段只要写了 help_text 就自动获得注释；个别字段想另写注释就显式传 db_comment 并置 help_text 为空。
+# 新字段只要写了 help_text 就自动获得注释；个别字段想另写注释就显式传
+# db_comment 并置 help_text 为空。
 # 生成列（Item.deadline）除外：MySQL 不支持 ALTER 生成列，注释只能建表时给，事后补会报 3106。
 from django.db.models import GeneratedField  # noqa: E402
 
