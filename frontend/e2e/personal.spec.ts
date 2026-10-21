@@ -104,6 +104,8 @@ test.describe("TC-P2-25/26 匿名（杂项对等）", () => {
         .evaluate((el) => getComputedStyle(el).paddingLeft),
     );
     expect(padNarrow).toBe(14);
+    // 日期空态自绘提示（真机夸克空白坑回归锚点）
+    await expect(page.getByText("按日期筛选")).toBeVisible();
     const overflow = await page.evaluate(
       () => document.scrollingElement!.scrollWidth > window.innerWidth,
     );

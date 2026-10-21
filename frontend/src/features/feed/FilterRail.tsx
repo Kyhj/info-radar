@@ -158,16 +158,32 @@ export function FilterRail({
             ),
           )}
         </div>
-        <input
-          aria-label="按日期查看"
-          type="date"
-          className="num rounded-[10px] border-0 bg-white/45 px-2 py-1 text-[13px] text-sub stack:py-1.5 stack:text-base"
-          max={todayISO()}
-          value={filters.d ?? ""}
-          onChange={(e) =>
-            onChange(e.target.value ? { d: e.target.value, h: undefined } : { d: undefined })
-          }
-        />
+        {/* 原生 date 控件空态提示不可跨浏览器依赖（Chrome 按界面语言画「年/月/日」、
+            Firefox 画 yyyy/mm/dd、夸克/UC 等国内自绘壳与 iOS Safari 干脆空白）——
+            空值时自绘「按日期筛选」浮层（pointer-events-none 点击穿透，不影响弹日历），
+            原生占位同步置透明防双显；有值即隐藏恢复。owner 真机夸克实测空白，2026-10-21。 */}
+        <div className="relative">
+          <input
+            aria-label="按日期查看"
+            type="date"
+            className={`num min-w-[8.5rem] rounded-[10px] border-0 bg-white/45 px-2 py-1 text-[13px] stack:py-1.5 stack:text-base ${
+              filters.d ? "text-sub" : "text-transparent"
+            }`}
+            max={todayISO()}
+            value={filters.d ?? ""}
+            onChange={(e) =>
+              onChange(e.target.value ? { d: e.target.value, h: undefined } : { d: undefined })
+            }
+          />
+          {!filters.d && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-[13px] stack:text-base"
+            >
+              按日期筛选
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );

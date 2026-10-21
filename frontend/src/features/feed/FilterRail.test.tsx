@@ -59,4 +59,19 @@ describe("FilterRail 分类行（TC-P1-20）", () => {
     await user.click(screen.getByRole("button", { name: "全部" }));
     expect(onChange).toHaveBeenCalledWith({ h: "all", d: undefined });
   });
+
+  it("日期空值：自绘「按日期筛选」浮层 + 原生占位置透明（夸克/UC 等自绘壳与 Firefox/Chrome 原生提示不一致，2026-10-21 真机坑）；有值：浮层隐藏恢复原色", () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <FilterRail categories={categories} sources={sources} filters={{ h: "24" }} onChange={onChange} />,
+    );
+    const date = screen.getByLabelText(/按日期查看/);
+    expect(date).toHaveClass("text-transparent");
+    expect(screen.getByText("按日期筛选")).toBeInTheDocument();
+    rerender(
+      <FilterRail categories={categories} sources={sources} filters={{ d: "2026-10-21" }} onChange={onChange} />,
+    );
+    expect(date).not.toHaveClass("text-transparent");
+    expect(screen.queryByText("按日期筛选")).not.toBeInTheDocument();
+  });
 });
