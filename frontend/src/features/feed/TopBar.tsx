@@ -1,6 +1,9 @@
 /** sticky 玻璃 topbar（N 原型 .top）：品牌/搜索/版块导航/收藏 pill。
  *  2026-10-20 owner 裁决：AI 情报（原信息流）/国家政策是版块；收藏属个人区，居最右、样式异于版块；
- *  信源导航下线（配置面不暴露）；搜索收进 topbar——默认仅图标，点击或 Ctrl-K 展开（不占整行）。 */
+ *  信源导航下线（配置面不暴露）；搜索收进 topbar——默认仅图标，点击或 Ctrl-K 展开（不占整行）。
+ *  2026-10-21 owner：下滚后收缩为右对齐紧凑 pill——rail 档定宽 300px 与右栏今日概览同宽，
+ *  中屏收 fit-content；隐藏品牌文字与占位版块；搜索展开期间不收缩（浮层需要整行）；
+ *  移动档（<860）不收缩保持原样；width 300ms 过渡（fit-content 端靠 interpolate-size 渐进平滑）。 */
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useParams } from "react-router-dom";
 
@@ -33,6 +36,15 @@ export function TopBar({
   const [phase, setPhase] = useState<"closed" | "open" | "closing">(() =>
     q ? "open" : "closed",
   );
+  /* 下滚收缩：滚过顶栏自身高度后收成紧凑 pill（rail 档 300px 与今日概览同宽），回滚到顶恢复。
+     passive 监听 + 布尔 setState：高频滚动时同值更新被 React 跳过，无额外开销。 */
+  const [shrunk, setShrunk] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShrunk(window.scrollY > 72);
+    onScroll(); // 刷新恢复到页面中部/锚点跳转时也要正确收缩
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const ref = useRef<HTMLInputElement>(null);
   const closeTimer = useRef<number | undefined>(undefined);
   const openNow = () => {
@@ -69,11 +81,18 @@ export function TopBar({
       isActive ? "font-bold text-ink shadow-[0_1px_4px_rgba(31,45,80,.1)]" : ""
     }`;
 
+  /* 收缩态（owner 2026-10-21 补充：仅 ≥860 非移动档，移动端保持原样不收缩）：
+     中屏收成内容宽小胶囊；≥1120 定宽 300px 与右栏（今日概览）同宽对齐。
+     右对齐（ml-auto）：与右栏同侧、不遮左列正文。搜索展开期间不收缩（浮层需要整行）。
+     min-[53.75rem] = stack(<860) 的 min-width 反向口径，二者拼成完整 860 分界。 */
+  const docked = shrunk && phase === "closed";
+  const dockCls = docked ? "min-[53.75rem]:ml-auto min-[53.75rem]:w-fit rail:w-[300px]" : "";
+
   return (
     /* 移动档（原型 ≤860 口径）：flex-wrap 允许导航换行、占位版块隐藏、间距收紧——
        否则 360px 下子项被压到 min-content，中文逐字竖排、顶栏塌成两三倍高。 */
-    <header className="glass sticky top-3 z-40 mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 stack:gap-x-2.5 stack:px-3">
-      <NavLink to={`/s/${slug}`} className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-lg font-extrabold">
+    <header className={`glass sticky top-3 z-40 mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 min-[53.75rem]:transition-[width] min-[53.75rem]:duration-300 min-[53.75rem]:ease-out stack:gap-x-2.5 stack:px-3 ${dockCls}`}>
+      <NavLink to={`/s/${slug}`} aria-label="资讯雷达" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-lg font-extrabold">
         <span
           aria-hidden="true"
           className="grad flex h-[30px] w-[30px] items-center justify-center rounded-[9px] shadow-[0_3px_10px_rgba(13,168,152,.35)]"
@@ -84,7 +103,7 @@ export function TopBar({
             <rect x="11.4" y="2" width="2.6" height="12" rx="0.6" fill="#fff" />
           </svg>
         </span>
-        资讯雷达
+        <span className={docked ? "min-[53.75rem]:hidden" : undefined}>资讯雷达</span>
       </NavLink>
       {onSearch && phase === "closed" && (
         <button
@@ -137,7 +156,7 @@ export function TopBar({
         {/* 占位版块信息量为零但占 8 字宽，移动档隐藏给真导航让位 */}
         <span
           aria-disabled="true"
-          className={`cursor-default rounded-[10px] px-2.5 py-1 text-sm text-faint stack:hidden`}
+          className={`cursor-default rounded-[10px] px-2.5 py-1 text-sm text-faint stack:hidden ${docked ? "min-[53.75rem]:hidden" : ""}`}
           title="规划中"
         >
           国家政策 · 规划中

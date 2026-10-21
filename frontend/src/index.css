@@ -37,6 +37,13 @@
 /* stack：移动档变体（width < 53.75rem，即 860px），max-width 语义 */
 @custom-variant stack (@media (width < 53.75rem));
 
+/* topbar 收缩的 width 过渡终点是 fit-content：关键字默认不可插值（50% 处瞬时切换），
+   Chromium 129+ 开 interpolate-size 后走平滑插值；其余内核瞬时切换（等同现状），
+   rail 档定宽 300px 是确定值、任何内核都照常动画。 */
+:root {
+  interpolate-size: allow-keywords;
+}
+
 /* 页底：浅蓝灰 + 四角彩色光晕。光晕挂 body::before 固定层（iOS Safari 不支持
    background-attachment: fixed，挂元素上会滚动重绘卡顿/降级；伪元素 fixed 层
    桌面视觉等价、移动端不受苦）。 */

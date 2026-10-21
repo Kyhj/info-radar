@@ -46,4 +46,21 @@ describe("TopBar 搜索（收进 topbar）", () => {
     );
     expect(screen.queryByRole("button", { name: "搜索" })).not.toBeInTheDocument();
   });
+
+  it("下滚收缩（仅非移动档类名生效）：品牌文字/占位版块加 ≥860 hidden，rail 档 300px 同宽锚；回顶恢复；搜索展开期间不收缩", async () => {
+    renderBar();
+    Object.defineProperty(window, "scrollY", { value: 400, configurable: true });
+    fireEvent.scroll(window);
+    expect(screen.getByText("资讯雷达")).toHaveClass("min-[53.75rem]:hidden");
+    expect(screen.getByText("国家政策 · 规划中")).toHaveClass("min-[53.75rem]:hidden");
+    expect(screen.getByRole("banner")).toHaveClass("rail:w-[300px]");
+    // 搜索展开期间不收缩：浮层/内联条需要整行
+    await userEvent.click(screen.getByRole("button", { name: "搜索" }));
+    expect(screen.getByRole("banner")).not.toHaveClass("rail:w-[300px]");
+    // 回滚到顶恢复
+    Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
+    fireEvent.scroll(window);
+    expect(screen.getByText("资讯雷达")).not.toHaveClass("hidden");
+    Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
+  });
 });
