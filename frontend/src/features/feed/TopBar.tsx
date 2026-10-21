@@ -61,17 +61,19 @@ export function TopBar({
   }, [phase]);
 
   const cls = ({ isActive }: { isActive: boolean }) =>
-    `rounded-[10px] px-2.5 py-1 text-sm hover:text-ink ${
+    `whitespace-nowrap rounded-[10px] px-2.5 py-1 text-sm hover:text-ink ${
       isActive ? "bg-white/80 font-bold text-ink shadow-[0_1px_4px_rgba(31,45,80,.1)]" : ""
     }`;
   const favCls = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex items-center gap-1.5 rounded-[10px] bg-white/40 px-2.5 py-1 text-xs text-sub hover:text-ink ${
+    `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] bg-white/40 px-2.5 py-1 text-xs text-sub hover:text-ink ${
       isActive ? "font-bold text-ink shadow-[0_1px_4px_rgba(31,45,80,.1)]" : ""
     }`;
 
   return (
-    <header className="glass sticky top-3 z-40 mt-3 flex items-center gap-4 px-4 py-2.5">
-      <NavLink to={`/s/${slug}`} className="flex shrink-0 items-center gap-2.5 text-lg font-extrabold">
+    /* 移动档（原型 ≤860 口径）：flex-wrap 允许导航换行、占位版块隐藏、间距收紧——
+       否则 360px 下子项被压到 min-content，中文逐字竖排、顶栏塌成两三倍高。 */
+    <header className="glass sticky top-3 z-40 mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 stack:gap-x-2.5 stack:px-3">
+      <NavLink to={`/s/${slug}`} className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-lg font-extrabold">
         <span
           aria-hidden="true"
           className="grad flex h-[30px] w-[30px] items-center justify-center rounded-[9px] shadow-[0_3px_10px_rgba(13,168,152,.35)]"
@@ -89,18 +91,19 @@ export function TopBar({
           type="button"
           aria-label="搜索"
           title="搜索（Ctrl K）"
-          className="rounded-[10px] p-1.5 text-sub hover:bg-white/40 hover:text-ink"
+          className="shrink-0 rounded-[10px] p-1.5 text-sub hover:bg-white/40 hover:text-ink stack:p-2"
           onClick={openNow}
         >
           <MagnifierIcon />
         </button>
       )}
       {onSearch && phase !== "closed" && (
-        /* 桌面：内联 flex-1（h-[30px] 与品牌图标同高，展开不撑高）；移动端：浮层覆盖整行、
-           近实底（玻璃 55% 压在渐变上字看不清，owner 2026-10-20）。blur 收起；
-           search-pop/-un 进出动画（closing 态等动画完再卸载）。 */
+        /* 桌面：内联 flex-1（h-[30px] 与品牌图标同高，展开不撑高）；移动档：浮层覆盖
+           header 行、近实底（玻璃 55% 压在渐变上字看不清，owner 2026-10-20）。
+           blur 收起；search-pop/-un 进出动画（closing 态等动画完再卸载）。
+           移动档 input 16px：iOS Safari 对 <16px 输入框聚焦会强制放大页面且不回弹。 */
         <label
-          className={`glass search-overlay flex h-[30px] min-w-0 flex-1 items-center gap-2.5 px-3 max-sm:absolute max-sm:inset-0 max-sm:z-50 max-sm:h-full ${
+          className={`glass search-overlay flex h-[30px] min-w-0 flex-1 items-center gap-2.5 px-3 stack:absolute stack:inset-0 stack:z-50 stack:h-full ${
             phase === "closing" ? "search-pop-un" : "search-pop"
           }`}
           onAnimationEnd={phase === "closing" ? () => setPhase("closed") : undefined}
@@ -112,7 +115,7 @@ export function TopBar({
             autoFocus
             defaultValue={q ?? ""}
             placeholder="搜索标题与摘要，例：agent 框架"
-            className="min-w-0 flex-1 border-0 bg-transparent text-[13.5px] text-ink outline-none placeholder:text-sub"
+            className="min-w-0 flex-1 border-0 bg-transparent text-[13.5px] text-ink outline-none placeholder:text-sub stack:text-base"
             onBlur={close}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
@@ -122,16 +125,21 @@ export function TopBar({
               }
             }}
           />
-          <kbd className="num shrink-0 rounded-md border border-white/80 bg-white/50 px-1.5 py-0.5 text-[11px] text-sub max-sm:hidden">
+          <kbd className="num shrink-0 rounded-md border border-white/80 bg-white/50 px-1.5 py-0.5 text-[11px] text-sub stack:hidden">
             Ctrl K
           </kbd>
         </label>
       )}
-      <nav className="ml-auto flex items-center gap-4" aria-label="主导航">
+      <nav className="ml-auto flex items-center gap-4 stack:ml-0 stack:gap-2.5" aria-label="主导航">
         <NavLink to={`/s/${slug}`} end className={cls}>
           AI 情报
         </NavLink>
-        <span aria-disabled="true" className={`cursor-default rounded-[10px] px-2.5 py-1 text-sm text-faint`} title="规划中">
+        {/* 占位版块信息量为零但占 8 字宽，移动档隐藏给真导航让位 */}
+        <span
+          aria-disabled="true"
+          className={`cursor-default rounded-[10px] px-2.5 py-1 text-sm text-faint stack:hidden`}
+          title="规划中"
+        >
           国家政策 · 规划中
         </span>
       </nav>

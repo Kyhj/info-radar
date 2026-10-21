@@ -141,6 +141,12 @@ function DigestDetail({ digest, loading }: { digest?: DigestFull; loading: boole
           remarkPlugins={[remarkGfm]}
           components={{
             a: (props) => <a {...props} target="_blank" rel="noopener" />,
+            /* LLM 生成的宽表在窄屏会撑破卡片：包一层横向滚动 */
+            table: (props) => (
+              <div className="overflow-x-auto">
+                <table {...props} />
+              </div>
+            ),
           }}
         >
           {digest.content_md}

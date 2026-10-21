@@ -40,7 +40,7 @@ export function StarButton({ slug, item }: { slug: string; item: Item }) {
   return (
     <span className="relative inline-flex items-center">
       <button
-        className="text-lg leading-none text-star"
+        className="-m-1.5 p-1.5 text-lg leading-none text-star"
         aria-label={starred ? "已收藏" : "收藏"}
         aria-pressed={starred}
         title={starred ? "取消收藏" : "收藏"}

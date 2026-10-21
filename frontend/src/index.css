@@ -21,9 +21,11 @@
   --color-cat-opinion: #c04680;
   --radius-glass: 16px;
   --radius-ctl: 10px;
-  /* 自定义断点（细化坑 8：1120 隐右栏 / 860 单列，勿用 Tailwind 默认档） */
+  /* 自定义断点（细化坑 8：1120 隐右栏 / 860 单列，勿用 Tailwind 默认档）。
+     rail = min-width（≥1120 显右栏，Tailwind v4 --breakpoint-* 原生即 min-width 语义）；
+     stack 不能用 --breakpoint-*（同样只会生成 min-width，「窄屏收窄 padding」会反向），
+     必须 @custom-variant 显式声明为 max-width（<860 视为移动档）——坑见细化坑 8 修正记。 */
   --breakpoint-rail: 70rem;
-  --breakpoint-stack: 53.75rem;
   --font-sans: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
@@ -32,17 +34,27 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 页底：浅蓝灰 + 四角彩色光晕（fixed，滚动不动） */
+/* stack：移动档变体（width < 53.75rem，即 860px），max-width 语义 */
+@custom-variant stack (@media (width < 53.75rem));
+
+/* 页底：浅蓝灰 + 四角彩色光晕。光晕挂 body::before 固定层（iOS Safari 不支持
+   background-attachment: fixed，挂元素上会滚动重绘卡顿/降级；伪元素 fixed 层
+   桌面视觉等价、移动端不受苦）。 */
 body {
   min-height: 100vh;
   color: var(--color-ink);
   background-color: var(--color-page);
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
   background-image:
     radial-gradient(560px 420px at 12% 6%, rgb(13 168 152 / 0.3), transparent 70%),
     radial-gradient(620px 460px at 88% 14%, rgb(124 92 255 / 0.26), transparent 70%),
     radial-gradient(540px 480px at 74% 86%, rgb(255 121 168 / 0.22), transparent 70%),
     radial-gradient(500px 420px at 16% 94%, rgb(46 107 196 / 0.2), transparent 70%);
-  background-attachment: fixed;
 }
 
 /* 玻璃卡基元：半透白 + blur + 白描边 + 内高光（定稿原型 .glass） */
@@ -55,6 +67,14 @@ body {
   box-shadow:
     0 8px 30px rgb(31 45 80 / 0.1),
     inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+
+/* 移动档玻璃减负：blur 18→12（低端安卓满屏玻璃滚动掉帧；视觉差异轻微） */
+@media (width < 53.75rem) {
+  .glass {
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    backdrop-filter: blur(12px) saturate(1.4);
+  }
 }
 
 /* 品牌渐变（装饰）；文字/数据渐变用加深版保证对比度 */
@@ -110,7 +130,7 @@ body {
 .search-pop { animation: search-pop-in .18s ease-out; transform-origin: left center; }
 .search-pop-un { animation: search-pop-out .15s ease-in forwards; transform-origin: left center; }
 
-/* 移动端展开浮层压在渐变上，玻璃 55% 太透字看不清 → 近实底 */
-@media (max-width: 639.98px) {
+/* 移动档展开浮层压在渐变上，玻璃 55% 太透字看不清 → 近实底（断点统一 stack 口径 860） */
+@media (width < 53.75rem) {
   .search-overlay { background: rgb(255 255 255 / .96); box-shadow: 0 8px 30px rgb(31 45 80 / .18); }
 }

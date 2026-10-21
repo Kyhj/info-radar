@@ -69,10 +69,19 @@ test.describe("TC-P2-23/24 登录态（写流）", () => {
 });
 
 test.describe("TC-P2-25/26 匿名（杂项对等）", () => {
-  test("TC-P2-25 移动断点：1120 下右栏隐藏，860 单列", async ({ page }) => {
+  test("TC-P2-25 移动断点：1120 下右栏隐藏，860 单列；360 手机档顶栏不塌（2026-10-21 移动适配修复回归）", async ({
+    page,
+  }) => {
     await page.goto("/s/ai?h=all");
     await page.setViewportSize({ width: 1280, height: 900 });
     await expect(page.getByRole("complementary")).toBeVisible();
+    const padWide = parseFloat(
+      await page
+        .locator("#root > div")
+        .first()
+        .evaluate((el) => getComputedStyle(el).paddingLeft),
+    );
+    expect(padWide).toBe(24); // 桌面 px-6
     await page.setViewportSize({ width: 1100, height: 900 });
     await expect(page.getByRole("complementary")).toBeHidden();
     await page.setViewportSize({ width: 860, height: 900 });
@@ -80,6 +89,26 @@ test.describe("TC-P2-25/26 匿名（杂项对等）", () => {
     await page.screenshot({ path: "test-results/viewport-860.png", fullPage: true });
     await page.setViewportSize({ width: 1120, height: 900 });
     await expect(page.getByRole("complementary")).toBeVisible();
+    // 手机档 360：容器 padding 收窄（原型 ≤860px 口径 14px）、占位版块隐藏、
+    // 顶栏导航单行（flex 被压缩时中文逐字竖排，高度会翻倍以上）、整页无横向溢出
+    await page.setViewportSize({ width: 360, height: 760 });
+    await expect(page.getByTitle("规划中")).toBeHidden();
+    const navBox = await page
+      .getByRole("link", { name: "AI 情报" })
+      .boundingBox();
+    expect(navBox!.height).toBeLessThan(36);
+    const padNarrow = parseFloat(
+      await page
+        .locator("#root > div")
+        .first()
+        .evaluate((el) => getComputedStyle(el).paddingLeft),
+    );
+    expect(padNarrow).toBe(14);
+    const overflow = await page.evaluate(
+      () => document.scrollingElement!.scrollWidth > window.innerWidth,
+    );
+    expect(overflow).toBe(false);
+    await page.screenshot({ path: "test-results/viewport-360.png", fullPage: true });
   });
 
   test("TC-P2-26 页脚 ICP 静态壳 + Ctrl-K 聚焦", async ({ page, request }) => {

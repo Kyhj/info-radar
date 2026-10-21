@@ -17,7 +17,7 @@ export function FeedBar({
   onChange: (patch: Partial<Filters>) => void;
 }) {
   const tog = (on: boolean) =>
-    `rounded-full border px-3 py-0.5 text-[13px] ${
+    `rounded-full border px-3 py-0.5 text-[13px] stack:py-1 ${
       on
         ? "border-teal-bright/60 bg-white/80 font-bold text-ink shadow-[0_0_0_2px_rgba(13,168,152,.45)]"
         : "border-white/60 bg-white/35 text-sub hover:text-ink"
@@ -30,7 +30,7 @@ export function FeedBar({
           <button
             key={o}
             aria-pressed={order === o}
-            className={`px-3.5 py-1 text-[13px] ${
+            className={`px-3.5 py-1 text-[13px] stack:py-1.5 ${
               order === o
                 ? "bg-white/80 font-bold text-ink"
                 : "text-sub hover:text-ink"

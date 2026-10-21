@@ -161,7 +161,7 @@ export function FilterRail({
         <input
           aria-label="按日期查看"
           type="date"
-          className="num rounded-[10px] border-0 bg-white/45 px-2 py-1 text-[13px] text-sub"
+          className="num rounded-[10px] border-0 bg-white/45 px-2 py-1 text-[13px] text-sub stack:py-1.5 stack:text-base"
           max={todayISO()}
           value={filters.d ?? ""}
           onChange={(e) =>

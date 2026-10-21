@@ -48,14 +48,16 @@ export function ItemCard({
   return (
     <li className="glass p-4 transition-shadow hover:shadow-[0_12px_36px_rgba(31,45,80,.16)] sm:px-5" data-read={item.read_at ? "true" : undefined}
       style={item.read_at ? { opacity: 0.55 } : undefined}>
-      <div className="mb-1 flex items-center gap-2.5 text-xs text-sub">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/50 px-2.5 py-0.5 font-semibold text-ink">
+      {/* meta 行 flex-wrap：360px 下整行放不下时换行，而不是把 chip/信源压成逐字竖排；
+          信源名 truncate 收溢出（长外文名源如 Hugging Face Blog（英文）） */}
+      <div className="mb-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-sub">
+        <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/50 px-2.5 py-0.5 font-semibold text-ink">
           <i data-cat-dot className="h-2 w-2 rounded-full" style={{ backgroundColor: catColor(item.category) }} />
           {item.category}
         </span>
-        <span>{item.source}</span>
-        <span className="num">{formatTime(new Date(item.published_at))}</span>
-        <span className="ml-auto flex items-center gap-3">
+        <span className="min-w-0 truncate">{item.source}</span>
+        <span className="num whitespace-nowrap">{formatTime(new Date(item.published_at))}</span>
+        <span className="ml-auto flex shrink-0 items-center gap-3">
           <span
             className="num tracking-widest text-star"
             title={s.title}
@@ -79,14 +81,14 @@ export function ItemCard({
       </p>
       <div className="mt-1.5 flex gap-4 text-[13px]">
         <button
-          className="rounded-lg border border-white/60 bg-white/40 px-2.5 py-0.5 text-sub hover:bg-white/80 hover:text-ink"
+          className="rounded-lg border border-white/60 bg-white/40 px-2.5 py-0.5 text-sub hover:bg-white/80 hover:text-ink stack:py-1"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >
           {open ? "收起摘要" : "展开摘要"}
         </button>
         <a
-          className="rounded-lg border border-white/60 bg-white/40 px-2.5 py-0.5 text-sub hover:bg-white/80 hover:text-ink"
+          className="rounded-lg border border-white/60 bg-white/40 px-2.5 py-0.5 text-sub hover:bg-white/80 hover:text-ink stack:py-1"
           href={item.url}
           target="_blank"
           rel="noopener"
