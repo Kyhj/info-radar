@@ -7,7 +7,7 @@
 version: 1
 fields: []          # AI 版块当前无扩展字段
 
-# ---- 示例：国家政策版块的写法（规划参考） ----
+# ---- 示例：出海政策版块的写法（规划参考，定稿见 doc/feature/feature-policy/版本计划.md） ----
 # fields:
 #   - name: issuer          # 发文机关
 #     type: string

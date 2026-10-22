@@ -19,4 +19,4 @@
 
 - **结构性变更**（增删信源、改分类、改推送时间）：改 YAML → `python manage.py seed_sections`
 - **运行时微调**（临时停一个源、调间隔）：Django Admin 直接改，下次 seed 不覆盖运行时状态（etag、退避等）
-- 新版块目录用 `ai/` 复制起步；`policy/`（国家政策版块）规划中，暂不创建
+- 新版块目录用 `ai/` 复制起步；`policy/`（出海政策版块）规划见 doc/feature/feature-policy/版本计划.md，暂不创建

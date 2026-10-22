@@ -1,5 +1,5 @@
 /** sticky 玻璃 topbar（N 原型 .top）：品牌/搜索/版块导航/收藏 pill。
- *  2026-10-20 owner 裁决：AI 情报（原信息流）/国家政策是版块；收藏属个人区，居最右、样式异于版块；
+ *  2026-10-20 owner 裁决：AI 情报（原信息流）/出海政策是版块；收藏属个人区，居最右、样式异于版块；
  *  信源导航下线（配置面不暴露）；搜索收进 topbar——默认仅图标，点击或 Ctrl-K 展开（不占整行）。
  *  2026-10-21 owner：下滚后收缩为右对齐紧凑 pill——rail 档定宽 300px 与右栏今日概览同宽，
  *  中屏收 fit-content；隐藏品牌文字与占位版块；搜索展开期间不收缩（浮层需要整行）；
@@ -159,7 +159,7 @@ export function TopBar({
           className={`cursor-default rounded-[10px] px-2.5 py-1 text-sm text-faint stack:hidden ${docked ? "min-[53.75rem]:hidden" : ""}`}
           title="规划中"
         >
-          国家政策 · 规划中
+          出海政策 · 规划中
         </span>
       </nav>
       <NavLink to={`/s/${slug}/favorites`} className={favCls}>

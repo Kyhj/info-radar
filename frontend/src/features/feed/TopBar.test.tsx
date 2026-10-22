@@ -52,7 +52,7 @@ describe("TopBar 搜索（收进 topbar）", () => {
     Object.defineProperty(window, "scrollY", { value: 400, configurable: true });
     fireEvent.scroll(window);
     expect(screen.getByText("资讯雷达")).toHaveClass("min-[53.75rem]:hidden");
-    expect(screen.getByText("国家政策 · 规划中")).toHaveClass("min-[53.75rem]:hidden");
+    expect(screen.getByText("出海政策 · 规划中")).toHaveClass("min-[53.75rem]:hidden");
     expect(screen.getByRole("banner")).toHaveClass("rail:w-[300px]");
     // 搜索展开期间不收缩：浮层/内联条需要整行
     await userEvent.click(screen.getByRole("button", { name: "搜索" }));
