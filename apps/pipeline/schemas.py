@@ -32,6 +32,7 @@ class LLMItemOut(BaseModel):
     importance: int = Field(ge=1, le=5)
     entities: Entities
     relevant: bool = True
+    extra: dict[str, str] = Field(default_factory=dict)  # v2.1：版块扩展字段（细化 §1.5）
 
 
 class LLMBatchOut(BaseModel):

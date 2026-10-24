@@ -89,10 +89,10 @@ test.describe("TC-P2-25/26 匿名（杂项对等）", () => {
     await page.screenshot({ path: "test-results/viewport-860.png", fullPage: true });
     await page.setViewportSize({ width: 1120, height: 900 });
     await expect(page.getByRole("complementary")).toBeVisible();
-    // 手机档 360：容器 padding 收窄（原型 ≤860px 口径 14px）、占位版块隐藏、
+    // 手机档 360：容器 padding 收窄（原型 ≤860px 口径 14px）、版块 tab 不隐藏（nav 横滚兜底）、
     // 顶栏导航单行（flex 被压缩时中文逐字竖排，高度会翻倍以上）、整页无横向溢出
     await page.setViewportSize({ width: 360, height: 760 });
-    await expect(page.getByTitle("规划中")).toBeHidden();
+    await expect(page.getByRole("link", { name: "出海政策" })).toBeVisible();
     const navBox = await page
       .getByRole("link", { name: "AI 情报" })
       .boundingBox();

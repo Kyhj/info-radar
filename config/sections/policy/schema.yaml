@@ -1,0 +1,24 @@
+# ============================================
+# 出海政策版块 · 扩展字段 Schema（八件套之六）
+# 版块专属结构化字段（存 items.extra JSON）
+# ⚠ 五字段名与 MySQL 生成列绑死（deadline 尤甚，KeyTransform("deadline","extra")）——不可改名
+# ============================================
+
+version: 1
+fields:
+  - name: issuer            # 发文机关
+    type: string
+    title: 发文机关         # 含外国/国际机构名
+  - name: doc_number        # 文号
+    type: string
+    title: 文号
+  - name: level             # 政策级别
+    type: enum
+    title: 政策级别
+    options: [国家, 省, 市, 区县, 外国/国际]
+  - name: effective_date
+    type: date
+    title: 实施日期
+  - name: deadline          # 申报截止（生成列 + 索引已建，字段名勿改）
+    type: datetime
+    title: 申报截止日期

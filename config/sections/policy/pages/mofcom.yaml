@@ -1,0 +1,18 @@
+# ============================================
+# 出海政策版块 · 站点抓取规则（八件套之八）：商务部（新闻发布）
+# 语法：字段值 "selector" 取 text；"selector@attr" 取属性（selector 部分不得含 @）
+# 实测依据：2026-10-23 M3-T1 云上复核（出口与生产同路），快照
+# tests/fixtures/search/pages/mofcom_xwfb.html；详情容器见同目录 policy_detail.html。
+# 坑：政策发布栏 /zwgk/zcfb/ 列表由 unitbuild.js 客户端渲染（静态 7.7KB 壳，
+# 云上/本地同形）→ 不可静态抽取，本源用 /xwfb/ 新闻发布（细化 §1.7「政策发布/
+# 新闻发布列表页」两选项中的静态者），正式政策文件由搜索源 site:gov.cn 覆盖。
+# ============================================
+list:                      # 列表页解析；列表页地址 = Source.url（不在此重复）
+  item: ".txtList_01 li"   # 7 个子栏目（领导人活动/部领导活动/日常新闻发布…）；侧栏 txtList_02 不入
+  fields:
+    title: "a"
+    link: "a@href"         # 相对链 /xwfb/<栏>/art/…，parse 层 urljoin 绝对化
+    published_at: "span"   # 形如 [2026-10-22]
+  time_format: "[%Y-%m-%d]"
+detail:
+  content: ".art-con"      # 详情正文容器（art-con art-con-bottonmLine），纯段落无杂质

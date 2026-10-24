@@ -17,6 +17,7 @@ from pydantic import ValidationError
 from apps.catalog.models import Item, LLMUsage, Section
 from apps.collector.core import SectionConfigError, load_section
 from apps.pipeline import es_sync, llm, queue, schemas
+from apps.pipeline.extra_fields import validate_extra
 from apps.pipeline.heat import compute_heat
 
 logger = logging.getLogger(__name__)
@@ -72,7 +73,7 @@ def process_batch(items: list[Item], cfg, now=None) -> None:
         if not errors:
             break
         prompt = base_prompt + "\n\n上次输出存在以下错误，请修正：\n- " + "\n- ".join(errors)
-    _write_back(items, results, half_life, now)
+    _write_back(items, results, half_life, now, cfg.schema_fields)
     missing = [it for i, it in enumerate(items) if i not in results]
     if missing:
         # 原始返回随日志留证（TC-M2-20：human_review 的可审计落点）
@@ -81,8 +82,8 @@ def process_batch(items: list[Item], cfg, now=None) -> None:
         queue.mark_human_review(missing)
 
 
-def _write_back(items, results, half_life, now) -> None:
-    """有效输出落字段：processed + LLM 五件套 + relevant + heat（relevant 不影响热度）。"""
+def _write_back(items, results, half_life, now, schema_fields) -> None:
+    """有效输出落字段：processed + LLM 五件套 + relevant + heat + extra（relevant 不影响热度）。"""
     pks = []
     for i, out in results.items():
         item = items[i]
@@ -94,6 +95,7 @@ def _write_back(items, results, half_life, now) -> None:
             hook=out.hook[:256], summary_zh=out.summary_zh, category=out.category,
             importance=out.importance, entities=out.entities.model_dump(),
             relevant=out.relevant, heat_score=heat,
+            extra=validate_extra(out.extra, schema_fields),  # v2.1：schema 空则恒 {}
             status=Item.Status.PROCESSED, updated_at=now)
         pks.append(item.pk)
     _sync_es(pks)

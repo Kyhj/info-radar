@@ -1,0 +1,22 @@
+# ============================================
+# 出海政策版块 · 版块元信息（八件套之一）
+# 说明：结构性变更后需执行 python manage.py seed_sections 同步入库
+# ============================================
+
+slug: policy                 # 版块唯一标识，路由 /s/policy/，API /api/ui/policy/...
+name: 出海政策
+description: 出海相关政策情报——出口扶持、关税与贸易壁垒、出口管制与制裁、海外合规准入、自贸区协定、跨境电商
+enabled: true
+
+languages: [zh]              # v1 信源全中文；v1.x 外国官方源（USTR/欧盟/WTO）再补 en
+
+# ---- 热度公式参数（heat = 来源权重 × 重要度 × 2^(-Δt/半衰期)）----
+heat:
+  half_life_hours: 720       # 政策类既定（新闻类 36h，政策慢衰减）
+  default_source_weight: 1.0
+  weight_range: [0.5, 2.0]   # 信源权重允许范围
+
+# ---- 处理参数 ----
+processing:
+  rule_prefilter: false      # v1 全量过 LLM（量级由 M5 门槛观察）
+  content_max_chars: 4000    # 送 LLM 的正文截断长度

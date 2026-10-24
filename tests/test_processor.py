@@ -290,3 +290,55 @@ def test_parse_failure_error_includes_raw(env, ai_section, llm_mock):
     with pytest.raises(LLMRequestError) as ei:
         process_batch([item], ai_section)
     assert "乱七八糟不是 JSON 的返回" in str(ei.value)
+
+
+# ------------------------------------------------ v2.1 extra 写回（M2-T5；TC-M2-26~28）
+POLICY_SCHEMA = """\
+version: 1
+fields:
+  - {name: issuer,         type: string,   title: 发文机关}
+  - {name: level,          type: enum,     title: 政策级别, options: [国家, 省, 外国/国际]}
+  - {name: effective_date, type: date,     title: 实施日期}
+  - {name: deadline,       type: datetime, title: 申报截止日期}
+"""
+
+
+@pytest.fixture
+def policy_cfg(section_dir):
+    """ai 副本换政策 schema（含 enum/date/datetime）——processor 侧变异构造。"""
+    (section_dir / "ai" / "schema.yaml").write_text(POLICY_SCHEMA, encoding="utf-8")
+    from apps.collector.core import load_section
+    return load_section("ai", base_dir=section_dir)
+
+
+def test_extra_written_back_and_generated_column(env, policy_cfg, llm_mock):
+    """TC-M2-26：LLM 输出带 extra → Item.extra 落库；生成列 deadline 与 extra.deadline 一致。"""
+    from datetime import UTC, datetime
+
+    section, source = env
+    items = [make_item(section, source, "政策条目0")]
+    llm_mock(lambda entries, prompt, taxonomy: raw_of(
+        [out_entry(e["index"], extra={
+            "issuer": "商务部", "level": "国家",
+            "effective_date": "2026-01-05",
+            "deadline": "2026-02-01T09:00:00+08:00"}) for e in entries]))
+    process_batch(items, policy_cfg)
+    item = items[0]
+    item.refresh_from_db()
+    assert item.status == Item.Status.PROCESSED
+    assert item.extra == {"issuer": "商务部", "level": "国家",
+                          "effective_date": "2026-01-05",
+                          "deadline": "2026-02-01T01:00:00"}
+    assert item.deadline == datetime(2026, 2, 1, 1, 0, tzinfo=UTC)  # 生成列 CAST + USE_TZ 回读
+
+
+def test_missing_extra_degrades_to_empty(env, ai_section, llm_mock):
+    """TC-M2-27：LLM 不给 extra → extra={}，流程正常、不进 human_review。"""
+    section, source = env
+    items = [make_item(section, source, "条目0")]
+    llm_mock(lambda entries, prompt, taxonomy: raw_of([out_entry(e["index"]) for e in entries]))
+    process_batch(items, ai_section)
+    items[0].refresh_from_db()
+    assert items[0].status == Item.Status.PROCESSED
+    assert items[0].extra == {}
+    assert items[0].deadline is None

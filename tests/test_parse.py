@@ -157,3 +157,64 @@ def test_detail_text_normalized_keeps_full_length():
         "<html><div class='c'>a\n\n b&nbsp; c</div></html>",
         DetailRule.model_validate({"content": ".c"}))
     assert mini == "a b c"
+
+
+# ==================== v2.1 policy pages 规则（M3-T1；借 TC-P1-10/14 快照模式） ====================
+# 规则来自仓库 config/sections/policy/pages/（非测试内嵌，同 test_smoke_pages 口径）；
+# 快照来源：mofcom_xwfb 云上抓（细化 §5 修正，见台账 M3 pre-flight）、
+# cifnews_list / policy_detail 为 M2-T0 固化。
+
+SEARCH_PAGES = Path(__file__).parent / "fixtures" / "search" / "pages"
+
+
+def _policy_rule(key: str) -> "PageRule":
+    from apps.collector.core.loader import load_page_rule
+
+    return PageRule.model_validate(load_page_rule("policy", key))
+
+
+def test_mofcom_xwfb_list_snapshot():
+    """商务部新闻发布列表快照 + 仓库规则 → 42 条（30 art 详情 + 6 例行发布会专题 +
+    6 国新办直播，云上 2026-10-23 固化）；链接绝对化，span 方括号日期可解
+    （无 span 的专题条目 None 落抓取时刻，属预期）。"""
+    from apps.collector.parse import parse_list
+
+    rule = _policy_rule("mofcom")
+    items = parse_list(
+        (SEARCH_PAGES / "mofcom_xwfb.html").read_text(encoding="utf-8"),
+        rule.list, "https://www.mofcom.gov.cn/xwfb/")
+    assert len(items) == 42
+    assert sum("/art_" in i.url for i in items) == 30
+    assert all(i.title for i in items)
+    assert all(i.url.startswith(("https://", "http://")) for i in items)
+    dated = [i for i in items if i.published_at is not None]
+    assert len(dated) == 36  # 30 art + 6 scio 带 [YYYY-MM-DD]；6 专题无 span
+    assert dated[0].published_at.year == 2026 and dated[0].published_at.month == 10
+
+
+def test_mofcom_detail_snapshot():
+    """商务部详情快照（policy_detail.html）→ .art-con 正文完整，段落文本非空。"""
+    from apps.collector.parse import parse_detail
+
+    rule = _policy_rule("mofcom")
+    assert rule.detail is not None
+    text = parse_detail(
+        (Path(__file__).parent / "fixtures" / "search" / "policy_detail.html")
+        .read_text(encoding="utf-8"), rule.detail)
+    assert "东帝汶" in text and len(text) > 100
+
+
+def test_cifnews_home_list_snapshot():
+    """雨果跨境首页快照 + 仓库规则 → 20 条真实文章卡（150 卡位中约 20 张水合），
+    标题取 data-fetch-title、链接 article 形态、desc 兜底可用；
+    130 张空壳卡缺 href 被 parse_list 跳过（warning 属预期）。"""
+    from apps.collector.parse import parse_list
+
+    rule = _policy_rule("cifnews")
+    items = parse_list(
+        (SEARCH_PAGES / "cifnews_list.html").read_text(encoding="utf-8"),
+        rule.list, "https://www.cifnews.com/")
+    assert len(items) == 20
+    assert all(i.title for i in items)
+    assert all(i.url.startswith("https://www.cifnews.com/article/") for i in items)
+    assert any(i.raw_content for i in items)  # desc 兜底可用

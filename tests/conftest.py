@@ -26,6 +26,20 @@ def ai_section(section_dir):
 
 
 @pytest.fixture
+def search_source(db):
+    """最小 search 源（v2.1 测试用例 §0.1）：config 缺省可跑一轮，用例内按需覆盖键。"""
+    from apps.catalog.models import Section, Source
+
+    section = Section.objects.create(slug="t", name="测试版块")
+    return Source.objects.create(
+        section=section, name="测试搜索", type="search",
+        url="https://cn.bing.com/search",
+        config={"engines": ["bing"], "queries": [["出海", "政策"]],
+                "recency_days": 7, "max_results_per_query": 10,
+                "filter": {"min_title_relevance": 0.5}})
+
+
+@pytest.fixture
 def httpx_mock():
     """假 HTTP：测试传 handler 得到 MockTransport，经 build_client(transport=…) 注入采集器。"""
 

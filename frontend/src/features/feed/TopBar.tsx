@@ -2,8 +2,9 @@
  *  2026-10-20 owner 裁决：AI 情报（原信息流）/出海政策是版块；收藏属个人区，居最右、样式异于版块；
  *  信源导航下线（配置面不暴露）；搜索收进 topbar——默认仅图标，点击或 Ctrl-K 展开（不占整行）。
  *  2026-10-21 owner：下滚后收缩为右对齐紧凑 pill——rail 档定宽 300px 与右栏今日概览同宽，
- *  中屏收 fit-content；隐藏品牌文字与占位版块；搜索展开期间不收缩（浮层需要整行）；
- *  移动档（<860）不收缩保持原样；width 300ms 过渡（fit-content 端靠 interpolate-size 渐进平滑）。 */
+ *  中屏收 fit-content；隐藏品牌文字；搜索展开期间不收缩（浮层需要整行）；
+ *  移动档（<860）不收缩保持原样；width 300ms 过渡（fit-content 端靠 interpolate-size 渐进平滑）。
+ *  2026-10-23 M4：出海政策转真 tab（/s/policy），ghost 占位删除；移动档 nav 单行横滚。 */
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useParams } from "react-router-dom";
 
@@ -73,7 +74,7 @@ export function TopBar({
   }, [phase]);
 
   const cls = ({ isActive }: { isActive: boolean }) =>
-    `whitespace-nowrap rounded-[10px] px-2.5 py-1 text-sm hover:text-ink ${
+    `shrink-0 whitespace-nowrap rounded-[10px] px-2.5 py-1 text-sm hover:text-ink ${
       isActive ? "bg-white/80 font-bold text-ink shadow-[0_1px_4px_rgba(31,45,80,.1)]" : ""
     }`;
   const favCls = ({ isActive }: { isActive: boolean }) =>
@@ -89,7 +90,7 @@ export function TopBar({
   const dockCls = docked ? "min-[53.75rem]:ml-auto min-[53.75rem]:w-fit rail:w-[300px]" : "";
 
   return (
-    /* 移动档（原型 ≤860 口径）：flex-wrap 允许导航换行、占位版块隐藏、间距收紧——
+    /* 移动档（原型 ≤860 口径）：flex-wrap 允许导航块换行、间距收紧，版块 tab 横滚不换行——
        否则 360px 下子项被压到 min-content，中文逐字竖排、顶栏塌成两三倍高。 */
     <header className={`glass sticky top-3 z-40 mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 min-[53.75rem]:transition-[width] min-[53.75rem]:duration-300 min-[53.75rem]:ease-out stack:gap-x-2.5 stack:px-3 ${dockCls}`}>
       <NavLink to={`/s/${slug}`} aria-label="资讯雷达" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-lg font-extrabold">
@@ -149,18 +150,18 @@ export function TopBar({
           </kbd>
         </label>
       )}
-      <nav className="ml-auto flex items-center gap-4 stack:ml-0 stack:gap-2.5" aria-label="主导航">
-        <NavLink to={`/s/${slug}`} end className={cls}>
+      {/* 移动档（<860）：nav 单行横滚兜住两版块 tab（overflow-x 后 flex 自动 min-size 归零，
+          max-w-full 兜边界），滚动条隐藏双口径（Firefox/WebKit）——桌面 ≥860 放得下，视觉无变化。 */}
+      <nav
+        className="ml-auto flex items-center gap-4 stack:ml-0 stack:gap-2.5 stack:max-w-full stack:overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        aria-label="主导航"
+      >
+        <NavLink to="/s/ai" end className={cls}>
           AI 情报
         </NavLink>
-        {/* 占位版块信息量为零但占 8 字宽，移动档隐藏给真导航让位 */}
-        <span
-          aria-disabled="true"
-          className={`cursor-default rounded-[10px] px-2.5 py-1 text-sm text-faint stack:hidden ${docked ? "min-[53.75rem]:hidden" : ""}`}
-          title="规划中"
-        >
-          出海政策 · 规划中
-        </span>
+        <NavLink to="/s/policy" className={cls}>
+          出海政策
+        </NavLink>
       </nav>
       <NavLink to={`/s/${slug}/favorites`} className={favCls}>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

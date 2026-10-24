@@ -11,8 +11,8 @@ max_results_per_query: 20
 
 # 搜索引擎优先级，失败自动顺延（tavily/google_cse 需在 .env 配 key）
 engines:
-  - bing_news
-  - baidu_news
+  - bing
+  - yandex
   # - google_cse
   # - tavily
 

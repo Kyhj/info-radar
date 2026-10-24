@@ -70,3 +70,26 @@ def test_inner_fence_not_stripped():
     assert parse_items(raw) == []
     with pytest.raises(ValueError):
         parse_items("```json 截断的围栏没有结尾")
+
+
+# ------------------------------------------------ v2.1 extra 字段（M2-T5；TC-M2-24）
+def _base_item(**kw):
+    entry = {
+        "index": 0, "hook": "导读", "summary_zh": "摘要" * 20, "category": "模型发布",
+        "importance": 3, "entities": {"companies": [], "people": [], "products": []},
+    }
+    entry.update(kw)
+    return entry
+
+
+def test_llm_item_out_accepts_extra_dict():
+    """TC-M2-24：LLMItemOut 收合法 extra dict；缺省空 dict。"""
+    item = LLMItemOut.model_validate(_base_item(extra={"issuer": "商务部", "level": "国家"}))
+    assert item.extra == {"issuer": "商务部", "level": "国家"}
+    assert LLMItemOut.model_validate(_base_item()).extra == {}
+
+
+def test_llm_item_out_top_level_unknown_still_rejected():
+    """TC-M2-24：顶层 extra=forbid 回归——未知键仍拒（extra 字段本身除外）。"""
+    with pytest.raises(ValidationError):
+        LLMItemOut.model_validate(_base_item(bogus_key=1))

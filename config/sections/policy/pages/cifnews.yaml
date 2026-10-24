@@ -1,0 +1,17 @@
+# ============================================
+# 出海政策版块 · 站点抓取规则（八件套之八）：雨果跨境（首页资讯流）
+# 语法：字段值 "selector" 取 text；"selector@attr" 取属性（selector 部分不得含 @）
+# 实测依据：首页快照 tests/fixtures/search/pages/cifnews_list.html（2026-10-23
+# M2-T0 云上抓，561KB 静态）；详情容器 2026-10-23 活探 article/189624 实证，
+# 漂移时 _enrich_details 单条兜底列表导语（不炸整轮）。
+# ============================================
+list:                      # 列表页解析；列表页地址 = Source.url（首页，混合资讯流）
+  item: ".cif-article"     # 150 张卡片位，静态 HTML 仅 ~20 张带真实链接（CMS 水合），
+                           # 空壳卡缺 href 由 parse_list 跳过计数（warning 属预期噪音）
+  fields:
+    title: ".cif-article__tit@data-fetch-title"   # CMS 数据属性带全称标题，免剥高亮标记
+    link: ".cif-article__tit@href"                # 绝对链接；无 href 的壳卡整条跳过
+    excerpt: ".cif-article__desc"
+  time_format: ""          # 首页无时间元素 → None 落抓取时刻（既有口径）
+detail:
+  content: ".article-content"   # article-content article-inner leftcont，纯正文容器

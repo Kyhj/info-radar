@@ -1,0 +1,47 @@
+# ============================================
+# 出海政策版块 · 订阅信源清单（八件套之二）
+# type: rss | api | html | search | playwright
+# html 源：mofcom/cifnews M5-T0 前翻 true（M3-T3 dev 两轮验证通过）；
+# customs/ebrun 不达标保持禁用、由搜索源 site:gov.cn 覆盖（媒体面另行评估）
+# ============================================
+
+sources:
+  - name: 商务部政策发布
+    type: html
+    url: https://www.mofcom.gov.cn/xwfb/    # 新闻发布列表（M3-T1 云上定：政策发布栏
+    interval_minutes: 120                   # /zwgk/zcfb/ 是 unitbuild.js 渲染的壳，不可静态抽）
+    weight: 1.5                             # 政府原文热度乘数高于二手报道
+    enabled: true
+    config:
+      rules: mofcom
+    note: 列表换 /xwfb/（zcfb JS 壳，细化 §5 修正）；规则快照 tests/fixtures/search/pages/mofcom_xwfb.html
+
+  - name: 海关总署公告
+    type: html
+    url: http://www.customs.gov.cn/customs/302249/302266/302267/index.html   # 公告列表页（占位）
+    interval_minutes: 120
+    weight: 1.5
+    enabled: false
+    config:
+      rules: customs
+    note: 首日实测不可达（http 412、https 云上自签证书链）→ 保持禁用由搜索覆盖；启用前须实测重写 pages/customs.yaml
+
+  - name: 亿邦动力出海
+    type: html
+    url: https://www.ebrun.com/chuhai/      # 出海频道（占位）
+    interval_minutes: 60
+    weight: 1.0
+    enabled: false
+    config:
+      rules: ebrun
+    note: 首日实测被反爬挡（根域 345B JS 挑战页、/chuhai/ 302 环，UA 无关）→ 保持禁用；启用前须实测重写 pages/ebrun.yaml
+
+  - name: 雨果跨境
+    type: html
+    url: https://www.cifnews.com/           # 首页资讯流（M2-T0 云上快照 561KB 静态）
+    interval_minutes: 60
+    weight: 1.0
+    enabled: true
+    config:
+      rules: cifnews
+    note: 首页 150 卡位仅 ~20 张静态水合带链接（余为空壳跳过）；详情 .article-content 本地活探标定，漂移单条兜底导语

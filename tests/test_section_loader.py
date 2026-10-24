@@ -186,3 +186,27 @@ def test_html_source_config_non_mapping_rejected(section_dir):
         load_section("ai", base_dir=section_dir)
     msg = str(ei.value)
     assert "网页示例源" in msg and "config.rules" in msg
+
+
+# ============ v2.1 policy 版块（M3-T2；TC-M3-01，直接读仓库 policy 目录） ============
+
+POLICY_TAXONOMY = {
+    "出海扶持与补贴", "关税与贸易壁垒", "出口管制与制裁",
+    "海外合规与准入", "协定与自贸区", "跨境电商专项",
+}
+
+
+def test_policy_section_loads():
+    """TC-M3-01/B17：load_section("policy") 通过——八件套齐、taxonomy 六类名唯一、
+    search dict 各键（engines/queries/site_limits/filter）齐、schema 五字段在。"""
+    cfg = load_section("policy")
+    assert cfg.slug == "policy"
+    assert cfg.section["name"] == "出海政策"
+    assert cfg.section["heat"]["half_life_hours"] == 720
+    assert set(cfg.taxonomy) == POLICY_TAXONOMY  # 六类名唯一（dict 键天然去重）
+    for key in ("engines", "queries", "site_limits", "filter"):
+        assert key in cfg.search, key
+    assert cfg.search["site_limits"] == ["site:gov.cn"]
+    assert [f["name"] for f in cfg.schema_fields] == [
+        "issuer", "doc_number", "level", "effective_date", "deadline"]
+    assert "json" in cfg.prompt.lower()  # DeepSeek JSON mode 前置，勿删
