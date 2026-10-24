@@ -1,108 +1,67 @@
 {
-  "schema": "ocr-delegate-review/v1",
+  "mode": "delegate-fallback",
+  "note": "ocr review 无法运行（无 LLM endpoint）；按 ocr delegate preview/rule 由主 agent 代审。范围 main...hotfix-20261022-出海政策（23 个可审查文件）。",
   "from": "main",
-  "to": "feature-20261019-frontend-backend",
-  "base_commit": "2acc32b7acbd98fba48a9e53aef71835f55a2963",
-  "generated_at": "2026-10-20T22:20:00+08:00",
-  "mode": "delegate (ocr delegate spec + host-agent execution; external LLM unavailable: Gemini region-blocked via current proxy node, local gateway token not readable)",
-  "scope": "91 files, +13766/-19 (v2.0 前后端分离 + N 玻璃拟态改版)",
-  "verification": {
-    "backend_tests": "pytest tests/test_api_ui.py tests/test_query_services.py → 36 passed (docker compose run web)",
-    "backend_digest_tests_after_fix": "pytest -k digest → 4 passed",
-    "frontend_tests": "vitest run → 55 passed (15 files), after fixes",
-    "frontend_typecheck": "tsc -b → clean, after fixes"
-  },
-  "discarded_low_confidence": 3,
-  "comments": [
+  "to": "hotfix-20261022-出海政策",
+  "merge_base": "8198acd3db926896bb121fe1997335429afcb8c9",
+  "findings": [
     {
-      "file": "frontend/src/features/personal/StarButton.tsx",
-      "line": 26,
+      "id": "H1",
       "severity": "high",
-      "category": "race",
-      "title": "收藏乐观翻转失败后缓存无回滚，星标渲染自被污染的查询缓存（双 agent 独立确认）",
-      "body": "onMutate 经 patchItemInCaches 翻转全部 items/search 缓存，onError 只清本地 optimistic 态；而按钮字形渲染 item.starred（缓存值）。PATCH 失败且重取也失败（断网）时，条目无限期显示已收藏而服务端未记录。单测 TC-P2-17 因把组件挂在查询缓存外而无法发现此缺陷。修复：onMutate 快照受影响缓存并返回恢复函数，onError 恢复快照。",
-      "fix": "fixed"
+      "file": "apps/collector/search.py",
+      "lines": "60-77",
+      "title": "解析 0 条不换引擎：代码与自身契约矛盾，Bing 坏页会静默吞掉整源产出",
+      "detail": "engines.py 模块契约写明「captcha/坏页抛 CollectorError（编排层据此顺延）」，search.py docstring 写明「引擎顺延只在请求失败/解析 0 条/captcha 触发」，test_engines.py TC-M2-10 也注明「换引擎判定归编排层」。但 fetch 循环里 parse_serp 返回 []（Bing 200 + 非 SERP 页：consent/JS 挑战页/改版漂移，均无 captcha 特征）不抛异常 → any_ok=True → break → yandex 永远不被尝试；所有 query 如此则返回空 FetchResult，无异常、不进退避、无告警。yandex 有 captcha 特征检测会抛，bing 无任何坏页检测。",
+      "impact": "cn.bing 若对服务器 IP 开始返挑战页或 SERP 改版（数据中心 IP 常见），policy + ai 两个搜索源每轮静默 0 条，看板无政策内容且无失败信号。",
+      "fix_options": "parse 后 `if not results: logger.warning(...); continue`（与「过滤后 0 条不换引擎」语义可分：parse-0 是引擎侧坏页，filter-0 是 query 侧正常）。代价：真正「无结果」的合法空页也会触发第二引擎请求（请求量近似翻倍），需 owner 取舍。"
     },
     {
-      "file": "frontend/src/features/personal/StarButton.tsx",
-      "line": 31,
+      "id": "M1",
       "severity": "medium",
-      "category": "stale-state",
-      "title": "星标翻转后 counts 查询不失效，收藏 chips 计数滞留",
-      "body": "onSettled 只失效 items/search；收藏页 chips 来自 /ui/{slug}/counts?starred=1（FavoritesPage.tsx:31-34），取消收藏后 chip 计数停留旧值直到重挂载。修复：onSettled 增加失效 [\"counts\"]。",
-      "fix": "fixed"
+      "file": "apps/pipeline/extra_fields.py",
+      "lines": "21-30",
+      "title": "_norm_datetime 对 naive 值原样透传，与 text_extract 的 naive=UTC 口径不一致",
+      "detail": "LLM 若输出不带偏移的 deadline（如 \"2026-10-30T23:59:59\"，意为北京时间），原样入库，MySQL 生成列 CAST 按绝对时刻存储，比真实截止早 8 小时。prompt.md 示例带 +08:00、测试只钉 aware→UTC 转换；naive 是未钉的自由度。text_extract._parse_dt 的既有口径是 naive 按 UTC 补 tzinfo。",
+      "impact": "仅 deadline 字段（唯一 datetime 型）；影响 deadline 排序与未来 v1.x 截止提醒，8 小时偏移。发生条件 = LLM 忽略 prompt 的 ISO 8601 带偏移要求，概率低。",
+      "fix_options": "naive 统一按 UTC 补（对齐 text_extract）或按 +08:00 转（对齐项目中国语境），二选一钉死并补一个测试锚；或接受现状不修。"
     },
     {
-      "file": "frontend/src/api/client.ts",
-      "line": 31,
+      "id": "M2",
       "severity": "medium",
-      "category": "correctness",
-      "title": "inforadar:unauthorized 401 事件无人监听，会话过期无任何反馈",
-      "body": "client.ts 对所有 401 派发事件，但全仓无 addEventListener。会话过期后点收藏/标已读：PATCH 401 静默失败，叠加回滚缺失时星标看似成功。修复：main.tsx 启动时挂监听，转 /admin/login/?next=当前地址（/api/ui/me 匿名也返 200，能触发 401 的只有登录态写请求，无循环风险）。",
-      "fix": "fixed"
+      "file": "config/sections/ai/search.yaml",
+      "lines": "14-16",
+      "title": "AI 版块搜索通道随本次上线从「死配置」变「真开启」：条目量与 LLM 消耗增加",
+      "detail": "main 上 seed 不为 search.yaml 建行（无 _sync_search_source），ai/search.yaml 是死配置且 engines 列的 bing_news/baidu_news 本就未实现。本分支：seed 新建 search 源行（ai 与 policy 各一，均 enabled:true）+ engines 改成已实现的 bing/yandex。部署 + seed_sections 后 AI 版块新增每 120 分钟一轮搜索采集（recency 3 天、每 query 20 条、多条 query）。commit message 称「AI 版块配置与搜索联动均不动」，但此改动的净效果是把 AI 搜索从无到有打开。",
+      "impact": "AI 版块条目量、Gemini 调用量与费用上升；AI 流内容构成变化。涉外政策条目会同时进 AI 版块（靠 URL 全局去重兜底，已有定案）。",
+      "fix_options": "若 v1 只想开 policy：ai/search.yaml enabled:false（一行），seed 即不建 AI search 行。若两版块都开：维持现状，但在上线事项里记一笔 AI 消耗变化。"
     },
     {
-      "file": "frontend/src/features/personal/StarButton.tsx",
-      "line": 61,
-      "severity": "medium",
-      "category": "correctness",
-      "title": "登录链接 next= 未 URL 编码，多参数筛选登录后丢失",
-      "body": "href 拼接 ${pathname}${search}：URL 含 &（如 ?order=heat&category=…）时 Django 侧 query 被截断，登录后只回到 ?order=heat，category 静默丢失。修复：encodeURIComponent(pathname + search)。",
-      "fix": "fixed"
-    },
-    {
-      "file": "frontend/src/features/personal/FavoritesPage.tsx",
-      "line": 90,
-      "severity": "medium",
-      "category": "correctness",
-      "title": "收藏/日报页把加载失败渲染成空态，错误被当成确定的空数据",
-      "body": "两页均无 isError 分支：FavoritesPage 失败时 toolbar 显示「★ 共 0 条收藏」；DigestsPage 失败时显示「还没有日报」。FeedPage.tsx:78 有现成口径。修复：两页补 isError 分支（文案同 FeedPage），DigestsPage 空态条件加 !isError。",
-      "fix": "fixed"
-    },
-    {
-      "file": "frontend/src/features/digests/DigestsPage.tsx",
-      "line": 42,
-      "severity": "medium",
-      "category": "contract",
-      "title": "日报页只取第 1 页且无翻页，存档静默封顶 20 期",
-      "body": "后端 /ui/{section}/digests 支持 page/page_size 并返回 total，但页面不传参、不渲染翻页；首期 20 天后旧报不可达，与「全文存档可回看」文案矛盾。修复：接 useFilters（URL page 参数）+ 复用 Pager；后端信封补 page_size（api.py ui_digests，与 items 端点对称）。",
-      "fix": "fixed"
-    },
-    {
-      "file": "frontend/src/routes/router.tsx",
-      "line": 25,
-      "severity": "medium",
-      "category": "router",
-      "title": "无兜底路由，未匹配 URL 渲染白页",
-      "body": "createBrowserRouter 只定义 4 条路由，无 * 兜底；旧书签/手误（如 /s/ai/favorite）只渲染静态壳（仅 ICP 页脚）。修复：追加 { path: \"*\" } → 「页面不存在」。",
-      "fix": "fixed"
-    },
-    {
-      "file": "frontend/.gitignore",
-      "line": 24,
-      "severity": "medium",
-      "category": "housekeeping",
-      "title": "Playwright test-results/ 未忽略且垃圾已入库",
-      "body": "frontend/test-results/.last-run.json 与 viewport-860.png（e2e 截图，personal.spec.ts:80 产物）已在 1a6a91b 入库，每次 e2e 都会弄脏工作区。修复：.gitignore 增加 test-results/playwright-report，git rm -r --cached 移除跟踪（本地文件保留）。",
-      "fix": "fixed"
-    },
-    {
-      "file": "frontend/src/index.css",
-      "line": 28,
-      "severity": "medium",
-      "category": "housekeeping",
-      "title": "全站 .num 类无任何 CSS 定义，表格数字对齐从未生效",
-      "body": "num 用于约 20 处（计数/日期/直方图数字/Ctrl-K），但无规则定义，Tailwind v4 无内置 num 工具类，静默无效。修复：@utility num { font-variant-numeric: tabular-nums; }（测试以 .num 作选择器钩子，类名保留）。",
-      "fix": "fixed"
-    },
-    {
-      "file": ".claude/proto-server.js",
-      "line": 11,
-      "severity": "medium",
-      "category": "security",
-      "title": "原型静态服务器路径穿越：/../../.env 可读仓库外文件",
-      "body": "decodeURIComponent 后直接 path.join(root, p)，GET /../../.env 即可越出仓库根读任意文件（含 SECRET_KEY/LLM_API_KEY）。仅本地开发用且同源策略拦住普通跨站读取，但 DNS rebinding 可绕过。修复：path.resolve + path.relative(root, file).startsWith(\"..\") → 403。",
-      "fix": "fixed"
+      "id": "L1",
+      "severity": "low",
+      "file": "templates/dashboard/base.html",
+      "lines": "41",
+      "title": "legacy 模板版块名改了但仍挂「规划中」徽标，字面已失真",
+      "detail": "出海政策已在 SPA 上真路由（/s/policy），模板 dashboard 按钮仍显示「出海政策 · 规划中」。模板属 P4-T2 待下线产物，生产流量在 SPA。",
+      "impact": "仅 legacy 模板页面文案失真，无功能影响。",
+      "fix_options": "不修（模板将下线）；或顺手删掉 <span class=\"soon\">。"
     }
-  ]
+  ],
+  "verified_ok": [
+    "Item.extra + deadline 生成列在 main 的 0001_initial 迁移已存在，本分支无迁移缺口",
+    "SectionConfig.search/schema_fields 装载齐备；Source.Type.SEARCH 在 main models 已有",
+    "fetch 的 for/else 引擎顺延、query 级隔离、全源失败 CollectorError 语义正确且均有测试钉（TC-M2-11~20）",
+    "限速双 key（engine:<name> / hostname）、in-run 去重、引擎自身域跳过、GBK 重解、snippet 兜底均有测试锚",
+    "ck/a base64url 三态（还原/直链/坏串）处理正确",
+    "validate_extra 的 walrus 短路与类型守卫安全；未声明键/枚举越界/坏日期静默丢弃符合定案",
+    "_write_back 经 .update() 落 extra；schema 空恒 {}，AI 版块不受影响",
+    "seed search 源运行态字段（enabled 等）保护符合铁律 #2；enabled:false 留库人工处置符合坑 15"
+  ],
+  "tests": "docker compose run web pytest tests/ -q：全部通过（exit 0，约 200 条，无失败）",
+  "decisions_2026_10_24": {
+    "H1": "已修（owner 按契约实现顺延）：search.py parse 后空结果 warning + continue 下一引擎；新增 test_parse_zero_falls_through_to_next_engine",
+    "M1": "已修（owner 裁定 naive 按北京时间）：extra_fields._norm_datetime naive → +08:00 → UTC naive；新增 test_naive_datetime_treated_as_beijing",
+    "M2": "不修（owner 认可维持现状）：两版块搜索源都开。上线事项已有完整护栏（§2 engines 变更记录、§4 四门槛「AI 搜索增量 ≤50%」与 LLMUsage 成本曲线、§5 AI 搜索源独立止血开关），无需加记",
+    "L1": "已修：base.html 删除失真的「出海政策·规划中」ghost 按钮（legacy 模板待 P4-T2 下线）",
+    "verification": "定向 pytest（test_search_collector/test_extra_fields/test_engines）26/26 绿 + ruff All checks passed；全量套件复跑见最终汇报"
+  }
 }

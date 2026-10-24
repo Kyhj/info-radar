@@ -259,3 +259,21 @@ def test_engine_domain_links_skipped(search_source, httpx_mock):
     result = run(search_source, client)
     assert [i.url for i in result.items] == ["https://www.gov.cn/a.html"]
     assert "https://cn.bing.com/videos" not in counters["detail"]
+
+
+# --------------------------------------------- 2026-10-24 审查 H1（契约补齐）
+def test_parse_zero_falls_through_to_next_engine(search_source, httpx_mock):
+    """解析 0 条（200 非 SERP 坏页）也顺延：契约「请求失败/解析 0 条/captcha」
+    三触发之一；bing 返挑战页 → yandex 接住，bing 恰被调 1 次。"""
+    cfg_override(search_source, engines=["bing", "yandex"])
+
+    def serp(request, url):
+        if BING in url:
+            return httpx.Response(200, text="<html><body>挑战页</body></html>")
+        return httpx.Response(200, text=yandex_serp(
+            [("https://www.gov.cn/a.html", "出海政策发布")]))
+
+    client, counters = route(search_source, handler_serp=serp)
+    result = run(search_source, client)
+    assert [i.url for i in result.items] == ["https://www.gov.cn/a.html"]
+    assert counters["cn.bing.com"] == 1

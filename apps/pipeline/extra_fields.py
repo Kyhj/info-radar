@@ -3,11 +3,15 @@
 丢弃一律静默（记 debug 日志），不进 human_review——政策页缺文号太常见，
 别为此烧人工（定案）。datetime 规范化为 UTC naive ISO：MySQL 生成列
 CAST(... AS DATETIME) 的直接输入（models.Item.deadline 绑死 deadline 字段名）。
+naive 输入按北京时间 +08:00 语义（2026-10-24 审查裁定：LLM 丢偏移时按 UTC
+存会早 8h，项目语境全中国）。
 """
 import logging
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta, timezone
 
 logger = logging.getLogger(__name__)
+
+_BEIJING = timezone(timedelta(hours=8))
 
 
 def _norm_date(raw: str) -> str | None:
@@ -24,9 +28,9 @@ def _norm_datetime(raw: str) -> str | None:
         parsed = datetime.fromisoformat(raw)
     except ValueError:
         return None
-    if parsed.tzinfo:
-        parsed = parsed.astimezone(UTC).replace(tzinfo=None)
-    return parsed.isoformat()
+    if not parsed.tzinfo:
+        parsed = parsed.replace(tzinfo=_BEIJING)
+    return parsed.astimezone(UTC).replace(tzinfo=None).isoformat()
 
 
 def validate_extra(raw: dict, schema_fields: list) -> dict:

@@ -82,6 +82,11 @@ class SearchCollector(BaseCollector):
                     except (httpx.HTTPError, CollectorError) as e:
                         logger.warning("引擎失败换下一个：%s（%s）", name, e)
                         continue
+                    if not results:
+                        # 200 但非 SERP 形态（挑战/consent/改版）与真无结果不可分，按
+                        # 契约当坏页顺延；bing 多词查询实际不会真空，代价可忽略
+                        logger.warning("SERP 解析 0 条（疑似坏页），顺延下一引擎：%s", name)
+                        continue
                     any_ok = True
                     results = [r for r in results
                                if r.url not in seen and self._is_target(r.url)]

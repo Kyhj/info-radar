@@ -51,3 +51,10 @@ def test_empty_string_and_empty_input():
     assert validate_extra({"issuer": "   "}, FIELDS) == {}
     assert validate_extra({}, FIELDS) == {}
     assert validate_extra({"issuer": "商务部"}, []) == {}   # schema 空 = 全丢
+
+
+def test_naive_datetime_treated_as_beijing():
+    """2026-10-24 审查裁定：naive 时间按北京时间 +08:00 转 UTC——LLM 丢偏移时
+    不再原样入库（否则生成列早 8h）。"""
+    assert validate_extra({"deadline": "2026-02-01T09:00:00"}, FIELDS) == {
+        "deadline": "2026-02-01T01:00:00"}   # 北京 09:00 → UTC 01:00
