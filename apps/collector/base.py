@@ -3,7 +3,9 @@
 铁律 #1：采集器不落库——fetch 只产 RawItem，落库唯一入口是 pipeline.ingest。
 新增一类采集器 = 新增一个类 + register 一行，调用方零改动（开闭原则落点，架构 §7）。
 """
+import threading
 import time
+import urllib.parse
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -60,9 +62,15 @@ def build_client(transport: httpx.BaseTransport | None = None) -> httpx.Client:
     )
 
 
-# 每源限速（细化 §5.3）：内存 dict 记上次请求时刻，请求前 sleep 补差。
-# ponytail: 调度保证同源串行，dict + sleep 补差够用；跨进程/令牌桶等真需要时再上。
+# 每域限速（v2.2）：key 用 host_of(url)——旧口径按源 URL 整串，同域多源互不约束。
+# ponytail: 内存 dict + sleep 补差够用；跨进程/令牌桶等真需要时再上。
 _last_request_at: dict[str, float] = {}
+_rate_lock = threading.Lock()  # 调度线程池并发抓多源，check-sleep-set 必须互斥
+
+
+def host_of(url: str) -> str:
+    """限速记账键：URL 的域（netloc 小写）；取不到域退回整串（仍串行不失控）。"""
+    return urllib.parse.urlsplit(url).netloc.lower() or url
 
 
 def enforce_rate_limit(
@@ -73,10 +81,12 @@ def enforce_rate_limit(
     """同 key 两次请求间隔 < INFORADAR_MIN_REQUEST_INTERVAL 秒则补差等待；sleeper 可注入。"""
     sleeper = sleeper or time.sleep
     interval = getattr(settings, "INFORADAR_MIN_REQUEST_INTERVAL", 3)
-    if (last := _last_request_at.get(key)) is not None \
-            and (wait := interval - (clock() - last)) > 0:
-        sleeper(wait)
-    _last_request_at[key] = clock()
+    # ponytail: 全局锁，sleep 持锁期间跨域请求也排队；源规模大到可感知时改 per-key 锁
+    with _rate_lock:
+        if (last := _last_request_at.get(key)) is not None \
+                and (wait := interval - (clock() - last)) > 0:
+            sleeper(wait)
+        _last_request_at[key] = clock()
 
 
 class BaseCollector:

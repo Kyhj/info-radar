@@ -14,10 +14,12 @@ from .base import (
     FetchResult,
     build_client,
     enforce_rate_limit,
+    host_of,
     register,
 )
 from .page_rules import get_rule_for
 from .parse import parse_detail, parse_list
+from .robots import robots_check_enabled, robots_disallows
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +37,12 @@ class HtmlCollector(BaseCollector):
         own_client = client is None
         client = client or build_client()
         try:
-            enforce_rate_limit(source.url, sleeper=sleeper)
+            if robots_check_enabled(source) and robots_disallows(
+                    source.url, client=client, sleeper=sleeper):
+                raise CollectorError(
+                    f"robots.txt 禁止采集：{name}（确认获授权后可在 config 设 "
+                    "respect_robots: false）")
+            enforce_rate_limit(host_of(source.url), sleeper=sleeper)
             headers = {}
             if etag := getattr(source, "etag", ""):
                 headers["If-None-Match"] = etag
@@ -79,7 +86,11 @@ class HtmlCollector(BaseCollector):
     def _enrich_details(self, source, rule, client, sleeper, items) -> None:
         """逐条抓详情页替换 raw_content；单条失败（网络或解析）不拖垮整轮，兜底列表导语。"""
         for item in items:
-            enforce_rate_limit(source.url, sleeper=sleeper)
+            if robots_check_enabled(source) and robots_disallows(
+                    item.url, client=client, sleeper=sleeper):
+                logger.warning("详情页被 robots.txt 禁止，用列表导语兜底：%s", item.url)
+                continue
+            enforce_rate_limit(host_of(item.url), sleeper=sleeper)
             try:
                 resp = client.get(item.url)
                 resp.raise_for_status()

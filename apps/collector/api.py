@@ -9,6 +9,7 @@ from .base import (
     FetchResult,
     build_client,
     enforce_rate_limit,
+    host_of,
     register,
 )
 from .parsers import get_parser
@@ -25,7 +26,8 @@ class ApiCollector(BaseCollector):
         own_client = client is None
         client = client or build_client()
         try:
-            enforce_rate_limit(source.url, sleeper=sleeper)  # arXiv 等 API 同样限速（§5.9）
+            # arXiv 等 API 同样限速（§5.9）
+            enforce_rate_limit(host_of(source.url), sleeper=sleeper)
             try:
                 resp = client.get(source.url)
                 resp.raise_for_status()

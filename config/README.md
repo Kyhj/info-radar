@@ -15,6 +15,8 @@
 | `schema.yaml` | 版块专属扩展字段定义（items.extra JSON） |
 | `digest.yaml` | 推送计划：时间、渠道、入选规则 |
 
+> 采集礼貌默认值：html/playwright 源遵守 robots.txt（全局 `INFORADAR_RESPECT_ROBOTS`，prod 默认开、dev 默认关；按源 `config: {respect_robots: false}` 可覆盖逃生）；全类型按域名限速（`INFORADAR_MIN_REQUEST_INTERVAL`，默认 3 秒）。rss/search 不套 robots（发布协议/引擎顺延体系），口径见 `apps/collector/robots.py`。
+
 ## 修改规则
 
 - **结构性变更**（增删信源、改分类、改推送时间）：改 YAML → `python manage.py seed_sections`

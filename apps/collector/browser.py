@@ -10,11 +10,13 @@ from .base import (
     CollectorError,
     FetchResult,
     enforce_rate_limit,
+    host_of,
     register,
 )
 from .drivers import PlaywrightFetcher
 from .page_rules import get_rule_for
 from .parse import parse_detail, parse_list
+from .robots import robots_check_enabled, robots_disallows
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +34,12 @@ class PlaywrightCollector(BaseCollector):
             headers = (getattr(source, "config", None) or {}).get("headers")
             fetcher = PlaywrightFetcher(headers=headers)
             fetcher.open()
-            enforce_rate_limit(source.url, sleeper=sleeper)
+            if robots_check_enabled(source) and robots_disallows(
+                    source.url, sleeper=sleeper):
+                raise CollectorError(
+                    f"robots.txt 禁止采集：{name}（确认获授权后可在 config 设 "
+                    "respect_robots: false）")
+            enforce_rate_limit(host_of(source.url), sleeper=sleeper)
             items = parse_list(
                 fetcher.html(source.url, wait_selector=rule.list.item),
                 rule.list, source.url)
@@ -54,7 +61,11 @@ class PlaywrightCollector(BaseCollector):
     def _enrich_details(self, source, rule, fetcher, sleeper, items) -> None:
         """逐条渲染详情页替换 raw_content；单条失败不拖垮整轮（细化坑 8），兜底导语。"""
         for item in items:
-            enforce_rate_limit(source.url, sleeper=sleeper)
+            if robots_check_enabled(source) and robots_disallows(
+                    item.url, sleeper=sleeper):
+                logger.warning("详情页被 robots.txt 禁止，用列表导语兜底：%s", item.url)
+                continue
+            enforce_rate_limit(host_of(item.url), sleeper=sleeper)
             try:
                 text = parse_detail(
                     fetcher.html(item.url, wait_selector=rule.detail.content),

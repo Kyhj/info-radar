@@ -92,7 +92,9 @@ INFORADAR_SECTIONS_DIR = BASE_DIR / "config" / "sections"
 
 # ---- 采集运行常量 ----
 INFORADAR_MIN_REQUEST_INTERVAL = int(
-    os.environ.get("INFORADAR_MIN_REQUEST_INTERVAL", "3"))  # 每源最小请求间隔（秒，礼貌限速）
+    os.environ.get("INFORADAR_MIN_REQUEST_INTERVAL", "3"))  # 每域最小请求间隔（秒，礼貌限速）
+# html/playwright 页面采集遵守 robots.txt（rss/search 不套；按源 config.respect_robots 可覆盖）
+INFORADAR_RESPECT_ROBOTS = os.environ.get("INFORADAR_RESPECT_ROBOTS", "1") == "1"
 # 标题相似判重阈值（difflib ratio，M1-T4）
 INFORADAR_TITLE_SIMILARITY_THRESHOLD = float(
     os.environ.get("INFORADAR_TITLE_SIMILARITY_THRESHOLD", "0.88"))

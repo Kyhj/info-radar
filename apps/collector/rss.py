@@ -16,6 +16,7 @@ from .base import (
     RawItem,
     build_client,
     enforce_rate_limit,
+    host_of,
     register,
 )
 
@@ -65,7 +66,7 @@ class RssCollector(BaseCollector):
         own_client = client is None
         client = client or build_client()
         try:
-            enforce_rate_limit(source.url, sleeper=sleeper)
+            enforce_rate_limit(host_of(source.url), sleeper=sleeper)
             headers = {}
             if etag := getattr(source, "etag", ""):
                 headers["If-None-Match"] = etag

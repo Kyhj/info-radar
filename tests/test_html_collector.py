@@ -175,6 +175,37 @@ def test_rate_limit_covers_detail_pages(web_source, httpx_mock, monkeypatch):
     assert len(sleeps) == 2        # 首请求不 sleep，详情各补一次
 
 
+LIST_HTML_CROSS_DOMAIN = (
+    "<html>"
+    '<div class="it"><a class="t" href="https://other.com/p/1">标题一</a>'
+    '<span class="d">导语一</span></div>'
+    '<div class="it"><a class="t" href="/p/2">标题二</a>'
+    '<span class="d">导语二</span></div>'
+    "</html>")
+
+
+def test_rate_limit_keyed_by_fetch_domain(web_source, httpx_mock, monkeypatch):
+    """v2.2：限速 key 按实际抓取 URL 的域名（非 source.url 整串）——跨域详情
+    各按各的域记账：other.com 详情不应因 e.com 列表刚抓过而等待。"""
+    from apps.collector import base
+
+    monkeypatch.setattr(base, "_last_request_at", {})
+    seen, sleeps = [], []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        seen.append(url)
+        if url == LIST_URL:
+            return httpx.Response(200, text=LIST_HTML_CROSS_DOMAIN)
+        return httpx.Response(200, text=DETAIL_HTML)
+
+    get_collector("html").fetch(
+        web_source, client=build_client(transport=httpx_mock(handler)),
+        sleeper=sleeps.append)
+    assert seen == [LIST_URL, "https://other.com/p/1", "https://e.com/p/2"]
+    assert len(sleeps) == 1  # 只有 e.com/p/2 与同域列表间隔不足补差；other.com 首见免睡
+
+
 def test_invalid_selector_translated_to_collector_error(web_source, httpx_mock):
     """评审 I-1：lexbor 对坏语法选择器（'.it >'、含 @、::text）抛 SelectolaxError——
     必须转译成 CollectorError，否则穿透 fetch 只被 scheduler 兜底日志吃掉：

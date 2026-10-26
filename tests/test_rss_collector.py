@@ -59,6 +59,23 @@ def test_parses_real_fixture(httpx_mock):
         assert i.published_at is None or i.published_at.tzinfo is not None
 
 
+def test_rate_limit_keyed_by_domain_across_sources(httpx_mock, monkeypatch):
+    """v2.2：限速 key 是抓取 URL 的域名而非源 URL 整串——同域两源连续抓，
+    第二源首个请求也按域补差（旧口径 keyed source.url 时互不约束）。"""
+    from apps.collector import base
+
+    monkeypatch.setattr(base, "_last_request_at", {})
+    sleeps = []
+    client = build_client(transport=httpx_mock(
+        lambda r: httpx.Response(200, content=MINIMAL_FEED)))
+    RssCollector().fetch(_source(url="http://e.com/feed"),
+                         client=client, sleeper=sleeps.append)
+    assert sleeps == []  # 该域第一请求不睡
+    RssCollector().fetch(_source(url="http://e.com/other-feed"),
+                         client=client, sleeper=sleeps.append)
+    assert len(sleeps) == 1  # 同域异源：首请求也补差
+
+
 def test_missing_field_entries_skipped(httpx_mock, caplog):
     """TC-M1-02：坏例 fixture——缺 title/url 的 entry 跳过并计数，好 entry 照常产出。"""
     feed = (FIXTURES / "rss" / "bad_missing_fields.xml").read_bytes()
@@ -153,8 +170,9 @@ def test_rate_limit_sleeper_injected(httpx_mock, monkeypatch):
     assert sleeps == []  # 首次不限
     collector.fetch(_source(), client=client, sleeper=sleeps.append)
     assert 0 < sleeps[0] <= 4  # 同源立即二抓 → 补差 ≈3s
-    collector.fetch(_source("http://e.com/other"), client=client, sleeper=sleeps.append)
-    assert len(sleeps) == 1  # 不同源不互限
+    # v2.2：限速 key 是域名——异域不互限；同域异源互限见下方 keyed_by_domain 用例
+    collector.fetch(_source("http://other.com/feed"), client=client, sleeper=sleeps.append)
+    assert len(sleeps) == 1  # 不同域不互限
 
 
 def test_enforce_rate_limit_elapsed_no_sleep(monkeypatch):
