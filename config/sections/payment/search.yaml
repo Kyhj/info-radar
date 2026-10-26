@@ -1,0 +1,37 @@
+# ============================================
+# 跨境支付版块 · 搜索策略（八件套之三）
+# v2.2 纯搜索起步（无订阅源）：中外监管 + 卡组织 + 机构动态双面词表
+# ============================================
+
+enabled: true
+name: 支付搜索              # seed 身份键 + 卡片「来源」列显示名（AI 版块缺省「搜索采集」）
+interval_minutes: 120
+recency_days: 7
+max_results_per_query: 10
+
+engines:
+  - bing
+  - yandex                  # 顺延口径沿 v2.1：请求失败/解析 0 条/captcha 才换引擎
+
+# 不设 site_limits（版本计划 Q11：机构/行业资讯不限于政府站；云上 bing 对 site: 降级也因此规避）
+
+# 关键词组：组内 AND，每轮全组跑（组数即单轮 SERP 覆盖面，非轮换）
+queries:
+  # —— 中文组 ——
+  - ["跨境支付"]                  # ①②③⑤ 中文面总门：单词组过滤恒过，宽口兜底
+  - ["央行", "跨境"]              # ① 央行/人民币跨境政策
+  - ["外汇局", "支付"]            # ① 外汇管理与支付机构处罚
+  - ["跨境人民币", "结算"]        # ①⑥ 结算侧中文报道
+  - ["稳定币", "监管"]            # ④ 稳定币立法中文报道
+  - ["跨境收款"]                  # ⑤ PSP 行业词（连连/PingPong/空中云汇的媒体语汇）
+  # —— 英文组 ——
+  - ["cross-border", "payments"]  # ①②③⑤ 英文面总门
+  - ["stablecoin", "payments"]    # ④ 应用面（标题含 stablecoin 即过滤达标）
+  - ["stablecoin", "regulation"]  # ④ 立法面（过滤同上，SERP 定向不同）
+  - ["Visa", "Mastercard"]        # ③ 卡组织（命中其一即过）
+  - ["payment", "license"]        # ② 牌照/准入（美式拼写；英式 licence 漏召 M3 视数据调）
+  - ["acquirer", "compliance"]    # ③ 收单合规
+  - ["CBDC", "cross-border"]      # ⑥ mBridge/多边央行数字货币桥
+
+filter:
+  min_title_relevance: 0.5   # 英文组漏召明显则降 0.34（纯配置）

@@ -1,0 +1,25 @@
+# ============================================
+# 跨境支付版块 · 推送计划（八件套之七）
+# v1 不推送，只看板（版本计划定稿）；键位已留，v1.x 启用即合规
+# channels 候选: feishu(自定义机器人 Webhook) | email | telegram
+# ============================================
+
+daily:
+  enabled: false
+  cron: "0 8 * * *"            # 每天 08:00
+  window_hours: 24
+  min_importance: 4            # ★4 及以上才进日报
+  max_items: 15
+  channels: [feishu]
+  title_template: "跨境支付雷达日报 · {date}"   # 含「雷达」=飞书机器人关键词
+  lead_intro: true
+
+weekly:
+  enabled: false
+  cron: "0 9 * * 1"            # 每周一 09:00
+  window_days: 7
+  min_importance: 4
+  max_items: 30
+  channels: [email]
+
+deadline_reminder: null        # v1.x 启用：提前 N 天提醒申报截止（依赖 deadline 生成列）

@@ -1,0 +1,23 @@
+# ============================================
+# 跨境支付版块 · 扩展字段定义（八件套之六）
+# 五字段原样复用 policy（版本计划 Q9）；extra 字段名与 MySQL 生成列绑死——不可改名
+# ============================================
+
+version: 1
+fields:
+  - name: issuer            # 发文机关/支付机构名
+    type: string
+    title: 发文机关         # 监管发文机关（央行/HKMA/欧盟）或新闻主事机构（Visa/Stripe/PingPong）
+  - name: doc_number
+    type: string
+    title: 文号             # 机构动态类常无文号，LLM 省略该键
+  - name: level
+    type: enum
+    title: 政策级别
+    options: [国家, 省, 市, 区县, 外国/国际]
+  - name: effective_date
+    type: date
+    title: 实施日期
+  - name: deadline          # 字段名与生成列绑死，勿改
+    type: datetime
+    title: 申报截止日期

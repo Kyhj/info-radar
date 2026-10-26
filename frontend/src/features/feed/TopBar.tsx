@@ -4,7 +4,8 @@
  *  2026-10-21 owner：下滚后收缩为右对齐紧凑 pill——rail 档定宽 300px 与右栏今日概览同宽，
  *  中屏收 fit-content；隐藏品牌文字；搜索展开期间不收缩（浮层需要整行）；
  *  移动档（<860）不收缩保持原样；width 300ms 过渡（fit-content 端靠 interpolate-size 渐进平滑）。
- *  2026-10-23 M4：出海政策转真 tab（/s/policy），ghost 占位删除；移动档 nav 单行横滚。 */
+ *  2026-10-23 M4：出海政策转真 tab（/s/policy），ghost 占位删除；移动档 nav 单行横滚。
+ *  2026-10-26 v2.2 M2：跨境支付第三 tab（/s/payment）。 */
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useParams } from "react-router-dom";
 
@@ -150,7 +151,7 @@ export function TopBar({
           </kbd>
         </label>
       )}
-      {/* 移动档（<860）：nav 单行横滚兜住两版块 tab（overflow-x 后 flex 自动 min-size 归零，
+      {/* 移动档（<860）：nav 单行横滚兜住三版块 tab（overflow-x 后 flex 自动 min-size 归零，
           max-w-full 兜边界），滚动条隐藏双口径（Firefox/WebKit）——桌面 ≥860 放得下，视觉无变化。 */}
       <nav
         className="ml-auto flex items-center gap-4 stack:ml-0 stack:gap-2.5 stack:max-w-full stack:overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -161,6 +162,9 @@ export function TopBar({
         </NavLink>
         <NavLink to="/s/policy" className={cls}>
           出海政策
+        </NavLink>
+        <NavLink to="/s/payment" className={cls}>
+          跨境支付
         </NavLink>
       </nav>
       <NavLink to={`/s/${slug}/favorites`} className={favCls}>

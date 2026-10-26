@@ -1,5 +1,5 @@
 /** TopBar 搜索测试（owner 2026-10-20：搜索收进 topbar，默认图标、点击/Ctrl-K 展开）。 */
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
@@ -80,6 +80,20 @@ describe("TopBar 搜索（收进 topbar）", () => {
     expect(ai).toHaveAttribute("href", "/s/ai");
     expect(ai.className).not.toContain("font-bold");
     expect(screen.getByRole("link", { name: "出海政策" }).className).toContain("font-bold");
+  });
+
+  it("跨境支付第三 tab：nav 内版块 link 顺序 AI 情报 → 出海政策 → 跨境支付，/s/payment href 与同款 pill 样式（TC-M2-01/02）", () => {
+    renderBar();
+    const pay = screen.getByRole("link", { name: "跨境支付" });
+    expect(pay).toHaveAttribute("href", "/s/payment");
+    // 同款样式锚关键修饰符 rounded-[10px]（坑 14：class 只锚关键修饰符）
+    expect(pay.className).toContain("rounded-[10px]");
+    const nav = screen.getByRole("navigation", { name: "主导航" });
+    expect(within(nav).getAllByRole("link").map((l) => l.textContent)).toEqual([
+      "AI 情报",
+      "出海政策",
+      "跨境支付",
+    ]);
   });
 
   it("ghost 无残留：无「规划中」文案、无 aria-disabled 占位 span（TC-M4-03）", () => {

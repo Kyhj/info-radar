@@ -1,0 +1,32 @@
+# ============================================
+# 跨境支付版块 · 订阅信源清单（八件套之二）
+# type: rss | api | html | search | playwright
+# 2026-10-26 owner 拍板偏离 Q16（纯搜索起步）：免费引擎英文面系统性证伪
+# （细化 §5——机场 IP 段被 yandex 拉黑 + cn.bing 英文查询 zh-CN 垃圾 SERP），
+# 英文面改 RSS 直订三源起步；候选补源（央行/外汇局/HKMA/MAS 公告页）留 v1.x
+# ============================================
+
+sources:
+  - name: PYMNTS
+    type: rss
+    url: https://www.pymnts.com/feed/          # 支付行业第一媒体（实测 200/10 条）
+    interval_minutes: 60
+    weight: 1.0
+    enabled: true
+    note: 英文面主力——支付产品/合规/卡组织/央行数字货币全覆盖
+
+  - name: CoinDesk
+    type: rss
+    url: https://www.coindesk.com/arc/outboundfeeds/rss/   # 实测 200/25 条
+    interval_minutes: 120
+    weight: 1.0
+    enabled: true
+    note: 稳定币立法/发行/跨境支付应用面（GENIUS Act 等主阵地）
+
+  - name: Cointelegraph
+    type: rss
+    url: https://cointelegraph.com/rss         # 实测 200/30 条
+    interval_minutes: 120
+    weight: 1.0
+    enabled: true
+    note: 加密支付/稳定币 ETF/交易所上下架动态
