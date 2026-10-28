@@ -3,15 +3,9 @@
   "configurations": [
     {
       "name": "prototypes",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["-y", "http-server", "doc/prototypes", "-p", "8399", "-c-1", "--silent"],
-      "port": 8399
-    },
-    {
-      "name": "frontend",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--dir", "frontend", "dev"],
-      "port": 5173
+      "runtimeArgs": ["--dir", "frontend", "exec", "vite", "../doc/prototypes", "--port", "4179", "--strictPort"],
+      "port": 4179
     }
   ]
 }

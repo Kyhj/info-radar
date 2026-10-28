@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>出海政策版块 · 五版效果图索引 · 资讯雷达</title>
+<style>
+:root[data-theme="light"]{
+  --page:#EEF1F8; --ink:#1F2937; --sub:#5B6472; --faint:#8B93A3; --line:#DCE0EA;
+  --card:rgba(255,255,255,.66); --cardBd:#fff; --cardShadow:rgba(31,45,80,.08);
+  --teal:#087F72; --purple:#7C5CFF; --star:#D97706;
+  --c1:#2a78d6; --c2:#eb6834; --c3:#1baf7a; --c4:#eda100; --c5:#e87ba4; --c6:#008300;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --page:#131417; --ink:#E6E4DE; --sub:#A8ADB6; --faint:#787E88; --line:#2A2E35;
+  --card:rgba(26,28,32,.72); --cardBd:rgba(255,255,255,.10); --cardShadow:rgba(0,0,0,.35);
+  --teal:#0DA898; --purple:#9B82FF; --star:#F0A84B;
+  --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; --c6:#3da93d;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:
+  radial-gradient(560px 420px at 12% 6%, rgb(13 168 152 / .28), transparent 70%),
+  radial-gradient(620px 460px at 88% 14%, rgb(124 92 255 / .24), transparent 70%),
+  radial-gradient(540px 480px at 74% 86%, rgb(255 121 168 / .20), transparent 70%),
+  var(--page);
+  font:15px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:6px}
+
+.wrap{max-width:860px;margin:0 auto;padding:40px 18px 70px}
+h1{margin:0;font-size:26px;font-weight:850}
+.sub{margin:8px 0 0;color:var(--sub);font-size:14px}
+
+.note{margin:22px 0;padding:14px 18px;border-radius:14px;background:var(--card);
+  border:1px solid var(--cardBd);box-shadow:0 6px 24px var(--cardShadow);
+  font-size:13.5px;color:var(--sub)}
+.note b{color:var(--ink)}
+
+ol{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:14px;counter-reset:v}
+li{counter-increment:v}
+a.card{display:flex;gap:16px;align-items:flex-start;padding:18px 20px;border-radius:16px;
+  background:var(--card);border:1px solid var(--cardBd);box-shadow:0 6px 24px var(--cardShadow);
+  text-decoration:none;transition:transform .15s ease, box-shadow .15s ease}
+a.card:hover{transform:translateY(-2px);box-shadow:0 10px 32px var(--cardShadow)}
+a.card::before{content:counter(v,upper-latin);flex:none;width:38px;height:38px;border-radius:11px;
+  display:grid;place-items:center;font-weight:850;font-size:17px;color:#fff;
+  background:linear-gradient(135deg,var(--teal),var(--purple));box-shadow:0 3px 10px rgba(13,168,152,.35)}
+.card h2{margin:0;font-size:17px;font-weight:800}
+.card .axis{font-size:12px;color:var(--star);font-weight:700;margin-left:8px}
+.card p{margin:4px 0 0;font-size:13.5px;color:var(--sub);line-height:1.65}
+.card .open{flex:none;align-self:center;font-size:12.5px;color:var(--teal);font-weight:700;white-space:nowrap}
+.foot{margin-top:36px;font-size:12.5px;color:var(--faint);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>出海政策版块 · 布局选型效果图</h1>
+  <p class="sub">2026-10-28 ｜ 每版 = 布局库的一个条目，任何版块将来可选用 ｜ 各版共用同一份 16 条假数据（F 为 B/E/C 合成版）</p>
+
+  <div class="note">
+    <b>怎么看：</b>手机优先（~390px），桌面同页自适应；每版右上角有<b>明暗主题切换</b>（兼作全站暗色机制的参考实现）。
+    顶栏为统一壳仅作上下文，选型只看内容区。假数据字段对齐真实 schema：六类分类、发文机关 / 文号 / 级别 / 实施日期 / 申报截止。
+  </div>
+
+  <ol>
+    <li><a class="card" href="效果图-出海政策-A公报风.html">
+      <div><h2>政策公报风<span class="axis">主轴：类别</span></h2>
+      <p>红头文头线 + 宋体公文排版，六大类分栏、编号目录。最权威严肃的一版，高信息密度。</p></div>
+      <span class="open">打开 →</span></a></li>
+    <li><a class="card" href="效果图-出海政策-B地缘雷达风.html">
+      <div><h2>地缘雷达风<span class="axis">主轴：地区</span></h2>
+      <p>按辖区分组（中国 / 美国 / 欧盟 / 日韩 / 其他），国别徽标 + 升温线索。中标需补地区字段或从发文机关推导。</p></div>
+      <span class="open">打开 →</span></a></li>
+    <li><a class="card" href="效果图-出海政策-C情报时间轴风.html">
+      <div><h2>情报时间轴风<span class="axis">主轴：时间</span></h2>
+      <p>每日简报体：日期大标头 + 一句话综述，时间轴按天分组下挂条目，类别色点沿轴线排布。</p></div>
+      <span class="open">打开 →</span></a></li>
+    <li><a class="card" href="效果图-出海政策-D终端面板风.html">
+      <div><h2>终端面板风<span class="axis">主轴：状态扫描</span></h2>
+      <p>琥珀磷光终端（暗）/ 纸带打字机（明）：等宽字、NEW / DL-04D 状态旗标、扫描状态行，密度最高。</p></div>
+      <span class="open">打开 →</span></a></li>
+    <li><a class="card" href="效果图-出海政策-E行动看板风.html">
+      <div><h2>行动看板风<span class="axis">主轴：行动性</span></h2>
+      <p>按"要你干什么"组织：申报倒计时块、即将施行、今日必读 + 全部动态。截止 / 实施日期两个字段当一等公民。</p></div>
+      <span class="open">打开 →</span></a></li>
+    <li><a class="card" href="效果图-出海政策-F地缘行动风.html">
+      <div><h2>地缘行动风<span class="axis">合成：B 主调 + E + C</span></h2>
+      <p>B 的地缘骨架为主调：辖区分组 + 升温线索；融入 E 的行动层（统计 tile、申报倒计时、必读/施行）与 C 的简报层（日期综述、时间戳、状态章）。</p></div>
+      <span class="open">打开 →</span></a></li>
+  </ol>
+
+  <footer class="foot">
+    <span>效果图索引（非上线页面）｜ 选定后按版本计划 → 开发细化 → 任务清单 → 上线事项立 v2.3</span>
+    <span class="num">粤ICP备2026157959号</span>
+  </footer>
+</main>
+</body>
+</html>
