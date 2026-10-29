@@ -54,7 +54,7 @@ const PCAT: Record<string, string> = {
 
 /** policy 六类取色走 pcat 令牌（坑 13：勿混 format.ts catColor——那是 AI 七类） */
 export function pcatColor(category: string): string {
-  return PCAT[category] ? `var(${PCAT[category]})` : "#A8A29E";
+  return PCAT[category] ? `var(${PCAT[category]})` : "var(--color-faint)";
 }
 
 /** extra 字符串安全读取（LLM 子集可能缺键） */

@@ -112,8 +112,16 @@ class Command(BaseCommand):
                 self.stderr.write(f"LLM 批次失败（{len(batch)} 条落 OTHER）：{e}")
                 assigned.extend((it, "OTHER", "other") for it in batch)
                 continue
-            by_index = {r.get("index"): r.get("region") for r in rows_out
-                        if isinstance(r, dict)}
+            # index 收编 int（主链路 Pydantic 同款兜底）：LLM 回字符串型索引时
+            # 不整批误落 OTHER（实跑后幂等跳过，无法自愈）
+            by_index: dict[int, str | None] = {}
+            for r in rows_out:
+                if not isinstance(r, dict):
+                    continue
+                try:
+                    by_index[int(r.get("index"))] = r.get("region")
+                except (TypeError, ValueError):
+                    continue
             for i, it in enumerate(batch):
                 region = by_index.get(i)
                 if region in Item.REGIONS:

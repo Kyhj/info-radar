@@ -78,3 +78,15 @@ def test_refuses_section_without_region_field(db):
     Section.objects.create(slug="ai", name="AI 情报")
     with pytest.raises(CommandError, match="region"):
         call_command("backfill_region", section="ai")
+
+
+def test_llm_string_index_coerced(policy_items, llm_mock):
+    """LLM 回字符串型 index：收编 int 正确打标，不误落 OTHER（OCR 审查修复回归锁）。"""
+
+    def _str_fn(entries, prompt, taxonomy):
+        return json.dumps({"items": [{"index": str(e["index"]), "region": "INT"}
+                                     for e in entries]})
+
+    llm_mock(_str_fn)
+    call_command("backfill_region", section="policy")
+    assert _extra(Item.objects.get(title="无区C").pk)["region"] == "INT"

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Filters } from "../../../../lib/filters";
 import type { SourceRef } from "../../../../api/types";
-import { SourceSelect } from "../../FilterRail";;
+import { SourceSelect } from "../../FilterRail";
 
 export function FilterPopover({
   sources,
