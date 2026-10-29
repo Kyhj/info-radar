@@ -7,6 +7,7 @@ slug: ai                    # 版块唯一标识，路由 /s/ai/，API /api/ai/.
 name: AI 情报
 description: AI 领域情报——模型发布、研究进展、产品动态、行业融资、政策监管
 enabled: true
+layout: default              # 前端布局注册名（v2.3 布局库；改后 seed_sections 同步）
 
 languages: [zh, en]         # 信源语言（英文源摘要自动翻译为中文）
 

@@ -10,6 +10,8 @@ export interface Envelope<T> {
 export interface SectionRef {
   slug: string;
   name: string;
+  /** 前端布局注册名（v2.3）；旧后端缺省 = default */
+  layout?: string;
 }
 
 export interface Item {
@@ -25,6 +27,8 @@ export interface Item {
   source: string | null;
   starred: boolean;
   read_at: string | null;
+  /** LLM 抽取字段（v2.3 M3 起列表返回；policy 六字段/AI 四字段，按版块 schema 裁剪）。 */
+  extra?: Record<string, unknown>;
 }
 
 export interface ItemDetail extends Item {
@@ -72,4 +76,17 @@ export interface Counts {
 export interface SourceRef {
   id: number;
   name: string;
+}
+
+/** geo 布局 stats 端点（M3-T5）：regions 近 7 天窗口（只列本周有值辖区，n 降序）+
+ *  nearest_deadline（北京日）；today_new 不在此（M3 裁决：从 overview 取）。 */
+export interface RegionStat {
+  region: string;
+  n: number;
+  prev_n: number;
+}
+
+export interface Stats {
+  regions: RegionStat[];
+  nearest_deadline: { date: string; title: string } | null;
 }

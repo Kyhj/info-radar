@@ -20,7 +20,7 @@ export function RightRail({ slug, counts }: { slug: string; counts?: Counts }) {
         {rows.map(({ k, v, hot }) => (
           <div key={k} className="flex items-center gap-2 py-1 text-xs">
             <span className={hot ? "font-bold text-teal-ink" : "text-sub"}>{k}</span>
-            <i className="h-px flex-1 bg-white/70" />
+            <i className="h-px flex-1 bg-surface/70" />
             <b className="num text-ink">{v ?? "—"}</b>
           </div>
         ))}

@@ -2,6 +2,12 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "dev",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "frontend", "dev"],
+      "port": 5173
+    },
+    {
       "name": "prototypes",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--dir", "frontend", "exec", "vite", "../doc/prototypes", "--port", "4179", "--strictPort"],

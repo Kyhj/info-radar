@@ -40,4 +40,15 @@ describe("filters 编解码", () => {
     expect(parseFilters("?order=heat")).toEqual({ order: "heat" });
     expect(toQuery({ order: "time" })).toBe("?order=time");
   });
+
+  it("region 分组键往返无损（TC-M4-03）；非法值回默认丢弃", () => {
+    for (const r of ["CN", "US", "EU", "AF", "SEA", "ME", "OTHER"]) {
+      const qs = `?region=${r}`;
+      const f = parseFilters(qs);
+      expect(f.region).toBe(r);
+      expect(toQuery(f)).toBe(qs);
+    }
+    expect(parseFilters("?region=XX")).toEqual({}); // 非分组键丢弃（不进 API，后端 400 防线前端先挡）
+    expect(toQuery({ region: undefined })).toBe("");
+  });
 });

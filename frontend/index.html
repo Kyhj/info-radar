@@ -2,6 +2,19 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // FOUC 防闪：CSS 加载前把主题写上 html。口径与 /src/lib/theme.ts 一致（键 ir-theme，
+      // localStorage 记忆优先 → prefers-color-scheme → light），TC-M2-04 断言两端一致。
+      // try 包裹：存储被禁（SecurityError）时降级明色，不能让首帧脚本报错。
+      try {
+        (function () {
+          var t = localStorage.getItem("ir-theme");
+          if (t !== "light" && t !== "dark")
+            t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          document.documentElement.setAttribute("data-theme", t);
+        })();
+      } catch (e) {}
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#EEF1F8" />
     <title>资讯雷达</title>
@@ -11,7 +24,7 @@
     <script type="module" src="/src/main.tsx"></script>
     <!-- ICP 页脚为 index.html 静态壳：无 JS 亦可见（备案合规口径，TC-P2-26）；
          SPA 内部不再重复渲染，P4-T2 模板下线后此处是唯一落点 -->
-    <footer style="padding: 24px 0 32px; text-align: center; font-size: 12px; color: #8b93a3">
+    <footer style="padding: 24px 0 32px; text-align: center; font-size: 12px; color: var(--color-faint)">
       粤ICP备2026157959号
     </footer>
   </body>

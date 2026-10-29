@@ -54,8 +54,8 @@ export function FavoritesPage() {
               aria-pressed={on}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] ${
                 on
-                  ? "border-teal-bright/60 bg-white/80 font-bold text-ink"
-                  : "border-white/55 bg-white/38 text-sub hover:text-ink"
+                  ? "border-teal-bright/60 bg-surface-strong font-bold text-ink"
+                  : "border-surface/55 bg-surface/38 text-sub hover:text-ink"
               }`}
               onClick={() => set({ category: on ? undefined : c.name })}
             >
@@ -70,7 +70,7 @@ export function FavoritesPage() {
             <button
               key={v}
               aria-pressed={order === v}
-              className={`px-3 py-1 text-[13px] ${order === v ? "bg-white/80 font-bold text-ink" : "text-sub hover:text-ink"} ${i > 0 ? "border-l border-white/70" : ""}`}
+              className={`px-3 py-1 text-[13px] ${order === v ? "bg-surface-strong font-bold text-ink" : "text-sub hover:text-ink"} ${i > 0 ? "border-l border-surface/70" : ""}`}
               onClick={() => set({ order: v })}
             >
               {label}

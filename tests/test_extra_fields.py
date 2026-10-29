@@ -58,3 +58,27 @@ def test_naive_datetime_treated_as_beijing():
     不再原样入库（否则生成列早 8h）。"""
     assert validate_extra({"deadline": "2026-02-01T09:00:00"}, FIELDS) == {
         "deadline": "2026-02-01T01:00:00"}   # 北京 09:00 → UTC 01:00
+
+
+# ---- TC-M3-07（v2.3 M3-T3）：region 枚举进 schema，AI 版块不声明 ----
+
+def test_policy_region_enum_trims_out_of_enum():
+    """TC-M3-07：policy schema.yaml 声明 region 枚举——"RW" 写入、"卢旺达"（非枚举码）
+    丢弃不抛；options 与 models.Item.REGIONS 镜像（两处同步改的回归锚）。"""
+    from apps.catalog.models import Item
+    from apps.collector.core import load_section
+
+    fields = load_section("policy").schema_fields
+    region = next(f for f in fields if f["name"] == "region")
+    assert tuple(region["options"]) == Item.REGIONS
+    assert validate_extra({"region": "RW"}, fields) == {"region": "RW"}
+    assert validate_extra({"region": "卢旺达"}, fields) == {}
+
+
+def test_ai_schema_has_no_region():
+    """TC-M3-07（定案 #12）：ai schema 未声明 region → LLM 输出含之也被裁剪。"""
+    from apps.collector.core import load_section
+
+    fields = load_section("ai").schema_fields
+    assert all(f["name"] != "region" for f in fields)
+    assert "region" not in validate_extra({"region": "US", "issuer": "x"}, fields)

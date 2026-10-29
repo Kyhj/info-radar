@@ -1,12 +1,14 @@
 /** sticky 玻璃 topbar（N 原型 .top）：品牌/搜索/版块导航/收藏 pill。
  *  2026-10-20 owner 裁决：AI 情报（原信息流）/出海政策是版块；收藏属个人区，居最右、样式异于版块；
  *  信源导航下线（配置面不暴露）；搜索收进 topbar——默认仅图标，点击或 Ctrl-K 展开（不占整行）。
- *  2026-10-21 owner：下滚后收缩为右对齐紧凑 pill——rail 档定宽 300px 与右栏今日概览同宽，
+ *  2026-10-21 owner：下滚后收缩为右对齐紧凑 pill——rail 档定宽与右栏今日概览同宽
+ *  （M2 定案 #10 主题按钮加入后 300→336，右列同改），
  *  中屏收 fit-content；隐藏品牌文字；搜索展开期间不收缩（浮层需要整行）；
  *  移动档（<860）不收缩保持原样；width 300ms 过渡（fit-content 端靠 interpolate-size 渐进平滑）。
  *  2026-10-23 M4：出海政策转真 tab（/s/policy），ghost 占位删除；移动档 nav 单行横滚。 */
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useParams } from "react-router-dom";
+import { THEME_EVENT, currentTheme, toggleTheme, type Theme } from "../../lib/theme";
 
 function MagnifierIcon() {
   return (
@@ -26,6 +28,24 @@ function MagnifierIcon() {
   );
 }
 
+/* ☀（明态显示，点击去暗）/ ☾（暗态显示）——原型 #themeBtn 口径 */
+function SunIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <circle cx="7" cy="7" r="3" />
+      <path d="M7 .8v1.7M7 11.5v1.7M.8 7h1.7M11.5 7h1.7M2.6 2.6l1.2 1.2M10.2 10.2l1.2 1.2M11.4 2.6l-1.2 1.2M3.8 10.2l-1.2 1.2" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <path d="M11.6 8.7A5 5 0 1 1 5.3 2.4a4 4 0 1 0 6.3 6.3z" />
+    </svg>
+  );
+}
+
 export function TopBar({
   q,
   onSearch,
@@ -37,7 +57,7 @@ export function TopBar({
   const [phase, setPhase] = useState<"closed" | "open" | "closing">(() =>
     q ? "open" : "closed",
   );
-  /* 下滚收缩：滚过顶栏自身高度后收成紧凑 pill（rail 档 300px 与今日概览同宽），回滚到顶恢复。
+  /* 下滚收缩：滚过顶栏自身高度后收成紧凑 pill（rail 档 336px 与右栏今日概览同宽），回滚到顶恢复。
      passive 监听 + 布尔 setState：高频滚动时同值更新被 React 跳过，无额外开销。 */
   const [shrunk, setShrunk] = useState(false);
   useEffect(() => {
@@ -73,21 +93,34 @@ export function TopBar({
     if (phase === "open") ref.current?.focus();
   }, [phase]);
 
+  /* 主题按钮状态：无 Context（刻意），订阅 theme.ts 广播事件同步（含未来其他入口的切换） */
+  const [theme, setTheme] = useState<Theme>(currentTheme);
+  useEffect(() => {
+    const onChange = (e: Event) => setTheme((e as CustomEvent<Theme>).detail);
+    window.addEventListener(THEME_EVENT, onChange);
+    return () => window.removeEventListener(THEME_EVENT, onChange);
+  }, []);
+
   const cls = ({ isActive }: { isActive: boolean }) =>
     `shrink-0 whitespace-nowrap rounded-[10px] px-2.5 py-1 text-sm hover:text-ink ${
-      isActive ? "bg-white/80 font-bold text-ink shadow-[0_1px_4px_rgba(31,45,80,.1)]" : ""
+      isActive ? "bg-surface-strong font-bold text-ink shadow-[0_1px_4px_rgba(31,45,80,.1)]" : ""
     }`;
   const favCls = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] bg-white/40 px-2.5 py-1 text-xs text-sub hover:text-ink ${
+    `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] bg-surface/40 px-2.5 py-1 text-xs text-sub hover:text-ink ${
       isActive ? "font-bold text-ink shadow-[0_1px_4px_rgba(31,45,80,.1)]" : ""
     }`;
 
   /* 收缩态（owner 2026-10-21 补充：仅 ≥860 非移动档，移动端保持原样不收缩）：
-     中屏收成内容宽小胶囊；≥1120 定宽 300px 与右栏（今日概览）同宽对齐。
+     中屏收成内容宽小胶囊；≥1120 定宽 336px 与右栏（今日概览）同宽对齐。
      右对齐（ml-auto）：与右栏同侧、不遮左列正文。搜索展开期间不收缩（浮层需要整行）。
-     min-[53.75rem] = stack(<860) 的 min-width 反向口径，二者拼成完整 860 分界。 */
+     min-[53.75rem] = stack(<860) 的 min-width 反向口径，二者拼成完整 860 分界。
+     2026-10-29 单行约束：5 项内容实宽 ~397px > 336px，flex-wrap 会折双行（pill 82px 高）
+     压住右栏 sticky top-76 → 收缩态隐藏搜索按钮（Ctrl-K/回顶可达）+ gap 16→8、px 16→12，
+     余 logo/导航/主题/收藏 ≈323px 单行入列。 */
   const docked = shrunk && phase === "closed";
-  const dockCls = docked ? "min-[53.75rem]:ml-auto min-[53.75rem]:w-fit rail:w-[300px]" : "";
+  const dockCls = docked
+    ? "min-[53.75rem]:ml-auto min-[53.75rem]:w-fit rail:w-[336px] min-[53.75rem]:gap-x-2 min-[53.75rem]:px-3"
+    : "";
 
   return (
     /* 移动档（原型 ≤860 口径）：flex-wrap 允许导航块换行、间距收紧，版块 tab 横滚不换行——
@@ -111,7 +144,9 @@ export function TopBar({
           type="button"
           aria-label="搜索"
           title="搜索（Ctrl K）"
-          className="shrink-0 rounded-[10px] p-1.5 text-sub hover:bg-white/40 hover:text-ink stack:p-2"
+          className={`shrink-0 rounded-[10px] p-1.5 text-sub hover:bg-surface/40 hover:text-ink stack:p-2 ${
+            docked ? "min-[53.75rem]:hidden" : ""
+          }`}
           onClick={openNow}
         >
           <MagnifierIcon />
@@ -145,7 +180,7 @@ export function TopBar({
               }
             }}
           />
-          <kbd className="num shrink-0 rounded-md border border-white/80 bg-white/50 px-1.5 py-0.5 text-[11px] text-sub stack:hidden">
+          <kbd className="num shrink-0 rounded-md border border-surface/80 bg-surface/50 px-1.5 py-0.5 text-[11px] text-sub stack:hidden">
             Ctrl K
           </kbd>
         </label>
@@ -163,6 +198,17 @@ export function TopBar({
           出海政策
         </NavLink>
       </nav>
+      {/* 主题切换（M2 定案 #10：收藏 pill 左侧、docked 收缩态仍可见 → 定宽 300→336） */}
+      <button
+        type="button"
+        aria-label="切换主题"
+        aria-pressed={theme === "dark"}
+        title={theme === "dark" ? "切到明色" : "切到暗色"}
+        className="shrink-0 rounded-[10px] p-1.5 text-sub hover:bg-surface/40 hover:text-ink stack:p-2"
+        onClick={() => setTheme(toggleTheme())}
+      >
+        {theme === "dark" ? <MoonIcon /> : <SunIcon />}
+      </button>
       <NavLink to={`/s/${slug}/favorites`} className={favCls}>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" />

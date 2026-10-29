@@ -68,7 +68,7 @@ export function DigestsPage() {
               <span
                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                   d.period === "weekly"
-                    ? "bg-[#7C5CFF]/12 text-purple-ink"
+                    ? "bg-purple-ink/12 text-purple-ink"
                     : "bg-teal-bright/12 text-teal-ink"
                 }`}
               >
@@ -123,14 +123,14 @@ function DigestDetail({ digest, loading }: { digest?: DigestFull; loading: boole
   if (loading) return <p className="mt-3 text-center text-sm text-sub">加载中…</p>;
   if (!digest) return null;
   return (
-    <article className="mt-3.5 rounded-[16px] border border-white/60 bg-white/45 px-5 pb-5 pt-4">
+    <article className="mt-3.5 rounded-[16px] border border-surface/60 bg-surface/45 px-5 pb-5 pt-4">
       <div className="text-[11px] font-bold tracking-wide text-sub">
         AI 情报 · {digest.period === "weekly" ? "周报" : "日报"}
       </div>
       <div className="mt-1 text-[17px] font-extrabold text-ink">{digest.title}</div>
       <div className="num mt-0.5 text-xs text-faint">{digest.item_count} 条入选</div>
       {digest.lead && (
-        <div className="mt-2.5 rounded-[12px] bg-white/70 px-4 py-3 text-sm leading-relaxed text-sub">
+        <div className="mt-2.5 rounded-[12px] bg-surface/70 px-4 py-3 text-sm leading-relaxed text-sub">
           {digest.lead}
         </div>
       )}

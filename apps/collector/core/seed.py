@@ -20,7 +20,7 @@ ENGINE_URLS = {"bing": BING_SEARCH_URL, "yandex": YANDEX_SEARCH_URL}
 SOURCE_DEFINITION_FIELDS = (
     "name", "url", "type", "parser", "config", "interval_minutes", "weight", "note")
 SECTION_DEFINITION_FIELDS = (
-    "name", "description", "enabled", "heat_half_life_hours",
+    "name", "description", "enabled", "layout", "heat_half_life_hours",
     "default_source_weight", "weight_min", "weight_max")
 
 
@@ -65,6 +65,7 @@ def _sync_section_row(cfg) -> tuple[Section, list]:
         "name": cfg.section.get("name", cfg.slug),
         "description": cfg.section.get("description", ""),
         "enabled": cfg.section.get("enabled", True),
+        "layout": cfg.section.get("layout", "default"),
         "heat_half_life_hours": heat.get("half_life_hours", 36),
         "default_source_weight": _dec(heat.get("default_source_weight", 1)),
         "weight_min": _dec(weight_range[0]),

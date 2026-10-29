@@ -59,7 +59,7 @@ export function StarButton({ slug, item }: { slug: string; item: Item }) {
         {item.starred ? "★" : "☆"}
       </button>
       {tip && (
-        <span className="absolute top-full right-0 z-50 mt-1 rounded-lg border border-white/70 bg-white/95 px-2.5 py-1 text-xs whitespace-nowrap text-sub shadow-[0_6px_18px_rgba(31,45,80,.18)]">
+        <span className="absolute top-full right-0 z-50 mt-1 rounded-lg border border-surface/70 bg-surface/95 px-2.5 py-1 text-xs whitespace-nowrap text-sub shadow-[0_6px_18px_rgba(31,45,80,.18)]">
           <a
             className="font-bold text-teal-ink hover:underline"
             href={`/admin/login/?next=${encodeURIComponent(pathname + search)}`}

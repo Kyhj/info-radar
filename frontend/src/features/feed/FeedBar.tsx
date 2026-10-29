@@ -19,8 +19,8 @@ export function FeedBar({
   const tog = (on: boolean) =>
     `rounded-full border px-3 py-0.5 text-[13px] stack:py-1 ${
       on
-        ? "border-teal-bright/60 bg-white/80 font-bold text-ink shadow-[0_0_0_2px_rgba(13,168,152,.45)]"
-        : "border-white/60 bg-white/35 text-sub hover:text-ink"
+        ? "border-teal-bright/60 bg-surface-strong font-bold text-ink shadow-[0_0_0_2px_rgba(13,168,152,.45)]"
+        : "border-surface/60 bg-surface/35 text-sub hover:text-ink"
     }`;
   return (
     <div className="glass flex flex-wrap items-center gap-3.5 px-4 py-2.5">
@@ -32,9 +32,9 @@ export function FeedBar({
             aria-pressed={order === o}
             className={`px-3.5 py-1 text-[13px] stack:py-1.5 ${
               order === o
-                ? "bg-white/80 font-bold text-ink"
+                ? "bg-surface-strong font-bold text-ink"
                 : "text-sub hover:text-ink"
-            } ${o === "time" ? "border-l border-white/70" : ""}`}
+            } ${o === "time" ? "border-l border-surface/70" : ""}`}
             onClick={() => onChange({ order: o })}
           >
             {o === "heat" ? "热度" : "最新"}

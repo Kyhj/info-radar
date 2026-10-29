@@ -1,7 +1,7 @@
 # ============================================
 # 出海政策版块 · 扩展字段 Schema（八件套之六）
 # 版块专属结构化字段（存 items.extra JSON）
-# ⚠ 五字段名与 MySQL 生成列绑死（deadline 尤甚，KeyTransform("deadline","extra")）——不可改名
+# ⚠ 六字段名与 MySQL 生成列绑死（deadline/effective_date/region 尤甚）——不可改名
 # ============================================
 
 version: 1
@@ -16,6 +16,11 @@ fields:
     type: enum
     title: 政策级别
     options: [国家, 省, 市, 区县, 外国/国际]
+  - name: region            # 辖区（v2.3 M3；options 与 models.Item.REGIONS 镜像）
+    type: enum
+    title: 辖区
+    options: [CN, US, EU, RW, ET, KE, ZA, NG, VN, TH, ID, MY,
+              SA, AE, AR, BR, KZ, PK, RU, IN, INT, JP, KR, OTHER]
   - name: effective_date
     type: date
     title: 实施日期
