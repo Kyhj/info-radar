@@ -1,6 +1,7 @@
 # ============================================
 # 跨境支付版块 · 扩展字段定义（八件套之六）
-# 五字段原样复用 policy（版本计划 Q9）；extra 字段名与 MySQL 生成列绑死——不可改名
+# 六字段与 policy 逐字一致（版本计划 Q9 五字段 + v2.3 M3 region 对齐，测试锚 parity）；
+# extra 字段名与 MySQL 生成列绑死——不可改名
 # ============================================
 
 version: 1
@@ -15,6 +16,11 @@ fields:
     type: enum
     title: 政策级别
     options: [国家, 省, 市, 区县, 外国/国际]
+  - name: region            # 辖区（v2.3 M3 与 policy 对齐；options 与 models.Item.REGIONS 镜像）
+    type: enum
+    title: 辖区
+    options: [CN, US, EU, RW, ET, KE, ZA, NG, VN, TH, ID, MY,
+              SA, AE, AR, BR, KZ, PK, RU, IN, INT, JP, KR, OTHER]
   - name: effective_date
     type: date
     title: 实施日期

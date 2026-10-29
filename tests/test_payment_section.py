@@ -34,7 +34,7 @@ def test_payment_section_loads():
 
     policy = load_section("policy")
     assert [f["name"] for f in cfg.schema_fields] == [
-        "issuer", "doc_number", "level", "effective_date", "deadline"]
+        "issuer", "doc_number", "level", "region", "effective_date", "deadline"]  # v2.3 M3 region 对齐
     assert ([f["name"] for f in cfg.schema_fields]
             == [f["name"] for f in policy.schema_fields])   # 与 policy 逐字一致
 

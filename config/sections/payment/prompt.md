@@ -1,6 +1,8 @@
 # 跨境支付版块 · LLM 处理提示词（八件套之五）
 
-> 版本 v1.2（2026-10-27 M3 D2：relevant 补「非新闻形态存量资料→false」一例——
+> 版本 v1.3（2026-10-29 合并 v2.3 后与 policy 对齐：schema/prompt 补第 6 字段
+> region 辖区，语义自 policy v1.2 移植并加支付域判定行——修 test parity 断言）。
+> v1.2（2026-10-27 M3 D2：relevant 补「非新闻形态存量资料→false」一例——
 > bing 中文面 SERP 降级灌入百科/产品页/旧政策 44 条 rel_true 实证）。v1.1（2026-10-26
 > M3-T2 owner 拍板：relevant 排除线补 ETF 资金流/价格市值
 > 波动/加密安全事件三例，true 线 ETF 收窄为「事件」——修 M3 D1 误召 3/20 超线）。
@@ -45,6 +47,21 @@
 - `issuer`（发文机关，string）：监管发文机关（央行/HKMA/欧盟）或新闻主事机构（Visa/Stripe/PingPong）
 - `doc_number`（文号，string）：机构动态类常无文号，省略该键
 - `level`（政策级别，enum）：只能从 `国家 / 省 / 市 / 区县 / 外国/国际` 中选一个
+- `region`（辖区，enum）：只能从下方枚举代码中选一个，按 **issuer（发文机关或新闻主事机构）所属辖区**判定：
+
+| issuer 特征 | region |
+|-------------|--------|
+| 美国机构（Fed / OCC / SEC / Visa / Stripe / Circle 等） | US |
+| 欧盟机构（欧委会 / ECB / MiCA 相关） | EU |
+| 中国机构（央行 / 外汇局 / 国务院） | CN |
+| 卢旺达 / 肯尼亚 / 埃塞俄比亚 / 南非 / 尼日利亚 | RW / KE / ET / ZA / NG |
+| 越南 / 泰国 / 印度尼西亚 / 马来西亚 | VN / TH / ID / MY |
+| 沙特 / 阿联酋 | SA / AE |
+| 阿根廷 / 巴西 / 哈萨克斯坦 / 巴基斯坦 / 俄罗斯 / 印度 | AR / BR / KZ / PK / RU / IN |
+| 日本（JPY 稳定币 / FSA 等） / 韩国 | JP / KR |
+| 多国联合（mBridge / BIS 项目等） | INT |
+| 枚举外国家/地区（英国 / 香港 / 新加坡 / 瑞士等）或判定不了的 | OTHER |
+
 - `effective_date`（实施日期，date）：ISO 格式 `YYYY-MM-DD`
 - `deadline`（申报截止日期，datetime）：ISO 8601 格式
 
