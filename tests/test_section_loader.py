@@ -198,7 +198,8 @@ POLICY_TAXONOMY = {
 
 def test_policy_section_loads():
     """TC-M3-01/B17：load_section("policy") 通过——八件套齐、taxonomy 六类名唯一、
-    search dict 各键（engines/queries/site_limits/filter）齐、schema 五字段在。"""
+    search dict 各键（engines/queries/site_limits/filter）齐、schema 六字段在
+    （v2.3 M3 增 region，与 MySQL 生成列绑死，顺序=schema.yaml 声明序）。"""
     cfg = load_section("policy")
     assert cfg.slug == "policy"
     assert cfg.section["name"] == "出海政策"
@@ -208,5 +209,5 @@ def test_policy_section_loads():
         assert key in cfg.search, key
     assert cfg.search["site_limits"] == ["site:gov.cn"]
     assert [f["name"] for f in cfg.schema_fields] == [
-        "issuer", "doc_number", "level", "effective_date", "deadline"]
+        "issuer", "doc_number", "level", "region", "effective_date", "deadline"]
     assert "json" in cfg.prompt.lower()  # DeepSeek JSON mode 前置，勿删

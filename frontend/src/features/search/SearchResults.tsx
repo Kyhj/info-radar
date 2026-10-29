@@ -53,7 +53,7 @@ export function SearchResults({
             key={c.name}
             aria-pressed={on}
             className={`rounded-full border px-3 py-1 text-[13px] ${
-              on ? "border-teal-bright/60 bg-white/80 font-bold text-ink" : "border-white/55 bg-white/38 text-sub hover:text-ink"
+              on ? "border-teal-bright/60 bg-surface-strong font-bold text-ink" : "border-surface/55 bg-surface/38 text-sub hover:text-ink"
             }`}
             onClick={() => onChange({ category: on ? undefined : c.name })}
           >
@@ -67,7 +67,7 @@ export function SearchResults({
           <button
             key={v}
             aria-pressed={days === v}
-            className={`px-3 py-1 text-[13px] ${days === v ? "bg-white/80 font-bold text-ink" : "text-sub hover:text-ink"} ${i > 0 ? "border-l border-white/70" : ""}`}
+            className={`px-3 py-1 text-[13px] ${days === v ? "bg-surface-strong font-bold text-ink" : "text-sub hover:text-ink"} ${i > 0 ? "border-l border-surface/70" : ""}`}
             onClick={() => onChange({ days: v })}
           >
             {label}
@@ -76,7 +76,7 @@ export function SearchResults({
       </div>
 
       {searchQ.isError && (searchQ.error as { code?: number }).code === 5000 ? (
-        <div className="mt-4 w-full rounded-xl border border-amber-300/60 bg-amber-50/80 px-4 py-3 text-sm text-amber-800">
+        <div className="mt-4 w-full rounded-xl border border-amber-300/60 bg-amber-50/80 px-4 py-3 text-sm text-amber-800 dark:border-amber-700/50 dark:bg-amber-950/50 dark:text-amber-300">
           搜索暂不可用，请稍后再试
         </div>
       ) : (

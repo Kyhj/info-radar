@@ -281,7 +281,7 @@ def test_sources_sections_overview(client, env):
     Section.objects.create(slug="beta", name="Beta", enabled=False)
     sections = body(client.get("/api/ui/sections"))["data"]
     assert [s["slug"] for s in sections] == ["ai"]
-    assert set(sections[0].keys()) == {"slug", "name"}
+    assert set(sections[0].keys()) == {"slug", "name", "layout"}  # layout v2.3 M1-T1
 
     FetchLog.objects.create(source=source, status=FetchLog.Status.OK,
                             items_new=3, items_dup=2)

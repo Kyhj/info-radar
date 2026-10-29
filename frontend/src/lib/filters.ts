@@ -4,6 +4,11 @@
 
 export type TimeWindow = "24" | "72" | "all";
 
+/** geo 布局辖区分组键（v2.3 M4，细化 §1.6 七分组 + 全部=无参）；
+ *  单码组（CN/US/EU）直传 API region，多码组（AF/SEA/ME/OTHER）客户端过滤。 */
+export const REGION_GROUPS = ["CN", "US", "EU", "AF", "SEA", "ME", "OTHER"] as const;
+export type RegionGroup = (typeof REGION_GROUPS)[number];
+
 export interface Filters {
   h?: TimeWindow;
   d?: string;
@@ -17,6 +22,8 @@ export interface Filters {
   q?: string;
   /** 搜索态时间范围（近 7/30 天/全部 seg → days=7/30/9999）；仅 q 态消费。 */
   days?: 7 | 30 | 9999;
+  /** 辖区分组键（geo 布局消费）；非法值 parse 层丢弃。 */
+  region?: RegionGroup;
 }
 
 function normalize(f: Filters): Filters {
@@ -34,6 +41,7 @@ function normalize(f: Filters): Filters {
   if (f.q) out.q = f.q;
   if (f.days && f.days !== 30) out.days = f.days; // 30=搜索缺省，不落 URL
   if (f.d) out.d = f.d; // d 有效时 h 互斥不出现在 out
+  if (f.region) out.region = f.region;
   return out;
 }
 
@@ -61,6 +69,8 @@ export function parseFilters(search: string | URLSearchParams): Filters {
   if (p.get("q")) f.q = p.get("q")!;
   const rawDays = Number(p.get("days"));
   if (rawDays === 7 || rawDays === 30 || rawDays === 9999) f.days = rawDays;
+  const rawRegion = p.get("region");
+  if (rawRegion && (REGION_GROUPS as readonly string[]).includes(rawRegion)) f.region = rawRegion as RegionGroup;
   return normalize(f);
 }
 
@@ -78,6 +88,7 @@ export function toQuery(f: Filters): string {
   if (n.page) p.set("page", String(n.page));
   if (n.q) p.set("q", n.q);
   if (n.days) p.set("days", String(n.days));
+  if (n.region) p.set("region", n.region);
   const s = p.toString();
   return s ? `?${s}` : "";
 }

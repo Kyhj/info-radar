@@ -7,8 +7,8 @@ help_text 经模块尾部的循环同步为 MySQL 列注释（db_comment），�
 from decimal import Decimal
 
 from django.db import models
-from django.db.models import DateTimeField, Index
-from django.db.models.fields.json import KeyTransform
+from django.db.models import CharField, DateField, DateTimeField, Index
+from django.db.models.fields.json import KeyTextTransform, KeyTransform
 from django.db.models.functions import Cast
 
 
@@ -21,6 +21,9 @@ class Section(models.Model):
     name = models.CharField("显示名", max_length=64, help_text="看板 Tab 与 Admin 展示名")
     description = models.CharField(
         "简介", max_length=256, blank=True, default="", help_text="一句话说明版块定位，可空")
+    layout = models.CharField(
+        "版块布局", max_length=32, default="default",
+        help_text="前端布局注册名（v2.3 布局库）；未注册值由前端回退 default")
     enabled = models.BooleanField(
         "启用", default=True, help_text="版块总开关；关闭后不抓取、不处理、不推送")
     heat_half_life_hours = models.IntegerField(
@@ -186,13 +189,34 @@ class Item(models.Model):
         "版块扩展字段", default=dict, blank=True,
         help_text="按所属版块 schema.yaml 定义（如政策文号/申报截止），通用字段之外一律进这里")
 
-    # Django 5 生成列：MySQL 方言 KeyTransform（KeyTextTransform 是 PG 方言）套 Cast（防坑 #7）
+    # Django 5 生成列。日期/时间目标：KeyTransform+Cast（CAST AS DATETIME/DATE 不吃 JSON 引号，
+    # MySQL 方言有效——KeyTextTransform 的 ->> 换算为文本，反丢类型）。
     deadline = models.GeneratedField(
         expression=Cast(KeyTransform("deadline", "extra"), output_field=DateTimeField()),
         output_field=DateTimeField(),
         db_persist=False,
         verbose_name="申报截止",
         help_text="extra.deadline 的生成列（政策版块刚需样板）；AI 版块为 NULL，可忽略")
+
+    # M3 数据层。文本目标必须 KeyTextTransform（->> 即 JSON_UNQUOTE）：
+    # KeyTransform+Cast(CHAR) 会把 JSON 引号一起 CAST 进来（实测列值='"US"'）——
+    # datetime/date 目标无此问题（见上）。辖区枚举见 REGIONS。
+    region = models.GeneratedField(
+        expression=KeyTextTransform("region", "extra"),
+        output_field=CharField(max_length=8),
+        db_persist=False,
+        verbose_name="辖区",
+        help_text="extra.region 的生成列（REGIONS 枚举单值）；未打标为 NULL")
+    effective_date = models.GeneratedField(
+        expression=Cast(KeyTransform("effective_date", "extra"), output_field=DateField()),
+        output_field=DateField(),
+        db_persist=False,
+        verbose_name="实施日期",
+        help_text="extra.effective_date 的生成列（ISO 日期）；order=effective_date 排序键")
+
+    # M3 辖区码枚举（Q9 定稿，policy schema.yaml options 与此镜像——加国家两处同步改）
+    REGIONS = ("CN", "US", "EU", "RW", "ET", "KE", "ZA", "NG", "VN", "TH", "ID", "MY",
+               "SA", "AE", "AR", "BR", "KZ", "PK", "RU", "IN", "INT", "JP", "KR", "OTHER")
 
     class Meta:
         verbose_name = "条目"
@@ -205,6 +229,11 @@ class Item(models.Model):
             Index(fields=["section", "-heat_score"]),
             Index(fields=["section", "-published_at"]),
             Index(fields=["section", "status"]),
+            # M3 三列二级索引（Q8-B，deadline 补建）：section 前缀复合——
+            # 列表/stats 查询恒带 section 过滤，单列索引派不上用场
+            Index(fields=["section", "region"]),
+            Index(fields=["section", "deadline"]),
+            Index(fields=["section", "effective_date"]),
         ]
 
     def __str__(self):

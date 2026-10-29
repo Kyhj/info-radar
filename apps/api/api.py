@@ -17,7 +17,7 @@ from ninja import NinjaAPI, Schema
 from ninja.utils import check_csrf
 
 from apps.catalog import query_services
-from apps.catalog.models import Section, Source
+from apps.catalog.models import Item, Section, Source
 
 logger = logging.getLogger(__name__)
 
@@ -113,7 +113,7 @@ def list_items(request, section: str):
     params = request.GET
     order = params.get("order", "heat")
     if order not in query_services.ORDERINGS:
-        raise APIError(1001, "order 须为 heat 或 time", 400)
+        raise APIError(1001, "order 须为 heat/time/deadline/effective_date", 400)
     page = _int_param(params, "page", 1, ge=1)
     page_size = _int_param(params, "page_size", 20, ge=1, le=100)
     since = None
@@ -170,6 +170,7 @@ def search(request, section: str):
 class UiItemOut(ItemOut):
     starred: bool
     read_at: datetime | None = None
+    extra: dict = {}  # v2.3 M3：extra 校验后子集原样返回（政策六字段/AI 四字段）
 
 
 class UiItemDetailOut(UiItemOut):
@@ -200,10 +201,14 @@ def _read_window(params):
 
 def _ui_filters(params) -> dict:
     """ui items/counts 共用筛选 kwargs（category/时间归调用方取舍）。"""
+    region = params.get("region") or None
+    if region is not None and region not in Item.REGIONS:
+        raise APIError(1001, "region 须为合法辖区码（CN/US/EU/RW/…/OTHER 之一）", 400)
     return {
         "category": params.get("category") or None,
         "source": _int_param(params, "source", None),
         "min_importance": _int_param(params, "min_importance"),
+        "region": region,
         "include_irrelevant": params.get("include_irrelevant") == "1",
         "starred": params.get("starred") == "1" or None,
         "unread": params.get("unread") == "1" or None,
@@ -230,7 +235,7 @@ def _window_or_range(params) -> tuple:
 @api.get("/ui/sections")
 def ui_sections(request):
     return {"code": 0, "message": "ok", "data": [
-        {"slug": s.slug, "name": s.name}
+        {"slug": s.slug, "name": s.name, "layout": s.layout}
         for s in Section.objects.filter(enabled=True).order_by("id")]}
 
 
@@ -240,7 +245,7 @@ def ui_list_items(request, section: str):
     params = request.GET
     order = params.get("order", "heat")
     if order not in query_services.ORDERINGS:
-        raise APIError(1001, "order 须为 heat 或 time", 400)
+        raise APIError(1001, "order 须为 heat/time/deadline/effective_date", 400)
     page = _int_param(params, "page", 1, ge=1)
     page_size = _int_param(params, "page_size", 20, ge=1, le=100)
     since, until = _window_or_range(params)
@@ -320,6 +325,14 @@ def ui_counts(request, section: str):
         "total": sum(counts.values()),
         "categories": [{"name": c, "n": counts.get(c, 0)} for c in cats],
         "importance": [{"star": s, "n": imp.get(s, 0)} for s in (5, 4, 3, 2, 1)]}}
+
+
+@api.get("/ui/{section}/stats")
+def ui_stats(request, section: str):
+    """geo 布局数据（M3-T5）：regions 近 7 天 vs 前 7 天（北京时间自然日）+
+    nearest_deadline 最近未来截止；逻辑全在 query_services.region_stats。"""
+    sec = _section_or_404(section)
+    return {"code": 0, "message": "ok", "data": query_services.region_stats(sec)}
 
 
 @api.get("/ui/{section}/sources")

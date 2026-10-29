@@ -19,6 +19,10 @@
   --color-cat-policy: #c13b2e;
   --color-cat-tutorial: #0e86b8;
   --color-cat-opinion: #c04680;
+  /* surface 两令牌（M2 收编 42 处白类）：surface=常规白面（配 /xx 修饰符用，光值纯白=明色像素零变化）；
+     surface-strong=选中态（token 自带 alpha：光 80% 白 / 暗 白 14%，效果图 tabBg 口径） */
+  --color-surface: #ffffff;
+  --color-surface-strong: rgb(255 255 255 / 0.8);
   --radius-glass: 16px;
   --radius-ctl: 10px;
   /* 自定义断点（细化坑 8：1120 隐右栏 / 860 单列，勿用 Tailwind 默认档）。
@@ -37,11 +41,83 @@
 /* stack：移动档变体（width < 53.75rem，即 860px），max-width 语义 */
 @custom-variant stack (@media (width < 53.75rem));
 
+/* desk：桌面档变体（width >= 53.75rem），stack 的补集（v2.3 M4：geo tiles 四列/面板双列） */
+@custom-variant desk (@media (width >= 53.75rem));
+
+/* dark：主题变体（M2）——:root[data-theme] 属性口径；仅少量单点步进用（amber 横幅等），
+   全站主体走令牌覆盖，不逐点写 dark: 类 */
+@custom-variant dark (&:where(:root[data-theme="dark"] *));
+
 /* topbar 收缩的 width 过渡终点是 fit-content：关键字默认不可插值（50% 处瞬时切换），
    Chromium 129+ 开 interpolate-size 后走平滑插值；其余内核瞬时切换（等同现状），
-   rail 档定宽 300px 是确定值、任何内核都照常动画。 */
+   rail 档定宽 336px 是确定值、任何内核都照常动画。 */
 :root {
   interpolate-size: allow-keywords;
+  color-scheme: light;
+  /* policy 六类色（M2 入库，M4 geo 布局消费；映射效果图 c1~c6：扶持/关税/管制/合规/协定/电商）。
+     不入 @theme：无 utility 消费，普通 :root 直出免 tree-shake 悬念。 */
+  --color-pcat-support: #2a78d6;
+  --color-pcat-tariff: #eb6834;
+  --color-pcat-control: #1baf7a;
+  --color-pcat-compliance: #eda100;
+  --color-pcat-pact: #e87ba4;
+  --color-pcat-ecom: #008300;
+  /* geo 布局状态色（M4：倒计时色档/状态章/tiles；值=效果图 F 已验证双主题板）。
+     不入 @theme：同 pcat，无 utility 消费，组件经 var() 引用。 */
+  --danger: #b3261e;
+  --danger-soft: rgba(179, 38, 30, 0.09);
+  --warn: #92580a;
+  --warn-soft: rgba(146, 88, 10, 0.1);
+  --go: #15803d;
+  --go-soft: rgba(21, 128, 61, 0.09);
+  --hot: #9a4a16;
+  --navy: #17456e;
+  --badge: #22384c;
+  --badge-ink: #f4f8fc;
+  --badge-bd: #41566c;
+  /* 四角光晕色（body::before 引用；暗色降不透明度，值在 dark 覆盖块） */
+  --halo-teal: rgb(13 168 152 / 0.3);
+  --halo-purple: rgb(124 92 255 / 0.26);
+  --halo-pink: rgb(255 121 168 / 0.22);
+  --halo-blue: rgb(46 107 196 / 0.2);
+}
+
+/* 暗色主题（M2）：语义令牌 + surface + pcat 暗值——语义色取效果图 F 已验证暗色板
+   （page/ink/sub/faint/star；cat-* 七类同值直用不覆盖，暗底对比 T3 抽查再单独步进） */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-page: #0f141b;
+  --color-ink: #e3e9f0;
+  --color-sub: #9daab8;
+  --color-faint: #6c7a88;
+  --color-star: #f0a84b;
+  /* 文本型强调色暗步进（M2-T3 对比审计：原值 2.85/3.77/4.02 < 4.5，候补 6.3+/5.9） */
+  --color-em-ink: #2ca89a;
+  --color-teal-ink: #14b8a6;
+  --color-purple-ink: #9b82ff;
+  --color-surface: #1a222c;
+  --color-surface-strong: rgb(255 255 255 / 0.14);
+  --color-pcat-support: #3987e5;
+  --color-pcat-tariff: #d95926;
+  --color-pcat-control: #199e70;
+  --color-pcat-compliance: #c98500;
+  --color-pcat-pact: #d55181;
+  --color-pcat-ecom: #3da93d;
+  --danger: #ff8a7a;
+  --danger-soft: rgba(255, 138, 122, 0.12);
+  --warn: #e9b45e;
+  --warn-soft: rgba(233, 180, 94, 0.12);
+  --go: #57c77e;
+  --go-soft: rgba(87, 199, 126, 0.12);
+  --hot: #f0a86b;
+  --navy: #9cc2e8;
+  --badge: #0c1219;
+  --badge-ink: #cfe0f0;
+  --badge-bd: #41566c;
+  --halo-teal: rgb(13 168 152 / 0.12);
+  --halo-purple: rgb(124 92 255 / 0.1);
+  --halo-pink: rgb(255 121 168 / 0.08);
+  --halo-blue: rgb(46 107 196 / 0.08);
 }
 
 /* 页底：浅蓝灰 + 四角彩色光晕。光晕挂 body::before 固定层（iOS Safari 不支持
@@ -51,6 +127,8 @@ body {
   min-height: 100vh;
   color: var(--color-ink);
   background-color: var(--color-page);
+  /* 主题切换 0.2s 过渡（reduced-motion 由全局规则关）；background-image 不可插值，光晕瞬切可接受 */
+  transition: background-color 0.2s, color 0.2s;
 }
 body::before {
   content: "";
@@ -58,10 +136,10 @@ body::before {
   inset: 0;
   z-index: -1;
   background-image:
-    radial-gradient(560px 420px at 12% 6%, rgb(13 168 152 / 0.3), transparent 70%),
-    radial-gradient(620px 460px at 88% 14%, rgb(124 92 255 / 0.26), transparent 70%),
-    radial-gradient(540px 480px at 74% 86%, rgb(255 121 168 / 0.22), transparent 70%),
-    radial-gradient(500px 420px at 16% 94%, rgb(46 107 196 / 0.2), transparent 70%);
+    radial-gradient(560px 420px at 12% 6%, var(--halo-teal), transparent 70%),
+    radial-gradient(620px 460px at 88% 14%, var(--halo-purple), transparent 70%),
+    radial-gradient(540px 480px at 74% 86%, var(--halo-pink), transparent 70%),
+    radial-gradient(500px 420px at 16% 94%, var(--halo-blue), transparent 70%);
 }
 
 /* 玻璃卡基元：半透白 + blur + 白描边 + 内高光（定稿原型 .glass） */
@@ -84,6 +162,15 @@ body::before {
   }
 }
 
+/* 暗玻璃（M2）：半透深底 + 白/12 描边 + 去内高光（效果图 F .top 暗色口径） */
+:root[data-theme="dark"] .glass {
+  background: rgb(17 22 28 / 0.55);
+  border-color: rgb(255 255 255 / 0.12);
+  box-shadow:
+    0 8px 30px rgb(0 0 0 / 0.35),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
 /* 品牌渐变（装饰）；文字/数据渐变用加深版保证对比度 */
 @utility grad {
   background-image: linear-gradient(90deg, #0da898, #7c5cff);
@@ -94,6 +181,12 @@ body::before {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* 暗色渐变对（M2）：暗底取亮端点（效果图 --purple 暗值 #9B82FF），文字版与装饰版同值 */
+:root[data-theme="dark"] .grad,
+:root[data-theme="dark"] .grad-ink {
+  background-image: linear-gradient(90deg, #0da898, #9b82ff);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -117,6 +210,10 @@ body::before {
 .digest-md code { background: rgb(0 0 0 / 6%); border-radius: 4px; padding: 0 .3em; font-size: .9em; }
 .digest-md table { border-collapse: collapse; margin: .6rem 0; }
 .digest-md th, .digest-md td { border: 1px solid rgb(0 0 0 / 10%); padding: .25rem .5rem; }
+/* 日报 md 暗色（M2）：代码块/表格线翻白系；标题/引用走 --color-sub 等语义令牌自动适配 */
+:root[data-theme="dark"] .digest-md code { background: rgb(255 255 255 / 8%); }
+:root[data-theme="dark"] .digest-md th,
+:root[data-theme="dark"] .digest-md td { border-color: rgb(255 255 255 / 12%); }
 
 /* 玻璃弹层细滚动条（owner 2026-10-20：原生滚动条出戏） */
 .scroll-thin { scrollbar-width: thin; scrollbar-color: rgb(31 45 80 / .22) transparent; }
@@ -124,6 +221,8 @@ body::before {
 .scroll-thin::-webkit-scrollbar-button { display: none; } /* 旧引擎箭头三角（owner 2026-10-20） */
 .scroll-thin::-webkit-scrollbar-thumb { border-radius: 9999px; background: rgb(31 45 80 / .2); }
 .scroll-thin::-webkit-scrollbar-track { background: transparent; }
+:root[data-theme="dark"] .scroll-thin { scrollbar-color: rgb(255 255 255 / .25) transparent; }
+:root[data-theme="dark"] .scroll-thin::-webkit-scrollbar-thumb { background: rgb(255 255 255 / .22); }
 
 /* topbar 搜索展开/收起（owner 2026-10-20：从图标生长、收起也走动画） */
 @keyframes search-pop-in {
@@ -140,4 +239,5 @@ body::before {
 /* 移动档展开浮层压在渐变上，玻璃 55% 太透字看不清 → 近实底（断点统一 stack 口径 860） */
 @media (width < 53.75rem) {
   .search-overlay { background: rgb(255 255 255 / .96); box-shadow: 0 8px 30px rgb(31 45 80 / .18); }
+  :root[data-theme="dark"] .search-overlay { background: rgb(15 20 27 / .96); box-shadow: 0 8px 30px rgb(0 0 0 / .4); }
 }

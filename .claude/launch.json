@@ -2,16 +2,16 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "prototypes",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["-y", "http-server", "doc/prototypes", "-p", "8399", "-c-1", "--silent"],
-      "port": 8399
-    },
-    {
-      "name": "frontend",
+      "name": "dev",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--dir", "frontend", "dev"],
       "port": 5173
+    },
+    {
+      "name": "prototypes",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "frontend", "exec", "vite", "../doc/prototypes", "--port", "4179", "--strictPort"],
+      "port": 4179
     }
   ]
 }

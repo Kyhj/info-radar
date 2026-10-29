@@ -11,7 +11,8 @@ function todayISO(): string {
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
 }
 
-function SourceSelect({
+/** 信源自绘 listbox（v2.3 M4 起 geo FilterPopover 复用；原 FilterRail 内部组件外提导出）。 */
+export function SourceSelect({
   sources,
   current,
   onPick,
@@ -49,7 +50,7 @@ function SourceSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex min-w-[8.5rem] items-center justify-between gap-1.5 rounded-[10px] bg-white/45 px-2.5 py-1 text-[13px] text-sub hover:text-ink"
+        className="inline-flex min-w-[8.5rem] items-center justify-between gap-1.5 rounded-[10px] bg-surface/45 px-2.5 py-1 text-[13px] text-sub hover:text-ink"
       >
         {current}
         <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
@@ -81,8 +82,8 @@ function SourceSelect({
                     }}
                     className={`w-full rounded-[9px] px-2.5 py-1.5 text-left text-[13px] ${
                       on
-                        ? "bg-white/80 font-bold text-ink"
-                        : "text-sub hover:bg-white/70 hover:text-ink"
+                        ? "bg-surface-strong font-bold text-ink"
+                        : "text-sub hover:bg-surface/70 hover:text-ink"
                     }`}
                   >
                     {o.label}
@@ -123,8 +124,8 @@ export function FilterRail({
               aria-pressed={on}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] ${
                 on
-                  ? "border-teal-bright/60 bg-white/80 font-bold text-ink shadow-[0_0_0_2px_rgba(13,168,152,.45)]"
-                  : "border-white/55 bg-white/38 text-sub hover:text-ink"
+                  ? "border-teal-bright/60 bg-surface-strong font-bold text-ink shadow-[0_0_0_2px_rgba(13,168,152,.45)]"
+                  : "border-surface/55 bg-surface/38 text-sub hover:text-ink"
               }`}
               onClick={() => onChange({ category: on ? undefined : c.name })}
             >
@@ -149,8 +150,8 @@ export function FilterRail({
                 key={v}
                 aria-pressed={h === v}
                 className={`px-3 py-1 text-[13px] ${
-                  h === v ? "bg-white/80 font-bold text-ink" : "text-sub hover:text-ink"
-                } ${i > 0 ? "border-l border-white/70" : ""}`}
+                  h === v ? "bg-surface-strong font-bold text-ink" : "text-sub hover:text-ink"
+                } ${i > 0 ? "border-l border-surface/70" : ""}`}
                 onClick={() => onChange({ h: v, d: undefined })}
               >
                 {label}
@@ -166,7 +167,7 @@ export function FilterRail({
           <input
             aria-label="按日期查看"
             type="date"
-            className={`num min-w-[8.5rem] rounded-[10px] border-0 bg-white/45 px-2 py-1 text-[13px] stack:py-1.5 stack:text-base ${
+            className={`num min-w-[8.5rem] rounded-[10px] border-0 bg-surface/45 px-2 py-1 text-[13px] stack:py-1.5 stack:text-base ${
               filters.d ? "text-sub" : "text-transparent"
             }`}
             max={todayISO()}

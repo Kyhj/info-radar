@@ -7,6 +7,7 @@ slug: policy                 # 版块唯一标识，路由 /s/policy/，API /api
 name: 出海政策
 description: 出海相关政策情报——出口扶持、关税与贸易壁垒、出口管制与制裁、海外合规准入、自贸区协定、跨境电商
 enabled: true
+layout: geo_action        # 前端布局注册名（v2.3 布局库；M4-T4 切换，回退=改回 default + seed）
 
 languages: [zh]              # v1 信源全中文；v1.x 外国官方源（USTR/欧盟/WTO）再补 en
 
