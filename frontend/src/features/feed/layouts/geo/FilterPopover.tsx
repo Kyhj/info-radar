@@ -31,8 +31,9 @@ export function FilterPopover({
       document.removeEventListener("keydown", esc);
     };
   }, [open]);
-  const h = filters.h ?? "24";
-  const dirty = !!filters.source || h !== "24";
+  /* geo 缺省时间窗=近 7 天（布局层注入 h=168，与辖区 chips 同窗；hotfix 2026-10-30） */
+  const h = filters.h ?? "168";
+  const dirty = !!filters.source || h !== "168";
   return (
     <div ref={box} className="relative">
       <button
@@ -58,7 +59,7 @@ export function FilterPopover({
             onPick={(id) => onChange({ source: id })}
           />
           <div className="inline-flex overflow-hidden rounded-[10px]" role="group" aria-label="时间窗">
-            {([["24", "近 24 小时"], ["72", "近 3 天"], ["all", "全部"]] as const).map(([v, label], i) => (
+            {([["24", "近 24 小时"], ["72", "近 3 天"], ["168", "近 7 天"], ["all", "全部"]] as const).map(([v, label], i) => (
               <button
                 key={v}
                 aria-pressed={h === v}

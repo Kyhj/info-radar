@@ -51,7 +51,8 @@ def list_items(section, *, order="heat", category=None, source=None, min_importa
     只放行 relevant=False，duplicate 始终滤）。返回 {total, items}。
 
     starred/unread（v2.0 ui 公开组）：True→filter(starred=True)/未读；None 不过滤。
-    region（v2.3 M3）：辖区码，走 region 生成列过滤（未打标 NULL 天然排除）。
+    region（v2.3 M3）：辖区码或码列表（v2.4 hotfix：geo 分组键在 api 层展开成列表），
+    走 region 生成列过滤（未打标 NULL 天然排除）。
     卡片流 defer 大字段（content_snip/entities 等，M3-T8）；extra 自 M3 起 UiItemOut
     原样返回故不再 defer；deadline 只作排序键不读值，仍 defer。
     ponytail: 深翻 page×size >1000 时 OFFSET 变慢——MVP 量级不优化（定案），量级上来再Keyset。
@@ -71,7 +72,7 @@ def list_items(section, *, order="heat", category=None, source=None, min_importa
     if min_importance:
         qs = qs.filter(importance__gte=min_importance)
     if region:
-        qs = qs.filter(region=region)
+        qs = qs.filter(region__in=region if isinstance(region, list) else [region])
     if since:
         qs = qs.filter(published_at__gte=since)
     if until:
@@ -166,8 +167,9 @@ def _filtered_items(section, filters):
         qs = qs.filter(source_id=filters["source"])
     if filters.get("min_importance"):
         qs = qs.filter(importance__gte=filters["min_importance"])
-    if filters.get("region"):  # v2.3 M3：辖区 chips 联动（category_counts 同基）
-        qs = qs.filter(region=filters["region"])
+    if filters.get("region"):  # v2.3 M3：辖区 chips 联动（category_counts 同基）；码或码列表
+        qs = qs.filter(region__in=filters["region"]
+                       if isinstance(filters["region"], list) else [filters["region"]])
     if filters.get("starred"):
         qs = qs.filter(starred=True)
     if filters.get("unread"):

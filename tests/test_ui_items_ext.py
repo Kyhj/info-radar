@@ -4,6 +4,7 @@
 order=deadline 与 effective_date（Coalesce 哨兵 NULL 沉底）/ 报错文案含新枚举。
 """
 import json
+from datetime import datetime
 
 import pytest
 from django.test import Client
@@ -87,3 +88,43 @@ def test_order_effective_date_and_message(client, policy_items):
     msg = body(resp)["message"]
     assert "deadline" in msg and "effective_date" in msg
     assert "heat" in msg and "time" in msg
+
+
+# ---- hotfix 2026-10-30：region 分组键（组键→服务端 region__in）+ h=168 七天窗 ----
+
+def _mk_region_item(section, title, region, published, heat=1):
+    """测试内造辖区条目（fixture._mk 不外露；字段同口径）。"""
+    from datetime import datetime
+
+    from django.utils import timezone
+
+    from apps.catalog.models import Item, Source
+
+    return Item.objects.create(
+        section=section, source=Source.objects.get(section=section),
+        url=f"http://e.com/{title}", url_hash=f"h-{title}", title=title,
+        hook="导读", summary_zh="摘要", content_snip="正文",
+        category="出口管制与制裁", importance=3, heat_score=heat,
+        published_at=timezone.make_aware(published),
+        status=Item.Status.PROCESSED, extra={"region": region})
+
+
+def test_region_group_key_expands_server_side(client, policy_items):
+    """组键 ME → 服务端 region__in=(SA,AE)，items/counts 同基联动；单码 SA 仍精确。"""
+    _mk_region_item(policy_items, "阿联酋VAT", "AE", datetime(2026, 10, 24, 5), heat=5)
+    _mk_region_item(policy_items, "沙特新规", "SA", datetime(2026, 10, 27, 6))
+    assert titles(client.get("/api/ui/policy/items?h=all&region=ME")) == \
+        ["阿联酋VAT", "沙特新规"]  # heat 降序
+    assert titles(client.get("/api/ui/policy/items?h=all&region=SA")) == ["沙特新规"]
+    counts = body(client.get("/api/ui/policy/counts?h=all&region=ME"))["data"]
+    assert counts["total"] == 2
+
+
+def test_window_h168_seven_days(client, policy_items, fake_now):
+    """h=168 = now−168h 滚动窗：US 三条入窗；缺省 24h 同数据为空（线上 bug 形态回归锚）。"""
+    from django.utils import timezone
+
+    fake_now(timezone.make_aware(datetime(2026, 10, 28, 12, 0)))
+    assert titles(client.get("/api/ui/policy/items?region=US&h=168")) == \
+        ["丁", "边界内", "边界外"]
+    assert titles(client.get("/api/ui/policy/items?region=US")) == []

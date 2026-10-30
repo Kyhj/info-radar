@@ -189,21 +189,38 @@ def _parse_d(params) -> datetime | None:
 
 
 def _read_window(params):
-    """h/d → (since, until)：d 优先互斥（views.py:46-52）；h∈{24,72,all} 非法回 24；
-    all → (None, None)。镜像 dashboard._read_filters，保证外链 URL 参数兼容。"""
+    """h/d → (since, until)：d 优先互斥（views.py:46-52）；h∈{24,72,168,all} 非法回 24；
+    168=近 7 天（hotfix 2026-10-30：geo 列表与辖区 chips 的 region_stats 近 7 天同窗）；
+    all → (None, None)。镜像 dashboard._read_filters，保证外链 URL 参数兼容（168 纯增量）。"""
     if d0 := _parse_d(params):
         return d0, d0 + timedelta(days=1)
-    h = params.get("h") if params.get("h") in ("24", "72", "all") else "24"
-    if h in ("24", "72"):
+    h = params.get("h") if params.get("h") in ("24", "72", "168", "all") else "24"
+    if h in ("24", "72", "168"):
         return timezone.now() - timedelta(hours=int(h)), None
     return None, None
 
 
+# geo 布局辖区分组键 → 成员码（hotfix 2026-10-30：组键直传服务端过滤，替代前端
+# 「拉第一页再客户端筛」的截断做法。成员表与前端 geo/shared.ts GEO_GROUPS 手工同源，
+# 改组必须双端同步——有一致性测试锚住（test_region_group_key_expands_server_side）。
+REGION_GROUP_CODES = {
+    "AF": ["RW", "ET", "KE", "ZA", "NG"],
+    "SEA": ["VN", "TH", "ID", "MY"],
+    "ME": ["SA", "AE"],
+    "OTHER": ["AR", "BR", "KZ", "PK", "RU", "IN", "INT", "JP", "KR", "OTHER"],
+}
+
+
 def _ui_filters(params) -> dict:
-    """ui items/counts 共用筛选 kwargs（category/时间归调用方取舍）。"""
+    """ui items/counts 共用筛选 kwargs（category/时间归调用方取舍）。
+    region 收辖区单码或分组键（组键展开为 region__in 列表）。"""
     region = params.get("region") or None
-    if region is not None and region not in Item.REGIONS:
-        raise APIError(1001, "region 须为合法辖区码（CN/US/EU/RW/…/OTHER 之一）", 400)
+    if region is not None and region not in Item.REGIONS \
+            and region not in REGION_GROUP_CODES:
+        raise APIError(1001, "region 须为合法辖区码（CN/US/EU/RW/…/OTHER）或分组键"
+                             "（AF/SEA/ME/OTHER）", 400)
+    if region in REGION_GROUP_CODES:
+        region = REGION_GROUP_CODES[region]
     return {
         "category": params.get("category") or None,
         "source": _int_param(params, "source", None),

@@ -1,11 +1,13 @@
 /** URL 参数 ⇄ 筛选对象编解码（参数名与现版逐一相同；h/d 语义镜像 _read_filters，
- *  views.py:38-61：h∈{24,72,all} 默认 24；d=YYYY-MM-DD 优先且与 h 互斥；非法回默认）。
+ *  views.py:38-61：h∈{24,72,168,all} 默认 24（168=近 7 天，hotfix 2026-10-30 geo 用）；
+ *  d=YYYY-MM-DD 优先且与 h 互斥；非法回默认）。
  *  新增 starred/unread（v2.0）。编码只写非默认值，保证往返无损。 */
 
-export type TimeWindow = "24" | "72" | "all";
+export type TimeWindow = "24" | "72" | "168" | "all";
 
-/** geo 布局辖区分组键（v2.3 M4，细化 §1.6 七分组 + 全部=无参）；
- *  单码组（CN/US/EU）直传 API region，多码组（AF/SEA/ME/OTHER）客户端过滤。 */
+/** geo 布局辖区分组键（v2.3 M4，细化 §1.6 七分组 + 全部=无参）。
+ *  hotfix 2026-10-30：组键（AF/SEA/ME/OTHER）后端已直认（api.py REGION_GROUP_CODES
+ *  展开成 region__in），单/多码组统一直传 API。 */
 export const REGION_GROUPS = ["CN", "US", "EU", "AF", "SEA", "ME", "OTHER"] as const;
 export type RegionGroup = (typeof REGION_GROUPS)[number];
 
@@ -19,6 +21,8 @@ export interface Filters {
   starred?: true;
   unread?: true;
   page?: number;
+  /** geo 主列表用（100，取满一周分组量）；仅 items 请求查询串消费，URL 态不写。 */
+  page_size?: number;
   q?: string;
   /** 搜索态时间范围（近 7/30 天/全部 seg → days=7/30/9999）；仅 q 态消费。 */
   days?: 7 | 30 | 9999;
@@ -38,6 +42,7 @@ function normalize(f: Filters): Filters {
   if (f.starred) out.starred = true;
   if (f.unread) out.unread = true;
   if (f.page && f.page > 1) out.page = f.page;
+  if (f.page_size) out.page_size = f.page_size;
   if (f.q) out.q = f.q;
   if (f.days && f.days !== 30) out.days = f.days; // 30=搜索缺省，不落 URL
   if (f.d) out.d = f.d; // d 有效时 h 互斥不出现在 out
@@ -49,7 +54,7 @@ export function parseFilters(search: string | URLSearchParams): Filters {
   const p = search instanceof URLSearchParams ? search : new URLSearchParams(search);
   const f: Filters = {};
   const rawH = p.get("h");
-  if (rawH === "24" || rawH === "72" || rawH === "all") f.h = rawH;
+  if (rawH === "24" || rawH === "72" || rawH === "168" || rawH === "all") f.h = rawH;
   const rawD = p.get("d") ?? "";
   if (/^\d{4}-\d{2}-\d{2}$/.test(rawD)) f.d = rawD;
   if (f.d) {
@@ -66,6 +71,8 @@ export function parseFilters(search: string | URLSearchParams): Filters {
   const rawPage = p.get("page");
   const pageNum = Number(rawPage);
   if (rawPage && Number.isInteger(pageNum) && pageNum > 0) f.page = pageNum;
+  const rawPageSize = p.get("page_size");
+  if (rawPageSize && /^\d+$/.test(rawPageSize)) f.page_size = Number(rawPageSize);
   if (p.get("q")) f.q = p.get("q")!;
   const rawDays = Number(p.get("days"));
   if (rawDays === 7 || rawDays === 30 || rawDays === 9999) f.days = rawDays;
@@ -86,6 +93,7 @@ export function toQuery(f: Filters): string {
   if (n.starred) p.set("starred", "1");
   if (n.unread) p.set("unread", "1");
   if (n.page) p.set("page", String(n.page));
+  if (n.page_size) p.set("page_size", String(n.page_size));
   if (n.q) p.set("q", n.q);
   if (n.days) p.set("days", String(n.days));
   if (n.region) p.set("region", n.region);

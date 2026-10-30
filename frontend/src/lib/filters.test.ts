@@ -51,4 +51,15 @@ describe("filters 编解码", () => {
     expect(parseFilters("?region=XX")).toEqual({}); // 非分组键丢弃（不进 API，后端 400 防线前端先挡）
     expect(toQuery({ region: undefined })).toBe("");
   });
+
+  it("h=168（geo 近 7 天窗，hotfix 2026-10-30）合法且往返无损", () => {
+    expect(parseFilters("?h=168")).toEqual({ h: "168" });
+    expect(toQuery({ h: "168" })).toBe("?h=168");
+  });
+
+  it("page_size 编解码（geo 主列表 100，仅 API 查询串消费）；非数字丢弃", () => {
+    expect(parseFilters("?page_size=100")).toEqual({ page_size: 100 });
+    expect(toQuery({ page_size: 100 })).toBe("?page_size=100");
+    expect(parseFilters("?page_size=abc")).toEqual({});
+  });
 });

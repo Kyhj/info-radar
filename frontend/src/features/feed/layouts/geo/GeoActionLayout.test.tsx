@@ -47,6 +47,8 @@ const mainItems: Item[] = [
   mk(5, { extra: { region: "VN", level: "外国/国际", issuer: "越南工贸部" }, category: "关税与贸易壁垒" }),
   mk(6, { extra: { level: "国家" } }),
 ];
+/* OTHER 组选中时服务端返回的成员（JP∈OTHER 组码表）；未打标条目 6 不在其列 */
+const jpItem = mk(7, { title: "日本新规", extra: { region: "JP", level: "外国/国际", issuer: "METI" } });
 /* 倒计时：+4/+12/+20/+34 天 + 1 过期（不展示）；TC-M4-04 色档 hot/soon/calm/calm */
 const ddItems: Item[] = [
   mk(21, { title: "粤港澳申报通知", extra: { region: "CN", deadline: `${day(4)}T23:59:59` } }),
@@ -120,7 +122,11 @@ function mockApi() {
       return Promise.resolve({ total: mustItems.length, page: 1, page_size: 4, items: mustItems });
     }
     if (url.includes("/items")) {
-      return Promise.resolve({ total: mainItems.length, page: 1, page_size: 20, items: mainItems });
+      if (url.includes("region=AF"))
+        return Promise.resolve({ total: 0, page: 1, page_size: 100, items: [] }); // 服务端组过滤空集
+      if (url.includes("region=OTHER"))
+        return Promise.resolve({ total: 1, page: 1, page_size: 100, items: [jpItem] });
+      return Promise.resolve({ total: mainItems.length, page: 1, page_size: 100, items: mainItems });
     }
     return Promise.reject(new Error(`unexpected ${url}`));
   }) as typeof apiFetch);
@@ -283,7 +289,7 @@ describe("TC-M4-03/06 region 筛选接线（B15）", () => {
     expect(screen.queryByRole("heading", { name: "中国" })).toBeNull(); // 客户端仍按组过滤（US 面板 1 条）
   });
 
-  it("region=AF（多码组）：请求不带 region，客户端过滤只渲染非洲面板", async () => {
+  it("region=AF（多码组）：region=AF 直传服务端过滤；空集时空态（hotfix：不再前端拉全量客户端筛）", async () => {
     mockApi();
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -292,15 +298,13 @@ describe("TC-M4-03/06 region 筛选接线（B15）", () => {
         </MemoryRouter>
       </QueryClientProvider>,
     );
-    // AF 组 mock 数据无成员（CN/US/EU/VN/无打标），面板为空但布局不炸、请求无 region
-    await new Promise((r) => setTimeout(r, 100));
+    await screen.findByText("当前筛选条件下没有内容");
     const mainUrl = urls().find((u) => u.includes("/items") && !u.includes("order="))!;
-    expect(mainUrl).not.toContain("region=");
-    expect(screen.queryByRole("heading", { name: "中国" })).toBeNull();
-    expect(screen.getByText("当前筛选条件下没有内容")).toBeInTheDocument();
+    expect(mainUrl).toContain("region=AF");
+    expect(screen.queryByRole("heading", { name: "中国" })).toBeNull(); // 服务端只回 AF 成员（mock 空集）
   });
 
-  it("region=OTHER（多码组）：请求不带 region；未打标条目入「其他」面板（review-2）", async () => {
+  it("region=OTHER（多码组）：region=OTHER 直传；未打标条目服务端排除，与 chips 口径一致", async () => {
     mockApi();
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -311,8 +315,41 @@ describe("TC-M4-03/06 region 筛选接线（B15）", () => {
     );
     expect(await screen.findByRole("heading", { name: "其他" })).toBeInTheDocument();
     const mainUrl = urls().find((u) => u.includes("/items") && !u.includes("order="))!;
-    expect(mainUrl).not.toContain("region="); // OTHER≠单码直传（台账裁决：多码组不带 region）
-    expect(screen.getByText("条目6")).toBeInTheDocument(); // 无 region 条目归其他
+    expect(mainUrl).toContain("region=OTHER");
+    expect(screen.getByText("日本新规")).toBeInTheDocument(); // JP∈OTHER 组码表
+    expect(screen.queryByText("条目6")).toBeNull(); // 未打标（extra 无 region）服务端排除——chips 计数本就不含 NULL
+  });
+
+  it("主列表缺省口径 h=168&page_size=100（geo=近 7 天，与辖区 chips region_stats 同窗；hotfix 回归锚）", async () => {
+    mockApi();
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter>
+          <GeoActionLayout slug="policy" filters={{}} onChange={() => {}} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await screen.findByRole("heading", { name: "中国" });
+    const mainUrl = urls().find((u) => u.includes("/items") && !u.includes("order="))!;
+    expect(mainUrl).toContain("h=168");
+    expect(mainUrl).toContain("page_size=100");
+  });
+
+  it("筛选浮层时间窗 seg 四档：缺省近 7 天选中（geo 缺省口径）", async () => {
+    mockApi();
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter>
+          <GeoActionLayout slug="policy" filters={{}} onChange={() => {}} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await screen.findByRole("heading", { name: "中国" });
+    await userEvent.click(screen.getByRole("button", { name: "筛选" }));
+    const seg = screen.getByRole("group", { name: "时间窗" });
+    const labels = within(seg).getAllByRole("button").map((b) => b.textContent);
+    expect(labels).toEqual(["近 24 小时", "近 3 天", "近 7 天", "全部"]);
+    expect(within(seg).getByRole("button", { name: "近 7 天" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("page 参数不透传主列表（geo 无 Pager，页码恒 1；review-5）", async () => {
