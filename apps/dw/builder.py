@@ -4,13 +4,18 @@ STAGES 即 OCP 落点：新层 = 注册表加一行 + 一个 build_xxx(dt) 函�
 构建函数直接 connection.cursor() 跑参数化 SQL——无 ORM/repo 层是细化 §2
 刻意简化（YAGNI），勿为 SOLID 而造抽象。
 """
+import json
 import logging
 from datetime import UTC, date, datetime, time, timedelta
 
 from django.db import connection, transaction
 from django.utils import timezone
 
+from apps.api.api import REGION_GROUP_CODES
+from apps.catalog.models import Item, Source
+
 from .dbnames import dw_names, ensure_databases
+from .ddl import ensure_ddl
 
 logger = logging.getLogger(__name__)
 
@@ -116,8 +121,161 @@ def _build_item_df(dt: date) -> None:
             [dt, _now_utc(), *extra])
 
 
+def _build_dim_section(dt: date) -> None:
+    """dim.section 每日全量（细化 §4.2）：DELETE WHERE dt + INSERT FROM catalog_section。"""
+    tbl = f"`{dw_names()['dim']}`.`section`"
+    with connection.cursor() as cur, transaction.atomic():
+        cur.execute(f"DELETE FROM {tbl} WHERE dt = %s", [dt])
+        cur.execute(
+            f"INSERT INTO {tbl} (section_id, dt, slug, name, layout, enabled,"
+            " heat_half_life_hours, default_source_weight, weight_min, weight_max, etl_time)"
+            " SELECT id, %s, slug, name, layout, enabled, heat_half_life_hours,"
+            " default_source_weight, weight_min, weight_max, %s FROM catalog_section",
+            [dt, _now_utc()])
+
+
+def _probe_earliest(cur) -> date | None:
+    """dim.date 生成下界探测（定案 #21）：MIN(ods 两表 dt, catalog_item.fetched_at,
+    catalog_fetchlog.created_at)。datetime 一律转北京日（与 ODS 分区口径一致，坑 4）；
+    全空 → None（空库不生成）。"""
+    ods = dw_names()["ods"]
+    cur.execute(
+        "SELECT MIN(d) FROM ("
+        f"SELECT MIN(dt) AS d FROM `{ods}`.`fetch_log_di` UNION ALL "
+        f"SELECT MIN(dt) AS d FROM `{ods}`.`item_df` UNION ALL "
+        "SELECT MIN(fetched_at) AS d FROM catalog_item UNION ALL "
+        "SELECT MIN(created_at) AS d FROM catalog_fetchlog) t")
+    (lo,) = cur.fetchone()
+    if lo is None:
+        return None
+    if isinstance(lo, datetime):
+        lo = (timezone.make_aware(lo, UTC)
+              .astimezone(timezone.get_default_timezone()).date())
+    return lo
+
+
+def _build_dim_date() -> None:
+    """dim.date 程序生成（细化 §4.2）：最早年 → 次年 12-31，逐日 INSERT … WHERE NOT EXISTS
+    幂等补齐（依赖 UNIQUE(date_value) 兜底并发）。"""
+    tbl = f"`{dw_names()['dim']}`.`date`"
+    now = _now_utc()
+    with connection.cursor() as cur:
+        lo = _probe_earliest(cur)
+        if lo is None:
+            return
+        end = date(lo.year + 1, 12, 31)
+        d = date(lo.year, 1, 1)
+        with transaction.atomic():
+            while d <= end:
+                iso = d.isocalendar()
+                cur.execute(
+                    f"INSERT INTO {tbl} (date_sk, date_value, year, quarter, month, day,"
+                    " week_of_year, weekday, is_weekend, `year_month`, etl_time)"
+                    " SELECT %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s FROM DUAL"
+                    f" WHERE NOT EXISTS (SELECT 1 FROM {tbl} WHERE date_value = %s)",
+                    [d.year * 10000 + d.month * 100 + d.day, d, d.year,
+                     (d.month - 1) // 3 + 1, d.month, d.day, iso[1], d.isoweekday(),
+                     int(d.isoweekday() >= 6), f"{d.year:04d}-{d.month:02d}", now, d])
+                d += timedelta(days=1)
+
+
+# 手工同源：frontend/src/features/feed/layouts/geo/shared.ts REGION_CN（定案 #20）——
+# 改任一处必同步另一处；REGIONS 加码时此处缺键会 KeyError（响亮失败，不留静默 NULL）。
+REGION_NAME_CN = {
+    "CN": "国内", "US": "美国", "EU": "欧盟", "RW": "卢旺达", "ET": "埃塞俄比亚",
+    "KE": "肯尼亚", "ZA": "南非", "NG": "尼日利亚", "VN": "越南", "TH": "泰国",
+    "ID": "印尼", "MY": "马来西亚", "SA": "沙特", "AE": "阿联酋", "AR": "阿根廷",
+    "BR": "巴西", "KZ": "哈萨克斯坦", "PK": "巴基斯坦", "RU": "俄罗斯", "IN": "印度",
+    "INT": "国际组织", "JP": "日本", "KR": "韩国", "OTHER": "其他",
+}
+
+
+def _build_dim_region() -> None:
+    """dim.region 码表（细化 §4.2/定案 #20）：region=Item.REGIONS（import 不复制）；
+    geo_group=REGION_GROUP_CODES 反查（单码组 CN/US/EU 不在码表 → 自身）；24 行全量重建。"""
+    rev = {code: group for group, codes in REGION_GROUP_CODES.items() for code in codes}
+    tbl = f"`{dw_names()['dim']}`.`region`"
+    now = _now_utc()
+    with connection.cursor() as cur, transaction.atomic():
+        cur.execute(f"DELETE FROM {tbl}")
+        for code in Item.REGIONS:
+            cur.execute(
+                f"INSERT INTO {tbl} (region_code, name_cn, geo_group, etl_time)"
+                " VALUES (%s, %s, %s, %s)",
+                [code, REGION_NAME_CN[code], rev.get(code, code), now])
+
+
+# SCD2 比对集=九业务字段（细化 §4.2；运行态七字段不进维表——定案 #24）
+_SRC_CMP = ("section_id", "name", "type", "url", "parser", "config", "weight",
+            "enabled", "note")
+
+
+def _build_dim_source(dt: date) -> None:
+    """dim.source SCD2 拉链（细化 §4.2 算法①②③）：当前版本（to IS NULL）按 source_id
+    索引 → OLTP 逐行比对 → 关旧开新 / 不动 / 补新；OLTP 缺席 → 关闭留史。
+    整表一次事务（半途死=链断，比半新半旧更糟）；config 出入均 JSON 序列化（坑 8）。"""
+    tbl = f"`{dw_names()['dim']}`.`source`"
+    now = _now_utc()
+    with connection.cursor() as cur, transaction.atomic():
+        cur.execute(
+            f"SELECT source_id, source_sk, effective_from, {', '.join(_SRC_CMP)}"
+            f" FROM {tbl} WHERE effective_to IS NULL")
+        cols = [c[0] for c in cur.description]
+        current = {}
+        for r in cur.fetchall():
+            row = dict(zip(cols, r, strict=True))
+            current[row["source_id"]] = row
+
+        def _insert(sid: int, new: dict) -> None:
+            cur.execute(
+                f"INSERT INTO {tbl} (source_id, {', '.join(_SRC_CMP)},"
+                " effective_from, effective_to, etl_time)"
+                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NULL, %s)",
+                [sid, new["section_id"], new["name"], new["type"], new["url"],
+                 new["parser"], json.dumps(new["config"]), new["weight"],
+                 new["enabled"], new["note"], dt, now])
+
+        def _same(old: dict, new: dict) -> bool:
+            for f in _SRC_CMP:
+                a = json.loads(old[f]) if f == "config" else old[f]
+                if a != new[f]:
+                    return False
+            return True
+
+        for s in Source.objects.all():
+            new = {"section_id": s.section_id, "name": s.name, "type": s.type,
+                   "url": s.url, "parser": s.parser, "config": s.config,
+                   "weight": s.weight, "enabled": int(s.enabled), "note": s.note}
+            old = current.pop(s.id, None)
+            if old is None:                      # ① 无当前版本 → 插新 from=D
+                _insert(s.id, new)
+            elif not _same(old, new):            # ② 有且比对集变化
+                if old["effective_from"] == dt:
+                    # 同日变更：就地更新。close+insert 会撞 UNIQUE(source_id,
+                    # effective_from) 且产生空区间 [D,D)（见 M2 台账 Ruling）。
+                    cur.execute(
+                        f"UPDATE {tbl} SET {', '.join(f'{f} = %s' for f in _SRC_CMP)},"
+                        " etl_time = %s WHERE source_sk = %s",
+                        [*(json.dumps(new[f]) if f == "config" else new[f]
+                          for f in _SRC_CMP), now, old["source_sk"]])
+                else:
+                    cur.execute(
+                        f"UPDATE {tbl} SET effective_to = %s WHERE source_sk = %s",
+                        [dt, old["source_sk"]])
+                    _insert(s.id, new)
+            # ③ 无变化 → 不动
+        for old in current.values():             # OLTP 缺席 → 当前版本关闭留史
+            cur.execute(
+                f"UPDATE {tbl} SET effective_to = %s WHERE source_sk = %s",
+                [dt, old["source_sk"]])
+
+
 def build_dim(dt: date) -> None:
-    """DIM 四维表（M2 实装；此刻占位）。"""
+    """DIM 四维表（细化 §4.2）：section 每日全量 / date 程序生成 / region 码表 / source SCD2。"""
+    _build_dim_section(dt)
+    _build_dim_date()
+    _build_dim_region()
+    _build_dim_source(dt)
 
 
 def build_dwd(dt: date) -> None:
@@ -149,8 +307,10 @@ def _resolve_date(dt: date | None) -> date:
 
 
 def run(dt: date | None = None, stage: str | None = None) -> None:
-    """全流程：ensure_databases → 逐层执行（异常上抛=失败即停，M5 起接 DQC/告警）。"""
+    """全流程：ensure_databases + ensure_ddl（幂等，新环境首跑零手工步骤——台账 Ruling）
+    → 逐层执行（异常上抛=失败即停，M5 起接 DQC/告警）。"""
     ensure_databases()
+    ensure_ddl()
     d = _resolve_date(dt)
     stages = STAGES if stage is None else [s for s in STAGES if s[0] == stage]
     if not stages:

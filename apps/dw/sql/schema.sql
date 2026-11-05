@@ -58,3 +58,69 @@ CREATE TABLE IF NOT EXISTS {ods}.fetch_log_di (
   KEY idx_fld_dt (dt)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   COMMENT='抓取日志日增量：行集=当日 FetchLog 行（created_at 北京窗切日）；section_id 为同步时 source.section_id 技术冗余（免 DWD 拉链猜归属，定案 #22）';
+
+-- ============ DIM（细化 §4.2） ============
+
+CREATE TABLE IF NOT EXISTS {dim}.section (
+  section_id            BIGINT        NOT NULL,
+  dt                    DATE          NOT NULL,
+  slug                  VARCHAR(32)   NOT NULL,
+  name                  VARCHAR(64)   NOT NULL,
+  layout                VARCHAR(32)   NOT NULL DEFAULT 'default',
+  enabled               TINYINT       NOT NULL DEFAULT 1,
+  heat_half_life_hours  INT           NOT NULL DEFAULT 36,
+  default_source_weight DECIMAL(3,2)  NOT NULL DEFAULT 1.00,
+  weight_min            DECIMAL(3,2)  NOT NULL DEFAULT 0.50,
+  weight_max            DECIMAL(3,2)  NOT NULL DEFAULT 2.00,
+  etl_time              DATETIME      NOT NULL,
+  PRIMARY KEY (section_id, dt),
+  KEY idx_dim_section_dt (dt)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='版块每日全量小维表（无拉链）：dt 分区=当日 catalog_section 全量快照（SCD2 仅 source 维）';
+
+CREATE TABLE IF NOT EXISTS {dim}.date (
+  date_sk       INT           NOT NULL,
+  date_value    DATE          NOT NULL,
+  year          SMALLINT      NOT NULL,
+  quarter       TINYINT       NOT NULL,
+  month         TINYINT       NOT NULL,
+  day           TINYINT       NOT NULL,
+  week_of_year  TINYINT       NOT NULL,
+  weekday       TINYINT       NOT NULL,
+  is_weekend    TINYINT       NOT NULL,
+  `year_month`   CHAR(7)       NOT NULL,
+  etl_time      DATETIME      NOT NULL,
+  PRIMARY KEY (date_sk),
+  UNIQUE KEY uk_dim_date_value (date_value)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='日期维（程序生成）：探测全局最早行年份 → 生成至次年 12-31，幂等补齐；weekday 1=周一（isoweekday）；空库不生成（定案 #21）';
+
+CREATE TABLE IF NOT EXISTS {dim}.region (
+  region_code  CHAR(8)      NOT NULL,
+  name_cn      VARCHAR(32)  NOT NULL,
+  geo_group    VARCHAR(8)   NOT NULL,
+  etl_time     DATETIME     NOT NULL,
+  PRIMARY KEY (region_code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='辖区码表：region=Item.REGIONS；geo_group=后端 REGION_GROUP_CODES 反查（单码组 CN/US/EU=自身）；name_cn 手工同源前端 geo/shared.ts REGION_CN（定案 #20；GEO_GROUPS 分组结构不落表）';
+
+CREATE TABLE IF NOT EXISTS {dim}.source (
+  source_sk      BIGINT        NOT NULL AUTO_INCREMENT,
+  source_id      BIGINT        NOT NULL,
+  section_id     BIGINT        NOT NULL,
+  name           VARCHAR(64)   NOT NULL,
+  type           VARCHAR(16)   NOT NULL,
+  url            VARCHAR(768)  NOT NULL,
+  parser         VARCHAR(32)   NOT NULL DEFAULT '',
+  config         JSON          NOT NULL,
+  weight         DECIMAL(3,2)  NOT NULL DEFAULT 1.00,
+  enabled        TINYINT       NOT NULL DEFAULT 1,
+  note           VARCHAR(256)  NOT NULL DEFAULT '',
+  effective_from DATE          NOT NULL,
+  effective_to   DATE          NULL,
+  etl_time       DATETIME      NOT NULL,
+  PRIMARY KEY (source_sk),
+  UNIQUE KEY uk_dim_source_from (source_id, effective_from),
+  KEY idx_dim_source_to (source_id, effective_to)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='信源 SCD2 拉链：九业务字段比对集变更即关旧开新；effective_to NULL=当前版本，区间 [from,to) 左闭右开（坑 5）；OLTP 删源=关闭留史；运行态七字段不进维表（定案 #24）；回填须日期升序（坑 10）';

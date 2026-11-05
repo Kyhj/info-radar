@@ -4,12 +4,15 @@ M1-T4：dw_dbs 五库 fixture（自建自删，坑 7）+ seed helpers（时间�
 用例间清理=五库逐表 TRUNCATE；OLTP 侧由 transactional_db 的 flush 负责——
 dw 测试一律走 transactional（TRUNCATE 隐式提交与 atomic 回滚互斥，坑 3）。
 """
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
+from json import loads as json_loads
 
 import pytest
 from django.db import connection
 from django.utils import timezone
 
+from apps.api.api import REGION_GROUP_CODES
 from apps.catalog.models import FetchLog, Item, Section, Source
 from apps.dw.builder import DW_LIVE_DATE, DwProtectError, run
 from apps.dw.dbnames import dw_names, ensure_databases
@@ -247,3 +250,180 @@ class TestRerunProtection:
         run(dt=self.DT_OLD, stage="ods")  # 不抛
         assert q("SELECT * FROM {ods}.fetch_log_di WHERE dt = %s", [self.DT_OLD]) == []
         assert q("SELECT * FROM {ods}.item_df WHERE dt = %s", [self.DT_OLD]) == []
+
+
+# ---- M2-T0：dim.section 每日全量小维表锚（细化 §9-1 幂等） ----
+
+
+class TestDimSection:
+    def test_daily_full_snapshot_idempotent(self, env):
+        """seed 3 版块 → --stage dim 后 3 行；两跑行数与抽样值不变（每日全量，无拉链）。"""
+        sec, src = env
+        pol = mk_section("policy", name="出海政策", layout="geo",
+                         heat_half_life_hours=720,
+                         default_source_weight=Decimal("1.20"),
+                         weight_min=Decimal("0.30"), weight_max=Decimal("2.50"))
+        mk_section("payment", name="支付动态")
+        D = DW_LIVE_DATE
+        run(dt=D, stage="dim")
+        run(dt=D, stage="dim")
+        rows = q("SELECT * FROM {dim}.section WHERE dt = %s ORDER BY section_id", [D])
+        assert len(rows) == 3
+        pol_row = next(r for r in rows if r["section_id"] == pol.id)
+        assert (pol_row["slug"], pol_row["name"], pol_row["layout"]) == (
+            "policy", "出海政策", "geo")
+        assert (pol_row["heat_half_life_hours"], pol_row["default_source_weight"],
+                pol_row["weight_min"], pol_row["weight_max"]) == (
+            720, Decimal("1.20"), Decimal("0.30"), Decimal("2.50"))
+        assert pol_row["enabled"] == 1
+        assert {r["dt"] for r in rows} == {D}
+
+
+# ---- M2-T1：dim.date 程序生成锚（细化 §9-1 三态：首生成边界 / 复跑零新增 / 空库不生成） ----
+
+
+class TestDimDate:
+    def test_first_generation_boundaries(self, env):
+        """最早行（ods 分区 2026-09-15 比 OLTP 2026-10-08 更早，取全局 MIN）
+        → 生成 2026-01-01..2027-12-31；date_sk=YYYYMMDD、weekday 1=周一（isoweekday）、
+        year_month/week/quarter 全列正确。"""
+        sec, src = env
+        _mk_old_fetch_partition(src, sec, date(2026, 9, 15))   # ods 侧探测源（dt）
+        mk_item(sec, src, fetched_at=bj(2026, 10, 8, 10))      # OLTP 侧探测源（fetched_at）
+        run(dt=DW_LIVE_DATE, stage="dim")
+        agg = q("SELECT MIN(date_value) lo, MAX(date_value) hi,"
+                " COUNT(*) n FROM {dim}.date")[0]
+        assert (agg["lo"], agg["hi"], agg["n"]) == (date(2026, 1, 1), date(2027, 12, 31), 730)
+        for d in (date(2026, 1, 1), date(2026, 11, 6), date(2027, 12, 31)):
+            r = q("SELECT * FROM {dim}.date WHERE date_value = %s", [d])[0]
+            iso = d.isocalendar()
+            assert (r["date_sk"], r["year"], r["quarter"], r["month"], r["day"],
+                    r["week_of_year"], r["weekday"], r["is_weekend"], r["year_month"]) == (
+                d.year * 10000 + d.month * 100 + d.day, d.year, (d.month - 1) // 3 + 1,
+                d.month, d.day, iso[1], d.isoweekday(),
+                int(d.isoweekday() >= 6), f"{d.year:04d}-{d.month:02d}")
+
+    def test_rerun_zero_new_rows(self, env):
+        """复跑幂等补齐：行数与 MAX(date_sk) 不变（WHERE NOT EXISTS 零新增）。"""
+        sec, src = env
+        mk_item(sec, src, fetched_at=bj(2026, 10, 8, 10))
+        run(dt=DW_LIVE_DATE, stage="dim")
+        before = q("SELECT COUNT(*) n, MAX(date_sk) mx FROM {dim}.date")[0]
+        run(dt=DW_LIVE_DATE, stage="dim")
+        after = q("SELECT COUNT(*) n, MAX(date_sk) mx FROM {dim}.date")[0]
+        assert after == before
+        assert before["n"] == 730
+
+    def test_empty_db_no_generation(self, env):
+        """探测不到任何行（空库）→ 不生成（定案 #21）。"""
+        run(dt=DW_LIVE_DATE, stage="dim")
+        assert q("SELECT * FROM {dim}.date") == []
+
+
+# ---- M2-T2：dim.region 码表锚（行集 24 + geo_group 值域 + 单码组=自身；定案 #20） ----
+
+
+class TestDimRegion:
+    def test_rowset_24_and_geo_groups(self, env):
+        """24 行=Item.REGIONS；geo_group=REGION_GROUP_CODES 反查（CN/US/EU 不在码表=自身，
+        值域恰=码表键集∪单码组）；name_cn 手工同源前端 REGION_CN（抽样锚）。"""
+        run(dt=DW_LIVE_DATE, stage="dim")
+        rows = q("SELECT * FROM {dim}.region ORDER BY region_code")
+        assert len(rows) == 24
+        assert {r["region_code"] for r in rows} == set(Item.REGIONS)
+        rev = {c: g for g, codes in REGION_GROUP_CODES.items() for c in codes}
+        by = {r["region_code"]: r for r in rows}
+        for code, r in by.items():
+            assert r["geo_group"] == rev.get(code, code)
+        assert {r["geo_group"] for r in rows} == set(REGION_GROUP_CODES) | {"CN", "US", "EU"}
+        assert (by["CN"]["geo_group"], by["US"]["geo_group"], by["EU"]["geo_group"]) == (
+            "CN", "US", "EU")
+        assert by["CN"]["name_cn"] == "国内"
+        assert by["RW"]["name_cn"] == "卢旺达"
+        assert by["INT"]["name_cn"] == "国际组织"
+        assert by["OTHER"]["name_cn"] == "其他"
+
+
+# ---- M2-T3：dim.source SCD2 拉链锚（细化 §9-2 三态 + 幂等；坑 5/10） ----
+
+
+class TestDimSourceScd2:
+    def test_weight_change_closes_old_opens_new(self, env):
+        """改 weight：旧版本 to=D2 关闭留史、新版本 from=D2 开启（[from,to) 左闭右开）；
+        九字段随版本快照（config JSON 参数化传参，坑 8）。"""
+        sec, src = env
+        src.config = {"k": 1}
+        src.note = "备注X"
+        src.save()
+        d1 = DW_LIVE_DATE - timedelta(days=1)
+        d2 = DW_LIVE_DATE
+        run(dt=d1, stage="dim")
+        src.weight = Decimal("1.50")
+        src.save()
+        run(dt=d2, stage="dim")
+        rows = q("SELECT * FROM {dim}.source WHERE source_id = %s"
+                 " ORDER BY effective_from", [src.id])
+        assert len(rows) == 2
+        v1, v2 = rows
+        assert (v1["effective_from"], v1["effective_to"]) == (d1, d2)
+        assert v1["weight"] == Decimal("1.00")
+        assert (v1["name"], v1["type"], v1["parser"], v1["note"],
+                v1["section_id"]) == ("源A", "rss", "", "备注X", sec.id)
+        assert json_loads(v1["config"]) == {"k": 1}
+        assert (v2["effective_from"], v2["effective_to"]) == (d2, None)
+        assert v2["weight"] == Decimal("1.50")
+        assert v2["source_sk"] != v1["source_sk"]
+
+    def test_no_change_zero_new_versions(self, env):
+        """无变化跨日重跑 + 同日复跑：零新版本；首版本 from=最早回填日（升序首跑日）。"""
+        sec, src = env
+        d1 = DW_LIVE_DATE - timedelta(days=2)
+        d2 = DW_LIVE_DATE - timedelta(days=1)
+        run(dt=d1, stage="dim")
+        run(dt=d2, stage="dim")
+        run(dt=d2, stage="dim")
+        rows = q("SELECT * FROM {dim}.source WHERE source_id = %s", [src.id])
+        assert len(rows) == 1
+        assert (rows[0]["effective_from"], rows[0]["effective_to"]) == (d1, None)
+
+    def test_deleted_source_closed_history_kept(self, env):
+        """删源：当前版本 to=D2 关闭留史，不插新版本（OLTP 缺席→关闭）。"""
+        sec, src = env
+        d1 = DW_LIVE_DATE - timedelta(days=1)
+        d2 = DW_LIVE_DATE
+        run(dt=d1, stage="dim")
+        sid = src.id          # delete() 后 Django 置 pk=None，先留痕
+        src.delete()
+        run(dt=d2, stage="dim")
+        rows = q("SELECT * FROM {dim}.source WHERE source_id = %s", [sid])
+        assert len(rows) == 1
+        assert (rows[0]["effective_from"], rows[0]["effective_to"]) == (d1, d2)
+
+    def test_same_day_change_updates_in_place(self, env):
+        """同日（当前版本 from=D）再变更：就地更新——close+insert 会撞
+        UNIQUE(source_id, effective_from) 且产生空区间 [D,D)（Ruling 见台账）。"""
+        sec, src = env
+        D = DW_LIVE_DATE
+        run(dt=D, stage="dim")
+        src.weight = Decimal("1.80")
+        src.save()
+        run(dt=D, stage="dim")
+        rows = q("SELECT * FROM {dim}.source WHERE source_id = %s", [src.id])
+        assert len(rows) == 1
+        assert (rows[0]["effective_from"], rows[0]["effective_to"]) == (D, None)
+        assert rows[0]["weight"] == Decimal("1.80")
+
+
+# ---- M2 程末：run() 自带 DDL 保险（新环境首跑零手工步骤） ----
+
+
+class TestRunEnsuresDdl:
+    def test_run_recreates_missing_dim_db(self, env):
+        """run() = ensure_databases + ensure_ddl：全新库（表未建）首跑即建表装数
+        ——生产首跑/回填循环不依赖任何手工 DDL 步骤（台账 Ruling）。"""
+        sec, src = env
+        with connection.cursor() as cur:
+            cur.execute("DROP DATABASE IF EXISTS `test_inforadar_dim`")
+        run(dt=DW_LIVE_DATE, stage="dim")
+        assert len(q("SELECT * FROM {dim}.section WHERE dt = %s",
+                     [DW_LIVE_DATE])) == 1
