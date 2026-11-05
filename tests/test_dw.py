@@ -427,3 +427,179 @@ class TestRunEnsuresDdl:
         run(dt=DW_LIVE_DATE, stage="dim")
         assert len(q("SELECT * FROM {dim}.section WHERE dt = %s",
                      [DW_LIVE_DATE])) == 1
+
+
+# ---- M3-T0：dwd.fetch_event_di 粒度/幂等锚（细化 §4.3） ----
+
+
+class TestDwdFetchEventDi:
+    def test_granularity_and_idempotent(self, env):
+        """行数=当日 fetch_log_di 行数（跨日行不进）、PK=fetch_log_id；as-of 命中
+        取 source_sk/name/type，section_slug 取 dim.section(dt=D)；两跑幂等。"""
+        sec, src = env
+        D = DW_LIVE_DATE
+        a = mk_fetch_log(src, items_new=3, items_dup=1, created_at=bjd(D, 0, 0))
+        b = mk_fetch_log(src, status="not_modified", created_at=bjd(D, 23, 59))
+        mk_fetch_log(src, created_at=bjd(D - timedelta(days=1), 23, 59))       # 前日行
+        mk_fetch_log(src, items_new=9, created_at=bjd(D + timedelta(days=1), 0, 0))  # 次日行
+        run(dt=D, stage="ods")
+        run(dt=D, stage="dim")
+        run(dt=D, stage="dwd")
+        run(dt=D, stage="dwd")
+        rows = q("SELECT * FROM {dwd}.fetch_event_di ORDER BY fetch_log_id")
+        assert [r["fetch_log_id"] for r in rows] == [a.id, b.id]
+        first, second = rows
+        sk = q("SELECT source_sk FROM {dim}.source WHERE source_id = %s"
+               " AND effective_to IS NULL", [src.id])[0]["source_sk"]
+        assert first["source_sk"] == sk
+        assert (first["source_name"], first["source_type"]) == ("源A", "rss")
+        assert (first["section_id"], first["section_slug"]) == (sec.id, "ai")
+        assert first["date_sk"] == D.year * 10000 + D.month * 100 + D.day
+        assert (first["items_new"], first["items_dup"], first["status"]) == (3, 1, "ok")
+        assert second["status"] == "not_modified"
+        assert {r["dt"] for r in rows} == {D}
+
+
+# ---- M3-T1：dwd.item_event_di 当日入库收敛锚（E1 北京窗，细化 §4.3） ----
+
+
+class TestDwdItemEventDi:
+    def test_steady_snapshot_converges_to_window(self, env):
+        """快照分区含全量行（102=90 陈旧+10 当日+2 窗外），靠 fetched_at ∈ [D,D+1)
+        北京窗收敛为恰 10 行——含北京 0:00 左界与凌晨 7:30 归位（E1 勘误落地处，
+        稳态/回填同一句）；两跑幂等；region/importance 透传。"""
+        sec, src = env
+        D = DW_LIVE_DATE
+        stale = Item.objects.bulk_create([
+            Item(section=sec, source=src, title=f"陈旧-{i}",
+                 url=f"https://e.com/b/{D.isoformat()}/{i}",
+                 url_hash=f"h-b-{D.isoformat()}-{i}",
+                 published_at=timezone.now())
+            for i in range(90)])
+        Item.objects.filter(pk__in=[o.pk for o in stale]).update(
+            fetched_at=bjd(D - timedelta(days=5), 10))
+        win_times = [bjd(D, 0, 0), bjd(D, 7, 30), bjd(D, 15, 59)] + [
+            bjd(D, 3 + i) for i in range(7)]
+        keep = []
+        for i, t in enumerate(win_times):
+            kw = {"extra": {"region": "US"}, "importance": 5} if i == 1 else {}
+            keep.append(mk_item(sec, src, fetched_at=t, **kw))
+        mk_item(sec, src, fetched_at=bjd(D + timedelta(days=1), 0, 0))  # 右界外
+        mk_item(sec, src, fetched_at=bjd(D - timedelta(days=3), 10))    # 深窗久
+        run(dt=D, stage="ods")
+        assert q("SELECT COUNT(*) n FROM {ods}.item_df WHERE dt = %s",
+                 [D])[0]["n"] == 102
+        run(dt=D, stage="dim")
+        run(dt=D, stage="dwd")
+        run(dt=D, stage="dwd")
+        rows = q("SELECT item_id, fetched_at, region, importance, section_slug"
+                 " FROM {dwd}.item_event_di ORDER BY item_id")
+        assert {r["item_id"] for r in rows} == {o.id for o in keep}
+        assert len(rows) == 10
+        left = next(r for r in rows if r["item_id"] == keep[0].id)
+        assert left["fetched_at"] == naive_utc(bjd(D, 0, 0))
+        reg = next(r for r in rows if r["item_id"] == keep[1].id)
+        assert (reg["region"], reg["importance"]) == ("US", 5)
+        assert {r["section_slug"] for r in rows} == {"ai"}
+
+    def test_backfill_partition_same_statement(self, env):
+        """回填分区（dt < 上线日，投影行集=当日入库）同句装数：行集恰等、跨日行不混入。"""
+        sec, src = env
+        d = DW_LIVE_DATE - timedelta(days=2)
+        a = mk_item(sec, src, fetched_at=bjd(d, 0, 0))
+        b = mk_item(sec, src, fetched_at=bjd(d, 20, 0))
+        mk_item(sec, src, fetched_at=bjd(d - timedelta(days=1), 23, 59))  # 前日 → 不进 d
+        run(dt=d, stage="ods")
+        run(dt=d, stage="dim")
+        run(dt=d, stage="dwd")
+        run(dt=d, stage="dwd")
+        rows = q("SELECT item_id FROM {dwd}.item_event_di")
+        assert {r["item_id"] for r in rows} == {a.id, b.id}
+
+
+# ---- M3-T2：冗余/时点一致锚（两表收口卡，细化 §4.3 冗余清单） ----
+
+
+class TestDwdConsistency:
+    def test_source_attrs_asof_both_sides(self, env):
+        """source_name/type 与 dim.source as-of D 版本严格一致：改名跨日，D 落新旧版本两侧。"""
+        sec, src = env
+        d1 = DW_LIVE_DATE - timedelta(days=1)
+        d2 = DW_LIVE_DATE
+        src.name = "旧名"
+        src.save()
+        mk_fetch_log(src, created_at=bjd(d1, 10))
+        run(dt=d1, stage="ods")
+        run(dt=d1, stage="dim")
+        run(dt=d1, stage="dwd")
+        src.name = "新名"
+        src.save()
+        mk_fetch_log(src, created_at=bjd(d2, 10))
+        run(dt=d2, stage="ods")
+        run(dt=d2, stage="dim")
+        run(dt=d2, stage="dwd")
+        for d, want in ((d1, "旧名"), (d2, "新名")):
+            row = q("SELECT source_name, source_type FROM {dwd}.fetch_event_di"
+                    " WHERE dt = %s", [d])[0]
+            ver = q("SELECT name, type FROM {dim}.source WHERE source_id = %s"
+                    " AND effective_from <= %s AND (effective_to > %s"
+                    " OR effective_to IS NULL)", [src.id, d, d])[0]
+            assert (row["source_name"], row["source_type"]) == (
+                ver["name"], ver["type"])
+            assert row["source_name"] == want
+
+    def test_section_slug_and_date_sk_consistency(self, env):
+        """section_slug ↔ dim.section(dt=D)（跨日改名两侧行各对）；date_sk ↔
+        dim.date.date_value=D（两表）。"""
+        sec, src = env
+        d1 = DW_LIVE_DATE - timedelta(days=1)
+        d2 = DW_LIVE_DATE
+        mk_fetch_log(src, created_at=bjd(d1, 10))
+        mk_item(sec, src, fetched_at=bjd(d1, 12))
+        run(dt=d1, stage="ods")
+        run(dt=d1, stage="dim")
+        run(dt=d1, stage="dwd")
+        sec.slug = "ai2"
+        sec.save()
+        mk_fetch_log(src, created_at=bjd(d2, 10))
+        mk_item(sec, src, fetched_at=bjd(d2, 12))
+        run(dt=d2, stage="ods")
+        run(dt=d2, stage="dim")
+        run(dt=d2, stage="dwd")
+        for d, want in ((d1, "ai"), (d2, "ai2")):
+            fed = q("SELECT section_slug, date_sk FROM {dwd}.fetch_event_di"
+                    " WHERE dt = %s", [d])[0]
+            ied = q("SELECT section_slug, date_sk FROM {dwd}.item_event_di"
+                    " WHERE dt = %s", [d])[0]
+            dsl = q("SELECT slug FROM {dim}.section WHERE dt = %s"
+                    " AND section_id = %s", [d, sec.id])[0]["slug"]
+            dsk = q("SELECT date_sk FROM {dim}.date WHERE date_value = %s",
+                    [d])[0]["date_sk"]
+            assert fed["section_slug"] == ied["section_slug"] == dsl == want
+            assert fed["date_sk"] == ied["date_sk"] == dsk
+
+    def test_scd2_miss_falls_back_to_earliest_version(self, env):
+        """拉链不中（手造首版本 from > D——细化 §4.3「理论不发生」分支）→
+        source_sk/name/type 回退该源最早版本（两表同路径）。"""
+        sec, src = env
+        D = DW_LIVE_DATE
+        run(dt=D, stage="dim")  # 先建 dim@D（「未来源」此刻不存在，手造链不被重建）
+        fut = mk_source(sec, name="未来源")
+        x("INSERT INTO {dim}.source (source_id, section_id, name, type, url, parser,"
+          " config, weight, enabled, note, effective_from, effective_to, etl_time)"
+          " VALUES (%s, %s, '手造首版本', 'search', 'https://e.com/fut', '', %s, 1.00, 1,"
+          " '', %s, NULL, '2026-01-01 00:00:00')",
+          [fut.id, sec.id, "{}", D + timedelta(days=3)])
+        sk = q("SELECT source_sk FROM {dim}.source WHERE source_id = %s",
+               [fut.id])[0]["source_sk"]
+        mk_fetch_log(fut, created_at=bjd(D, 10))
+        mk_item(sec, fut, fetched_at=bjd(D, 12))
+        run(dt=D, stage="ods")
+        run(dt=D, stage="dwd")  # 不再跑 dim：手造链（from>D）不得被 OLTP 重建覆盖
+        fed = q("SELECT source_sk, source_name, source_type FROM {dwd}.fetch_event_di"
+                " WHERE source_id = %s", [fut.id])[0]
+        ied = q("SELECT source_sk, source_name FROM {dwd}.item_event_di"
+                " WHERE source_id = %s", [fut.id])[0]
+        assert (fed["source_sk"], fed["source_name"], fed["source_type"]) == (
+            sk, "手造首版本", "search")
+        assert (ied["source_sk"], ied["source_name"]) == (sk, "手造首版本")

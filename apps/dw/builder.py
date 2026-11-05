@@ -278,8 +278,72 @@ def build_dim(dt: date) -> None:
     _build_dim_source(dt)
 
 
+def _source_asof_join(dim: str, alias: str) -> str:
+    """dim.source as-of 解析 LEFT JOIN 片段（细化 §4.3）：当前版本 D ∈ [from,to) 或
+    to IS NULL（s）；不中（首版本 from > D，理论不发生）回退该源最早版本（e），
+    取值处 COALESCE(s.x, e.x)。"""
+    return (f" LEFT JOIN `{dim}`.`source` s"
+            f" ON s.source_id = {alias}.source_id AND s.effective_from <= {alias}.dt"
+            f" AND (s.effective_to > {alias}.dt OR s.effective_to IS NULL)"
+            f" LEFT JOIN `{dim}`.`source` e"
+            f" ON e.source_id = {alias}.source_id AND e.effective_from ="
+            f" (SELECT MIN(s2.effective_from) FROM `{dim}`.`source` s2"
+            f" WHERE s2.source_id = {alias}.source_id)")
+
+
+def _build_fetch_event_di(dt: date) -> None:
+    """fetch_event_di（细化 §4.3）：FROM ods.fetch_log_di(dt=D) as-of 解析 dim.source
+    取 source_sk/name/type，JOIN dim.section(dt=D) 取 slug；section_id 用 ods 冗余列
+    （定案 #22，不猜归属）。date_sk 与 dim.date 同式（Python 侧算，T2 锚锁等值）。"""
+    names = dw_names()
+    tbl = f"`{names['dwd']}`.`fetch_event_di`"
+    with connection.cursor() as cur, transaction.atomic():
+        cur.execute(f"DELETE FROM {tbl} WHERE dt = %s", [dt])
+        cur.execute(
+            f"INSERT INTO {tbl} (fetch_log_id, dt, source_sk, source_id, section_id,"
+            " section_slug, source_name, source_type, date_sk, status, items_new,"
+            " items_dup, duration_ms, error, created_at, etl_time)"
+            " SELECT f.fetch_log_id, f.dt, COALESCE(s.source_sk, e.source_sk),"
+            " f.source_id, f.section_id, c.slug, COALESCE(s.name, e.name),"
+            f" COALESCE(s.type, e.type), %s, f.status, f.items_new, f.items_dup,"
+            " f.duration_ms, f.error, f.created_at, %s"
+            f" FROM `{names['ods']}`.`fetch_log_di` f"
+            + _source_asof_join(names["dim"], "f") +
+            f" JOIN `{names['dim']}`.`section` c"
+            " ON c.section_id = f.section_id AND c.dt = f.dt"
+            " WHERE f.dt = %s",
+            [dt.year * 10000 + dt.month * 100 + dt.day, _now_utc(), dt])
+
+
+def _build_item_event_di(dt: date) -> None:
+    """item_event_di（细化 §4.3）：FROM ods.item_df WHERE dt=D AND fetched_at ∈ [D,D+1)
+    北京窗（E1 v1.1 勘误落地处，稳态快照/回填投影同一句收敛为当日入库）；
+    source 维 as-of D 解析；降维属性原样透传。"""
+    names = dw_names()
+    tbl = f"`{names['dwd']}`.`item_event_di`"
+    start, end = _day_bounds_utc(dt)
+    with connection.cursor() as cur, transaction.atomic():
+        cur.execute(f"DELETE FROM {tbl} WHERE dt = %s", [dt])
+        cur.execute(
+            f"INSERT INTO {tbl} (item_id, dt, section_id, section_slug, source_id,"
+            " source_sk, source_name, date_sk, category, region, importance, status,"
+            " relevant, duplicate_of_id, published_at, fetched_at, etl_time)"
+            " SELECT i.item_id, i.dt, i.section_id, c.slug, i.source_id,"
+            f" COALESCE(s.source_sk, e.source_sk), COALESCE(s.name, e.name), %s,"
+            " i.category, i.region, i.importance,"
+            " i.status, i.relevant, i.duplicate_of_id, i.published_at, i.fetched_at, %s"
+            f" FROM `{names['ods']}`.`item_df` i"
+            + _source_asof_join(names["dim"], "i") +
+            f" JOIN `{names['dim']}`.`section` c"
+            " ON c.section_id = i.section_id AND c.dt = i.dt"
+            " WHERE i.dt = %s AND i.fetched_at >= %s AND i.fetched_at < %s",
+            [dt.year * 10000 + dt.month * 100 + dt.day, _now_utc(), dt, start, end])
+
+
 def build_dwd(dt: date) -> None:
-    """DWD 两事实宽表（M3 实装；此刻占位）。"""
+    """DWD 两事实宽表（细化 §4.3）：fetch_event_di + item_event_di（各 DELETE+INSERT 同事务）。"""
+    _build_fetch_event_di(dt)
+    _build_item_event_di(dt)
 
 
 def build_dws(dt: date) -> None:

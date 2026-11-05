@@ -124,3 +124,54 @@ CREATE TABLE IF NOT EXISTS {dim}.source (
   KEY idx_dim_source_to (source_id, effective_to)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   COMMENT='信源 SCD2 拉链：九业务字段比对集变更即关旧开新；effective_to NULL=当前版本，区间 [from,to) 左闭右开（坑 5）；OLTP 删源=关闭留史；运行态七字段不进维表（定案 #24）；回填须日期升序（坑 10）';
+
+-- ============ DWD（细化 §4.3） ============
+
+CREATE TABLE IF NOT EXISTS {dwd}.fetch_event_di (
+  fetch_log_id  BIGINT        NOT NULL,
+  dt            DATE          NOT NULL,
+  source_sk     BIGINT        NULL,
+  source_id     BIGINT        NOT NULL,
+  section_id    BIGINT        NOT NULL,
+  section_slug  VARCHAR(32)   NOT NULL,
+  source_name   VARCHAR(64)   NULL,
+  source_type   VARCHAR(16)   NULL,
+  date_sk       INT           NOT NULL,
+  status        VARCHAR(16)   NOT NULL,
+  items_new     SMALLINT      NOT NULL DEFAULT 0,
+  items_dup     SMALLINT      NOT NULL DEFAULT 0,
+  duration_ms   INT           NOT NULL DEFAULT 0,
+  error         VARCHAR(1024) NOT NULL DEFAULT '',
+  created_at    DATETIME      NOT NULL,
+  etl_time      DATETIME      NOT NULL,
+  PRIMARY KEY (fetch_log_id),
+  KEY idx_fed_dt (dt),
+  KEY idx_fed_section (section_id, dt),
+  KEY idx_fed_source (source_id, dt)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='抓取事件日事实（粒度=一次抓取尝试，PK=fetch_log_id 业务键）：source_sk=SCD2 as-of D + date_sk 双轨；section 自然键 + slug 冗余；source 属性取 as-of D 版本，拉链不中回退最早版本（理论不发生）';
+
+CREATE TABLE IF NOT EXISTS {dwd}.item_event_di (
+  item_id         BIGINT        NOT NULL,
+  dt              DATE          NOT NULL,
+  section_id      BIGINT        NOT NULL,
+  section_slug    VARCHAR(32)   NOT NULL,
+  source_id       BIGINT        NULL,
+  source_sk       BIGINT        NULL,
+  source_name     VARCHAR(64)   NULL,
+  date_sk         INT           NOT NULL,
+  category        VARCHAR(32)   NOT NULL DEFAULT '',
+  region          VARCHAR(8)    NULL,
+  importance      SMALLINT      NULL,
+  status          VARCHAR(16)   NOT NULL,
+  relevant        TINYINT       NULL,
+  duplicate_of_id BIGINT        NULL,
+  published_at    DATETIME      NOT NULL,
+  fetched_at      DATETIME      NOT NULL,
+  etl_time        DATETIME      NOT NULL,
+  PRIMARY KEY (item_id),
+  KEY idx_ied_dt (dt),
+  KEY idx_ied_section (section_id, dt),
+  KEY idx_ied_category (category, dt)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='条目事件日事实（粒度=一条资讯入库，PK=item_id）：dt=D 且 fetched_at ∈ [D,D+1) 北京窗收敛为当日入库（E1 v1.1：稳态快照/回填投影同一句）；status/relevant/duplicate_of 为降维属性（稳态=当日值/回填=回填时点值）；source 维 as-of D 解析；title/url 等文本不进事实表（ODS 可查）';
