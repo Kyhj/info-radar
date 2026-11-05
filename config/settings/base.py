@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "apps.digests",
     "apps.dashboard",
     "apps.api",
+    "apps.dw",
 ]
 
 MIDDLEWARE = [
