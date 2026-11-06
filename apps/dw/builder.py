@@ -346,8 +346,57 @@ def build_dwd(dt: date) -> None:
     _build_item_event_di(dt)
 
 
+def _build_section_stat_1d(dt: date) -> None:
+    """section_stat_1d（细化 §4.4）：FROM dwd.fetch_event_di(dt=D) GROUP BY
+    (dt, section_id)；item_cnt 左接 item_event_di(dt=D) 计数（缺侧 0——「有
+    item 无 fetch」理论不发生，M5-T5 恒等锚同基）；纯计数/和，零比率列。"""
+    names = dw_names()
+    tbl = f"`{names['dws']}`.`section_stat_1d`"
+    with connection.cursor() as cur, transaction.atomic():
+        cur.execute(f"DELETE FROM {tbl} WHERE dt = %s", [dt])
+        cur.execute(
+            f"INSERT INTO {tbl} (dt, section_id, section_slug, fetch_cnt,"
+            " fetch_ok_cnt, fetch_notmod_cnt, fetch_err_cnt, items_new_sum,"
+            " items_dup_sum, item_cnt, ok_src_cnt, duration_sum_ms, etl_time)"
+            " SELECT f.dt, f.section_id, MAX(f.section_slug), COUNT(*),"
+            " SUM(f.status = 'ok'), SUM(f.status = 'not_modified'),"
+            " SUM(f.status = 'error'), SUM(f.items_new), SUM(f.items_dup),"
+            " COALESCE(i.cnt, 0),"
+            " COUNT(DISTINCT CASE WHEN f.status IN ('ok','not_modified')"
+            " THEN f.source_id END), SUM(f.duration_ms), %s"
+            f" FROM `{names['dwd']}`.`fetch_event_di` f"
+            f" LEFT JOIN (SELECT section_id, COUNT(*) cnt"
+            f" FROM `{names['dwd']}`.`item_event_di` WHERE dt = %s"
+            " GROUP BY section_id) i ON i.section_id = f.section_id"
+            " WHERE f.dt = %s GROUP BY f.dt, f.section_id",
+            [_now_utc(), dt, dt])
+
+
+def _build_source_stat_1d(dt: date) -> None:
+    """source_stat_1d（细化 §4.4）：GROUP BY (dt, source_id)；source_name 与
+    section 冗余取 dwd 已解析值（as-of D，交接 §七：DWS 勿再 join dim）。"""
+    names = dw_names()
+    tbl = f"`{names['dws']}`.`source_stat_1d`"
+    with connection.cursor() as cur, transaction.atomic():
+        cur.execute(f"DELETE FROM {tbl} WHERE dt = %s", [dt])
+        cur.execute(
+            f"INSERT INTO {tbl} (dt, source_id, source_name, section_id,"
+            " section_slug, fetch_cnt, fetch_ok_cnt, fetch_notmod_cnt,"
+            " fetch_err_cnt, items_new_sum, items_dup_sum, duration_sum_ms,"
+            " etl_time)"
+            " SELECT dt, source_id, MAX(source_name), MAX(section_id),"
+            " MAX(section_slug), COUNT(*), SUM(status = 'ok'),"
+            " SUM(status = 'not_modified'), SUM(status = 'error'),"
+            " SUM(items_new), SUM(items_dup), SUM(duration_ms), %s"
+            f" FROM `{names['dwd']}`.`fetch_event_di`"
+            " WHERE dt = %s GROUP BY dt, source_id",
+            [_now_utc(), dt])
+
+
 def build_dws(dt: date) -> None:
-    """DWS 两聚合表（M4 实装；此刻占位）。"""
+    """DWS 聚合表（细化 §4.4）：section_stat_1d（M4-T0）+ source_stat_1d（M4-T1）。"""
+    _build_section_stat_1d(dt)
+    _build_source_stat_1d(dt)
 
 
 def build_ads(dt: date) -> None:

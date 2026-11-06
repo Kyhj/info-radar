@@ -603,3 +603,189 @@ class TestDwdConsistency:
         assert (fed["source_sk"], fed["source_name"], fed["source_type"]) == (
             sk, "手造首版本", "search")
         assert (ied["source_sk"], ied["source_name"]) == (sk, "手造首版本")
+
+
+# ---- M4-T0：dws.section_stat_1d 版块日聚合锚（细化 §4.4，分子分母军规） ----
+
+
+class TestDwsSectionStat:
+    def test_agg_and_idempotent(self, env):
+        """版块×天聚合：fetch_cnt/三值拆分计数/items 两和/ok_src_cnt 去重计数/
+        duration 累计；item_cnt 来自 item_event_di 计数（有 fetch 无 item 的
+        版块=0，COALESCE 缺侧）；跨日行不进；两跑幂等。"""
+        sec, src = env
+        D = DW_LIVE_DATE
+        sec2 = mk_section(slug="policy", name="政策")
+        src2 = mk_source(sec, name="源B")
+        src3 = mk_source(sec2, name="源C")
+        mk_fetch_log(src, items_new=3, items_dup=1, duration_ms=100,
+                     created_at=bjd(D, 1))
+        mk_fetch_log(src, status="error", duration_ms=50, created_at=bjd(D, 2))
+        mk_fetch_log(src2, status="not_modified", duration_ms=30,
+                     created_at=bjd(D, 3))
+        mk_fetch_log(src3, items_new=2, duration_ms=10, created_at=bjd(D, 4))
+        mk_fetch_log(src, created_at=bjd(D - timedelta(days=1), 23))  # 前日行
+        for h in (0, 7, 12, 23):
+            mk_item(sec, src, fetched_at=bjd(D, h, 30))
+        mk_item(sec, src, fetched_at=bjd(D - timedelta(days=1), 10))  # 前日条目
+        run(dt=D, stage="ods")
+        run(dt=D, stage="dim")
+        run(dt=D, stage="dwd")
+        run(dt=D, stage="dws")
+        run(dt=D, stage="dws")
+        rows = {r["section_id"]: r for r in q(
+            "SELECT * FROM {dws}.section_stat_1d")}
+        assert set(rows) == {sec.id, sec2.id}
+        assert all(r["dt"] == D for r in rows.values())
+        a = rows[sec.id]
+        assert (a["section_slug"], a["fetch_cnt"], a["fetch_ok_cnt"],
+                a["fetch_notmod_cnt"], a["fetch_err_cnt"]) == ("ai", 3, 1, 1, 1)
+        assert (a["items_new_sum"], a["items_dup_sum"], a["item_cnt"],
+                a["ok_src_cnt"], a["duration_sum_ms"]) == (3, 1, 4, 2, 180)
+        b = rows[sec2.id]
+        assert (b["section_slug"], b["fetch_cnt"], b["fetch_ok_cnt"],
+                b["fetch_notmod_cnt"], b["fetch_err_cnt"], b["items_new_sum"],
+                b["items_dup_sum"], b["item_cnt"], b["ok_src_cnt"],
+                b["duration_sum_ms"]) == ("policy", 1, 1, 0, 0, 2, 0, 0, 1, 10)
+
+
+# ---- M4-T1：dws.source_stat_1d 源日聚合锚（细化 §4.4；成功口径含 304） ----
+
+
+class TestDwsSourceStat:
+    def test_agg_and_idempotent(self, env):
+        """源×天聚合：三值拆分计数（not_modified 独立列——成功口径含 304，
+        细化 §5）/items 两和/duration 累计；source_name 与 section 冗余取
+        dwd 已解析值（as-of，交接 §七：勿再 join dim）；跨日行不进；两跑幂等。"""
+        sec, src = env
+        D = DW_LIVE_DATE
+        src2 = mk_source(sec, name="源B")
+        mk_fetch_log(src, items_new=3, items_dup=1, duration_ms=100,
+                     created_at=bjd(D, 1))
+        mk_fetch_log(src, status="not_modified", duration_ms=20,
+                     created_at=bjd(D, 2))
+        mk_fetch_log(src, status="error", duration_ms=50, created_at=bjd(D, 3))
+        mk_fetch_log(src2, items_new=2, duration_ms=10, created_at=bjd(D, 4))
+        mk_fetch_log(src2, status="not_modified",
+                     created_at=bjd(D - timedelta(days=1), 23))  # 前日行
+        mk_item(sec, src, fetched_at=bjd(D, 5))
+        run(dt=D, stage="ods")
+        run(dt=D, stage="dim")
+        run(dt=D, stage="dwd")
+        run(dt=D, stage="dws")
+        run(dt=D, stage="dws")
+        rows = {r["source_id"]: r for r in q("SELECT * FROM {dws}.source_stat_1d")}
+        assert set(rows) == {src.id, src2.id}
+        assert all(r["dt"] == D for r in rows.values())
+        a = rows[src.id]
+        assert (a["source_name"], a["section_id"], a["section_slug"]) == (
+            "源A", sec.id, "ai")
+        assert (a["fetch_cnt"], a["fetch_ok_cnt"], a["fetch_notmod_cnt"],
+                a["fetch_err_cnt"], a["items_new_sum"], a["items_dup_sum"],
+                a["duration_sum_ms"]) == (3, 1, 1, 1, 3, 1, 170)
+        b = rows[src2.id]
+        assert (b["source_name"], b["fetch_cnt"], b["fetch_ok_cnt"],
+                b["fetch_notmod_cnt"], b["fetch_err_cnt"], b["items_new_sum"],
+                b["items_dup_sum"], b["duration_sum_ms"]) == (
+            "源B", 1, 1, 0, 0, 2, 0, 10)
+
+
+# ---- M4-T2：聚合对账锚 + 分子分母军规断言（收口卡，任务清单 §M4） ----
+
+
+class TestDwsConsistency:
+    def test_recompute_matches_both_tables(self, env):
+        """聚合对账锚：测试内对 dwd 两明细独立现算 GROUP BY，与两 DWS 表
+        逐字段相等（etl_time 除外）+ 行集一致——多版块/多源/多状态/跨两日。"""
+        sec, src = env
+        D1 = DW_LIVE_DATE - timedelta(days=1)
+        D2 = DW_LIVE_DATE
+        sec2 = mk_section(slug="policy", name="政策")
+        src2 = mk_source(sec, name="源B")
+        src3 = mk_source(sec2, name="源C")
+        for D in (D1, D2):
+            mk_fetch_log(src, items_new=2, items_dup=1, duration_ms=100,
+                         created_at=bjd(D, 1))
+            mk_fetch_log(src, status="not_modified", duration_ms=20,
+                         created_at=bjd(D, 2))
+            mk_fetch_log(src2, status="error", items_new=1, duration_ms=40,
+                         created_at=bjd(D, 3))
+            mk_fetch_log(src3, items_new=5, items_dup=2, duration_ms=70,
+                         created_at=bjd(D, 4))
+            mk_item(sec, src, fetched_at=bjd(D, 5))
+            mk_item(sec, src, fetched_at=bjd(D, 6))
+            mk_item(sec2, src3, fetched_at=bjd(D, 7))
+            run(dt=D, stage="ods")
+            run(dt=D, stage="dim")
+            run(dt=D, stage="dwd")
+            run(dt=D, stage="dws")
+
+        def by_key(sql, key, params=None):
+            rows = q(sql, params)
+            return {tuple(r[k] for k in key): r for r in rows}
+
+        item_cnt = {tuple(r[k] for k in ("dt", "section_id")): r["c"] for r in q(
+            "SELECT dt, section_id, COUNT(*) c FROM {dwd}.item_event_di"
+            " GROUP BY dt, section_id")}
+        want_sec = by_key(
+            "SELECT f.dt, f.section_id, MAX(f.section_slug) section_slug,"
+            " COUNT(*) fetch_cnt, SUM(f.status = 'ok') fetch_ok_cnt,"
+            " SUM(f.status = 'not_modified') fetch_notmod_cnt,"
+            " SUM(f.status = 'error') fetch_err_cnt,"
+            " SUM(f.items_new) items_new_sum, SUM(f.items_dup) items_dup_sum,"
+            " COUNT(DISTINCT CASE WHEN f.status IN ('ok','not_modified')"
+            " THEN f.source_id END) ok_src_cnt,"
+            " SUM(f.duration_ms) duration_sum_ms"
+            " FROM {dwd}.fetch_event_di f GROUP BY f.dt, f.section_id",
+            ("dt", "section_id"))
+        got_sec = by_key("SELECT * FROM {dws}.section_stat_1d",
+                         ("dt", "section_id"))
+        assert set(got_sec) == set(want_sec)
+        for k, w in want_sec.items():
+            g = got_sec[k]
+            for col, v in w.items():
+                if col not in ("dt", "section_id"):
+                    assert g[col] == v, (k, col, g[col], v)
+            assert g["item_cnt"] == item_cnt.get(k, 0), k
+
+        want_src = by_key(
+            "SELECT dt, source_id, MAX(source_name) source_name,"
+            " MAX(section_id) section_id, MAX(section_slug) section_slug,"
+            " COUNT(*) fetch_cnt, SUM(status = 'ok') fetch_ok_cnt,"
+            " SUM(status = 'not_modified') fetch_notmod_cnt,"
+            " SUM(status = 'error') fetch_err_cnt,"
+            " SUM(items_new) items_new_sum, SUM(items_dup) items_dup_sum,"
+            " SUM(duration_ms) duration_sum_ms"
+            " FROM {dwd}.fetch_event_di GROUP BY dt, source_id",
+            ("dt", "source_id"))
+        got_src = by_key("SELECT * FROM {dws}.source_stat_1d",
+                         ("dt", "source_id"))
+        assert set(got_src) == set(want_src)
+        assert len(got_src) == 6  # 3 源 × 2 日
+        for k, w in want_src.items():
+            g = got_src[k]
+            for col, v in w.items():
+                if col not in ("dt", "source_id"):
+                    assert g[col] == v, (k, col, g[col], v)
+
+    def test_no_ratio_columns(self, env):
+        """军规锚（细化 §4.4）：两表列名清单硬编码比对——任何比率列
+        （ok_rate 之类）一出现即红；列序一变即红。"""
+        want = {
+            "section_stat_1d": [
+                "dt", "section_id", "section_slug", "fetch_cnt",
+                "fetch_ok_cnt", "fetch_notmod_cnt", "fetch_err_cnt",
+                "items_new_sum", "items_dup_sum", "item_cnt", "ok_src_cnt",
+                "duration_sum_ms", "etl_time"],
+            "source_stat_1d": [
+                "dt", "source_id", "source_name", "section_id",
+                "section_slug", "fetch_cnt", "fetch_ok_cnt",
+                "fetch_notmod_cnt", "fetch_err_cnt", "items_new_sum",
+                "items_dup_sum", "duration_sum_ms", "etl_time"],
+        }
+        for tbl, cols in want.items():
+            got = [r["COLUMN_NAME"] for r in q(
+                "SELECT column_name FROM information_schema.columns"
+                " WHERE table_schema = '{dws}' AND table_name = %s"
+                " ORDER BY ordinal_position", [tbl])]
+            assert got == cols, tbl

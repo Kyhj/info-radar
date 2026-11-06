@@ -175,3 +175,41 @@ CREATE TABLE IF NOT EXISTS {dwd}.item_event_di (
   KEY idx_ied_category (category, dt)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   COMMENT='条目事件日事实（粒度=一条资讯入库，PK=item_id）：dt=D 且 fetched_at ∈ [D,D+1) 北京窗收敛为当日入库（E1 v1.1：稳态快照/回填投影同一句）；status/relevant/duplicate_of 为降维属性（稳态=当日值/回填=回填时点值）；source 维 as-of D 解析；title/url 等文本不进事实表（ODS 可查）';
+
+-- ============ DWS（细化 §4.4，分子分母军规：任何比率不落表） ============
+
+CREATE TABLE IF NOT EXISTS {dws}.section_stat_1d (
+  dt               DATE         NOT NULL,
+  section_id       BIGINT       NOT NULL,
+  section_slug     VARCHAR(32)  NOT NULL,
+  fetch_cnt        INT          NOT NULL,
+  fetch_ok_cnt     INT          NOT NULL,
+  fetch_notmod_cnt INT          NOT NULL,
+  fetch_err_cnt    INT          NOT NULL,
+  items_new_sum    INT          NOT NULL,
+  items_dup_sum    INT          NOT NULL,
+  item_cnt         INT          NOT NULL,
+  ok_src_cnt       INT          NOT NULL,
+  duration_sum_ms  BIGINT       NOT NULL,
+  etl_time         DATETIME     NOT NULL,
+  PRIMARY KEY (dt, section_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='版块×天聚合（军规：纯计数/和，任何比率不落表——比率只在 ADS）：item_cnt 来自 dwd.item_event_di 计数（item 链独立度量，非 fetch 表 items_new）；ok_src_cnt=当日 status 为 ok/not_modified 的 distinct source 数（计数非比率）';
+
+CREATE TABLE IF NOT EXISTS {dws}.source_stat_1d (
+  dt               DATE         NOT NULL,
+  source_id        BIGINT       NOT NULL,
+  source_name      VARCHAR(64)  NULL,
+  section_id       BIGINT       NOT NULL,
+  section_slug     VARCHAR(32)  NOT NULL,
+  fetch_cnt        INT          NOT NULL,
+  fetch_ok_cnt     INT          NOT NULL,
+  fetch_notmod_cnt INT          NOT NULL,
+  fetch_err_cnt    INT          NOT NULL,
+  items_new_sum    INT          NOT NULL,
+  items_dup_sum    INT          NOT NULL,
+  duration_sum_ms  BIGINT       NOT NULL,
+  etl_time         DATETIME     NOT NULL,
+  PRIMARY KEY (dt, source_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='源×天聚合（军规：纯计数/和，任何比率不落表）：source_name/section 冗余取 dwd.fetch_event_di 已解析值（as-of D，不回查 dim）；成功口径含 304（not_modified 独立列，细化 §5）';
