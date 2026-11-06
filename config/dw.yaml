@@ -1,0 +1,4 @@
+# 数仓分层调度（细化 §3；dw 不按版块配置，全局单份不进 sections/）
+dw:
+  enabled: true
+  cron: "0 4 * * *"      # 04:00（03:30 预留 cleanup 时段后、08:00 digest 前）

@@ -213,3 +213,46 @@ CREATE TABLE IF NOT EXISTS {dws}.source_stat_1d (
   PRIMARY KEY (dt, source_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   COMMENT='源×天聚合（军规：纯计数/和，任何比率不落表）：source_name/section 冗余取 dwd.fetch_event_di 已解析值（as-of D，不回查 dim）；成功口径含 304（not_modified 独立列，细化 §5）';
+
+-- ============ ADS（细化 §4.5，比率在此才算） ============
+
+CREATE TABLE IF NOT EXISTS {ads}.overview_1d (
+  dt            DATE         NOT NULL,
+  section_slug  VARCHAR(32)  NOT NULL,
+  captured      INT          NOT NULL,
+  merged        INT          NOT NULL,
+  kept          INT          NOT NULL,
+  sources       INT          NOT NULL,
+  etl_time      DATETIME     NOT NULL,
+  PRIMARY KEY (dt, section_slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='总览日表（四数字自 dws.section_stat_1d 派生）：captured=new+dup / merged=dup / kept=new / sources=ok_src_cnt，与 today_overview 逐字段同口径（DQC 校验一对账，细化 §7）';
+
+CREATE TABLE IF NOT EXISTS {ads}.section_trend_7d (
+  dt            DATE          NOT NULL,
+  section_slug  VARCHAR(32)   NOT NULL,
+  captured_7d   INT           NOT NULL,
+  merged_7d     INT           NOT NULL,
+  kept_7d       INT           NOT NULL,
+  item_cnt_7d   INT           NOT NULL,
+  fetch_cnt_7d  INT           NOT NULL,
+  ok_rate_7d    DECIMAL(5,4)  NULL,
+  etl_time      DATETIME      NOT NULL,
+  PRIMARY KEY (dt, section_slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='版块七日趋势（dt=窗口末日；窗 (D-7,D] Python 侧参数化——坑 4 不用 SQL 日期算术）：ok_rate_7d=(ok+notmod)/fetch 为全版唯一落表比率，除零→NULL（S2）';
+
+CREATE TABLE IF NOT EXISTS {ads}.source_health_7d (
+  dt             DATE          NOT NULL,
+  source_id      BIGINT        NOT NULL,
+  source_name    VARCHAR(64)   NULL,
+  section_slug   VARCHAR(32)   NOT NULL,
+  fetch_cnt_7d   INT           NOT NULL,
+  success_cnt_7d INT           NOT NULL,
+  err_cnt_7d     INT           NOT NULL,
+  ok_rate_7d     DECIMAL(5,4)  NULL,
+  items_new_7d   INT           NOT NULL,
+  etl_time       DATETIME      NOT NULL,
+  PRIMARY KEY (dt, source_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  COMMENT='源健康七日窗（dt=窗口末日）：success_cnt=ok+not_modified（成功口径含 304，与四数字 sources 同基）；ok_rate_7d 除零→NULL（S2）';

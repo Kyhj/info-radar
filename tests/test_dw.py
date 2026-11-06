@@ -14,9 +14,13 @@ from django.utils import timezone
 
 from apps.api.api import REGION_GROUP_CODES
 from apps.catalog.models import FetchLog, Item, Section, Source
+from apps.catalog.query_services import today_overview
+from apps.dw import alerts, dqc
 from apps.dw.builder import DW_LIVE_DATE, DwProtectError, run
 from apps.dw.dbnames import dw_names, ensure_databases
 from apps.dw.ddl import ensure_ddl
+from apps.dw.dqc import DwDqcError
+from apps.dw.scheduling import register_dw_job
 
 # ---- 时间注入：seed 一律给北京 aware 时刻，ORM 落 UTC（与生产同构） ----
 
@@ -125,6 +129,13 @@ def env(transactional_db):
     sec = mk_section()
     src = mk_source(sec)
     return sec, src
+
+
+@pytest.fixture(autouse=True)
+def _no_feishu(monkeypatch):
+    """run() 失败路径（M5-T6 起）会真发飞书——默认拦传输；T3/T6 锚自装
+    recorder 的 setattr 后装者胜（台账 Pre-flight Ruling）。"""
+    monkeypatch.setattr(alerts, "_post", lambda url, payload: None)
 
 
 # ---- M1-T4：fetch 链幂等锚（细化 §9-1） ----
@@ -470,14 +481,15 @@ class TestDwdItemEventDi:
         稳态/回填同一句）；两跑幂等；region/importance 透传。"""
         sec, src = env
         D = DW_LIVE_DATE
-        stale = Item.objects.bulk_create([
+        # bulk_create 在 MySQL 不回填 pk（仅 PG/MariaDB 10.5+）——按 URL 前缀定位
+        Item.objects.bulk_create([
             Item(section=sec, source=src, title=f"陈旧-{i}",
                  url=f"https://e.com/b/{D.isoformat()}/{i}",
                  url_hash=f"h-b-{D.isoformat()}-{i}",
                  published_at=timezone.now())
             for i in range(90)])
-        Item.objects.filter(pk__in=[o.pk for o in stale]).update(
-            fetched_at=bjd(D - timedelta(days=5), 10))
+        Item.objects.filter(url__startswith=f"https://e.com/b/{D.isoformat()}/"
+                            ).update(fetched_at=bjd(D - timedelta(days=5), 10))
         win_times = [bjd(D, 0, 0), bjd(D, 7, 30), bjd(D, 15, 59)] + [
             bjd(D, 3 + i) for i in range(7)]
         keep = []
@@ -789,3 +801,359 @@ class TestDwsConsistency:
                 " WHERE table_schema = '{dws}' AND table_name = %s"
                 " ORDER BY ordinal_position", [tbl])]
             assert got == cols, tbl
+
+
+# ---- M5-T0：ads.overview_1d 四数字锚（细化 §4.5，自 dws.section_stat_1d 派生） ----
+
+
+class TestAdsOverview1d:
+    def test_derive_and_idempotent(self, env):
+        """四数字派生：captured=new+dup / merged=dup / kept=new / sources=ok_src_cnt
+        （同源 ok+not_modified 去重计 1）；PK=(dt, section_slug)；两跑幂等。"""
+        sec, src = env
+        D = DW_LIVE_DATE
+        sec2 = mk_section(slug="policy", name="政策")
+        src3 = mk_source(sec2, name="源C")
+        mk_fetch_log(src, items_new=3, items_dup=1, created_at=bjd(D, 1))
+        mk_fetch_log(src, status="not_modified", created_at=bjd(D, 2))
+        mk_fetch_log(src, status="error", created_at=bjd(D, 3))
+        mk_fetch_log(src3, items_new=2, items_dup=2, created_at=bjd(D, 4))
+        for stage in ("ods", "dim", "dwd", "dws", "ads", "ads"):
+            run(dt=D, stage=stage)
+        rows = {r["section_slug"]: r for r in q("SELECT * FROM {ads}.overview_1d")}
+        assert set(rows) == {"ai", "policy"}
+        assert all(r["dt"] == D for r in rows.values())
+        assert (rows["ai"]["captured"], rows["ai"]["merged"],
+                rows["ai"]["kept"], rows["ai"]["sources"]) == (4, 1, 3, 1)
+        assert (rows["policy"]["captured"], rows["policy"]["merged"],
+                rows["policy"]["kept"], rows["policy"]["sources"]) == (4, 2, 2, 1)
+
+
+# ---- M5-T1：ads.section_trend_7d 七日窗锚（细化 §4.5；ok_rate=全版唯一落表比率） ----
+
+
+class TestAdsSectionTrend7d:
+    def _seed_day(self, src, d):
+        mk_fetch_log(src, items_new=2, items_dup=1, created_at=bjd(d, 1))
+        mk_fetch_log(src, status="not_modified", created_at=bjd(d, 2))
+        mk_fetch_log(src, status="error", created_at=bjd(d, 3))
+        for stage in ("ods", "dim", "dwd", "dws"):
+            run(dt=d, stage=stage)
+
+    def test_window_sums_and_idempotent(self, env):
+        """7 日窗 (D-7, D]：D-7 左开不进、D-6 与 D 进；ok_rate_7d=(ok+notmod)/fetch
+        （唯一落表比率）；item_cnt_7d 来自 item_cnt 列；除零→NULL（S2）；两跑幂等。"""
+        sec, src = env
+        D = DW_LIVE_DATE
+        self._seed_day(src, D - timedelta(days=7))   # 界外日
+        mk_item(sec, src, fetched_at=bjd(D - timedelta(days=6), 5))
+        self._seed_day(src, D - timedelta(days=6))   # 窗内最早日
+        self._seed_day(src, D)
+        # S2 除零路径：手造零计数分区行（GROUP BY 存在但 fetch_cnt=0）
+        x("INSERT INTO {dws}.section_stat_1d (dt, section_id, section_slug, fetch_cnt,"
+          " fetch_ok_cnt, fetch_notmod_cnt, fetch_err_cnt, items_new_sum, items_dup_sum,"
+          " item_cnt, ok_src_cnt, duration_sum_ms, etl_time) VALUES"
+          " (%s, 424242, 'ghost', 0, 0, 0, 0, 0, 0, 0, 0, 0, '2026-01-01 00:00:00')",
+          [D - timedelta(days=1)])
+        run(dt=D, stage="ads")
+        run(dt=D, stage="ads")
+        rows = {r["section_slug"]: r for r in q(
+            "SELECT * FROM {ads}.section_trend_7d WHERE dt = %s", [D])}
+        assert set(rows) == {"ai", "ghost"}
+        r = rows["ai"]
+        assert (r["captured_7d"], r["merged_7d"], r["kept_7d"], r["item_cnt_7d"],
+                r["fetch_cnt_7d"], r["ok_rate_7d"]) == (
+            6, 2, 4, 1, 6, Decimal("0.6667"))
+        assert rows["ghost"]["ok_rate_7d"] is None      # S2：除零→NULL
+
+    def test_empty_window_no_rows(self, env):
+        """空窗（dws 无任何行）→ 该 dt 零行，不造空分区。"""
+        run(dt=DW_LIVE_DATE, stage="ads")
+        assert q("SELECT * FROM {ads}.section_trend_7d") == []
+
+
+# ---- M5-T2：ads.source_health_7d 源健康七日窗锚（细化 §4.5；success=ok+notmod） ----
+
+
+class TestAdsSourceHealth7d:
+    def test_window_sums_and_null_rate(self, env):
+        """源×7 日窗：fetch/success（ok+notmod，口径含 304）/err/items_new 累计；
+        界外日源不出现；ok_rate 除零→NULL（手造零计数分区行）；两跑幂等。"""
+        sec, src = env
+        D = DW_LIVE_DATE
+        src2 = mk_source(sec, name="源B")   # 只在界外日 D-7 活动 → 不进窗
+        for d in (D - timedelta(days=7), D - timedelta(days=6), D):
+            mk_fetch_log(src, items_new=2, items_dup=1, created_at=bjd(d, 1))
+            mk_fetch_log(src, status="not_modified", created_at=bjd(d, 2))
+            mk_fetch_log(src, status="error", created_at=bjd(d, 3))
+            if d == D - timedelta(days=7):
+                mk_fetch_log(src2, items_new=5, created_at=bjd(d, 4))
+            for stage in ("ods", "dim", "dwd", "dws"):
+                run(dt=d, stage=stage)
+        x("INSERT INTO {dws}.source_stat_1d (dt, source_id, source_name, section_id,"
+          " section_slug, fetch_cnt, fetch_ok_cnt, fetch_notmod_cnt, fetch_err_cnt,"
+          " items_new_sum, items_dup_sum, duration_sum_ms, etl_time) VALUES"
+          " (%s, 424243, 'ghost源', 1, 'ai', 0, 0, 0, 0, 0, 0, 0, '2026-01-01 00:00:00')",
+          [D - timedelta(days=1)])
+        run(dt=D, stage="ads")
+        run(dt=D, stage="ads")
+        rows = {r["source_id"]: r for r in q(
+            "SELECT * FROM {ads}.source_health_7d WHERE dt = %s", [D])}
+        assert set(rows) == {src.id, 424243}
+        a = rows[src.id]
+        assert (a["source_name"], a["section_slug"], a["fetch_cnt_7d"],
+                a["success_cnt_7d"], a["err_cnt_7d"], a["items_new_7d"],
+                a["ok_rate_7d"]) == ("源A", "ai", 6, 4, 2, 4, Decimal("0.6667"))
+        assert rows[424243]["ok_rate_7d"] is None   # S2：除零→NULL
+
+    def test_empty_window_no_rows(self, env):
+        run(dt=DW_LIVE_DATE, stage="ads")
+        assert q("SELECT * FROM {ads}.source_health_7d") == []
+
+
+# ---- M5-T3：alerts 飞书 webhook 锚（细化 §7；锚一律 monkeypatch 传输，勿真发） ----
+
+
+class TestAlerts:
+    def test_send_posts_radar_text(self, monkeypatch):
+        """POST settings.FEISHU_WEBHOOK_URL；text 消息首冠【雷达】（坑 1 关键词
+        过滤）且 kind 入文案——传输 monkeypatch，零真发。"""
+        calls = []
+        monkeypatch.setattr(alerts, "_post",
+                            lambda url, payload: calls.append((url, payload)))
+        monkeypatch.setattr(alerts.settings, "FEISHU_WEBHOOK_URL",
+                            "https://hook.test/x", raising=False)
+        alerts.send("dqc_mismatch", "stage=dqc dt=2026-11-05 ai captured 4!=5")
+        [(url, payload)] = calls
+        assert url == "https://hook.test/x"
+        assert payload["msg_type"] == "text"
+        text = payload["content"]["text"]
+        assert text.startswith("【雷达】")
+        assert "dqc_mismatch" in text and "captured 4!=5" in text
+
+    def test_send_failure_logs_warning_not_raises(self, monkeypatch, caplog):
+        """传输炸/飞书拒（含 code≠0、未配置）只 log warning，不抛不影响主流程。"""
+        def boom(url, payload):
+            raise RuntimeError("net down")
+        monkeypatch.setattr(alerts, "_post", boom)
+        monkeypatch.setattr(alerts.settings, "FEISHU_WEBHOOK_URL",
+                            "https://hook.test/x", raising=False)
+        with caplog.at_level("WARNING", logger="apps.dw.alerts"):
+            alerts.send("build_failed", "stage=dwd 异常")  # 不抛
+        assert any("发送失败" in r.message for r in caplog.records)
+
+    def test_send_without_url_only_logs(self, monkeypatch, caplog):
+        monkeypatch.setattr(alerts.settings, "FEISHU_WEBHOOK_URL",
+                            "", raising=False)
+        with caplog.at_level("WARNING", logger="apps.dw.alerts"):
+            alerts.send("protect_refused", "dt=2026-10-01 拒重建")  # 不抛不 POST
+        assert any("未配置" in r.message for r in caplog.records)
+
+
+# ---- M5-T4：DQC 校验一（四数字对账；空分区=行集不等特例，定案 #25） ----
+
+
+class TestDqcCheckOne:
+    def test_three_sources_agree(self, env):
+        """三源一致锚：today_overview(函数)=现算 SQL(dqc 内)=ADS 三方相等；
+        D=localdate（today_overview 切日口径，台账 Ruling；≥DW_LIVE_DATE 走稳态分支）。"""
+        sec, src = env
+        sec2 = mk_section(slug="policy", name="政策")
+        src3 = mk_source(sec2, name="源C")
+        D = timezone.localdate()
+        assert D >= DW_LIVE_DATE
+        mk_fetch_log(src, items_new=3, items_dup=1, created_at=bjd(D, 1))
+        mk_fetch_log(src, status="not_modified", created_at=bjd(D, 2))
+        mk_fetch_log(src3, items_new=2, created_at=bjd(D, 3))
+        for _ in range(3):                       # 校验二接入：种子须满足双链恒等
+            mk_item(sec, src, fetched_at=bjd(D, 10))
+        for _ in range(2):
+            mk_item(sec2, src3, fetched_at=bjd(D, 10))
+        for stage in ("ods", "dim", "dwd", "dws", "ads"):
+            run(dt=D, stage=stage)
+        assert dqc.check() == []
+        rows = {r["section_slug"]: r for r in q(
+            "SELECT * FROM {ads}.overview_1d WHERE dt = %s", [D])}
+        assert set(rows) == {"ai", "policy"}
+        assert ((today_overview(sec)["captured"], today_overview(sec)["merged"],
+                 today_overview(sec)["kept"], today_overview(sec)["sources"])
+                == (rows["ai"]["captured"], rows["ai"]["merged"],
+                    rows["ai"]["kept"], rows["ai"]["sources"]) == (4, 1, 3, 1))
+        assert ((today_overview(sec2)["captured"], today_overview(sec2)["merged"],
+                 today_overview(sec2)["kept"], today_overview(sec2)["sources"])
+                == (rows["policy"]["captured"], rows["policy"]["merged"],
+                    rows["policy"]["kept"], rows["policy"]["sources"]) == (2, 0, 2, 1))
+
+    def test_detects_corrupt_and_missing_row(self, env):
+        """损坏锚：改一值 → 报该 slug 该字段两侧值；删一行 → 行集不等（单侧缺=失败）。"""
+        sec, src = env
+        D = DW_LIVE_DATE
+        sec2 = mk_section(slug="policy", name="政策")
+        src3 = mk_source(sec2, name="源C")
+        mk_fetch_log(src, items_new=1, created_at=bjd(D, 1))
+        mk_fetch_log(src3, items_new=1, created_at=bjd(D, 2))
+        mk_item(sec, src, fetched_at=bjd(D, 10))
+        mk_item(sec2, src3, fetched_at=bjd(D, 10))
+        for stage in ("ods", "dim", "dwd", "dws", "ads"):
+            run(dt=D, stage=stage)
+        x("UPDATE {ads}.overview_1d SET captured = captured + 5"
+          " WHERE dt = %s AND section_slug = 'ai'", [D])
+        assert any("ai" in p and "captured" in p for p in dqc.check())
+        x("DELETE FROM {ads}.overview_1d WHERE dt = %s AND section_slug = 'policy'",
+          [D])
+        assert any("policy" in p for p in dqc.check())
+
+
+# ---- M5-T5：DQC 校验二（双链交叉；修正恒等——台账 T5 查因 Ruling） ----
+
+
+class TestDqcCheckTwo:
+    def _build(self, sec, src, D):
+        mk_fetch_log(src, items_new=2, items_dup=1, created_at=bjd(D, 1))
+        mk_item(sec, src, fetched_at=bjd(D, 5))
+        mk_item(sec, src, fetched_at=bjd(D, 6))
+        for stage in ("ods", "dim", "dwd", "dws", "ads"):
+            run(dt=D, stage=stage)
+
+    def test_corrected_identity_green_with_title_dup_row(self, env):
+        """修正恒等锚：标题判重行（duplicate_of 非空——ingest 定案 #6 先落库再挂
+        dup，计 dup 不计 new）剔除后 COUNT==Σitems_new；全链含判重形态行 dqc 绿。"""
+        sec, src = env
+        D = DW_LIVE_DATE
+        self._build(sec, src, D)
+        dup_of = Item.objects.order_by("-id").first()
+        mk_item(sec, src, fetched_at=bjd(D, 7), duplicate_of=dup_of)
+        run(dt=D, stage="ods")   # 补投影行（dt<上线日按 fetched_at 窗，判重行 07 时入 D）
+        run(dt=D, stage="dwd")
+        run(dt=D, stage="dws")
+        run(dt=D, stage="ads")
+        assert dqc.check() == []
+
+    def test_detects_extra_new_row(self, env):
+        """差异锚：手插一条 duplicate_of NULL 的 item 行 → 剔除计数 3 != Σitems_new 2。"""
+        sec, src = env
+        D = DW_LIVE_DATE
+        self._build(sec, src, D)
+        assert dqc.check() == []
+        x("INSERT INTO {dwd}.item_event_di (item_id, dt, section_id, section_slug,"
+          " source_id, date_sk, category, status, published_at, fetched_at, etl_time)"
+          " VALUES (987654, %s, %s, 'ai', %s, %s, '', 'llm_pending',"
+          " '2026-01-01 00:00:00', '2026-01-01 00:00:00', '2026-01-01 00:00:00')",
+          [D, sec.id, src.id, D.year * 10000 + D.month * 100 + D.day])
+        assert any("双链交叉" in p for p in dqc.check())
+
+
+# ---- M5-T6：builder.run() 闭环（DQC + 告警 + 退出码；M1-T7 欠账在此结清） ----
+
+
+class TestRunClosedLoop:
+    def _build_day(self, sec, src, D):
+        mk_fetch_log(src, items_new=1, created_at=bjd(D, 1))
+        mk_item(sec, src, fetched_at=bjd(D, 10))
+        for stage in ("ods", "dim", "dwd", "dws", "ads"):
+            run(dt=D, stage=stage)
+
+    def test_dqc_failure_alerts_and_raises(self, env, monkeypatch):
+        """失败路径锚：人为 UPDATE ads 一值（他日分区——本日重建不治愈）→ run 抛
+        DwDqcError + send(dqc_mismatch) 被调 + 异常上抛（命令层沿 M1 传导退出码非零）。"""
+        sec, src = env
+        D1 = DW_LIVE_DATE - timedelta(days=1)
+        D2 = DW_LIVE_DATE
+        self._build_day(sec, src, D1)
+        self._build_day(sec, src, D2)
+        x("UPDATE {ads}.overview_1d SET captured = captured + 7 WHERE dt = %s", [D1])
+        sent = []
+        monkeypatch.setattr(alerts, "send",
+                            lambda kind, detail: sent.append((kind, detail)))
+        with pytest.raises(DwDqcError):
+            run(dt=D2)
+        assert sent[0][0] == "dqc_mismatch"
+        assert "captured" in sent[0][1]
+
+    def test_build_failed_alerts_with_stage(self, env, monkeypatch):
+        """层内异常 → send(build_failed)（kind+stage 入文案）+ 原异常上抛。"""
+        import apps.dw.builder as builder_mod
+
+        def boom(d):
+            raise RuntimeError("炸层")
+        monkeypatch.setattr(builder_mod, "_build_overview_1d", boom)
+        sent = []
+        monkeypatch.setattr(alerts, "send",
+                            lambda kind, detail: sent.append((kind, detail)))
+        with pytest.raises(RuntimeError):
+            run(dt=DW_LIVE_DATE)
+        assert sent[0][0] == "build_failed"
+        assert "stage=ads" in sent[0][1]
+
+    def test_protect_refused_alerts(self, env, monkeypatch):
+        """M1-T7 欠账结清：重跑保护拒绝 → send(protect_refused) + 仍抛 DwProtectError。"""
+        sec, src = env
+        D = DW_LIVE_DATE - timedelta(days=10)
+        mk_fetch_log(src, created_at=bjd(DW_LIVE_DATE - timedelta(days=3), 10))
+        mk_item(sec, src, fetched_at=bjd(DW_LIVE_DATE - timedelta(days=3), 10))
+        _mk_old_fetch_partition(src, sec, D)
+        sent = []
+        monkeypatch.setattr(alerts, "send",
+                            lambda kind, detail: sent.append((kind, detail)))
+        with pytest.raises(DwProtectError):
+            run(dt=D, stage="ods")
+        assert sent[0][0] == "protect_refused"
+
+    def test_single_stage_skips_dqc(self, env):
+        """--stage 单层=调试路径不做对账（台账 Ruling）：ads 损坏不拦单层跑也不被治愈。"""
+        sec, src = env
+        D = DW_LIVE_DATE
+        self._build_day(sec, src, D)
+        x("UPDATE {ads}.overview_1d SET captured = captured + 7 WHERE dt = %s", [D])
+        run(dt=D, stage="ods")            # 不抛
+        assert dqc.check()                # 损坏仍在
+
+
+# ---- M5-T7：dw 调度配置三态锚（细化 §3/§8；照 digests 范式） ----
+
+
+class FakeScheduler:
+    def __init__(self):
+        self.jobs = []
+
+    def add_job(self, fn, trigger=None, **kw):
+        self.jobs.append((fn, trigger, kw))
+
+
+class TestDwScheduling:
+    def _write_yaml(self, tmp_path, text):
+        cfg = tmp_path / "config"
+        cfg.mkdir(exist_ok=True)
+        (cfg / "dw.yaml").write_text(text, encoding="utf-8")
+
+    def test_missing_file_warns_not_registered(self, tmp_path, caplog):
+        sch = FakeScheduler()
+        with caplog.at_level("WARNING", logger="apps.dw.scheduling"):
+            register_dw_job(sch, base_dir=tmp_path)
+        assert sch.jobs == []
+        assert any("未启用" in r.message for r in caplog.records)
+
+    def test_disabled_warns_not_registered(self, tmp_path, caplog):
+        self._write_yaml(tmp_path, "dw:\n  enabled: false\n")
+        sch = FakeScheduler()
+        with caplog.at_level("WARNING", logger="apps.dw.scheduling"):
+            register_dw_job(sch, base_dir=tmp_path)
+        assert sch.jobs == []
+        assert any("未启用" in r.message for r in caplog.records)
+
+    def test_enabled_registers_cron_shape(self, tmp_path):
+        """正常注册：id=dw-build、cron 缺省 04:00、max_instances=1、coalesce、
+        misfire 600；自定 cron 生效（CronTrigger tz=TIME_ZONE）。"""
+        self._write_yaml(tmp_path, "dw:\n  enabled: true\n")
+        sch = FakeScheduler()
+        register_dw_job(sch, base_dir=tmp_path)
+        [( _, trigger, kw)] = sch.jobs
+        assert kw["id"] == "dw-build"
+        assert (kw["max_instances"], kw["coalesce"],
+                kw["misfire_grace_time"]) == (1, True, 600)
+        assert "hour='4'" in str(trigger) and "minute='0'" in str(trigger)
+        self._write_yaml(tmp_path, 'dw:\n  enabled: true\n  cron: "30 5 * * *"\n')
+        sch2 = FakeScheduler()
+        register_dw_job(sch2, base_dir=tmp_path)
+        assert "hour='5'" in str(sch2.jobs[0][1])
+        assert "minute='30'" in str(sch2.jobs[0][1])

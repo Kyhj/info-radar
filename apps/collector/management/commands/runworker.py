@@ -13,6 +13,7 @@ from django.core.management.base import BaseCommand
 
 from apps.collector.scheduler import scan_due_sources, set_scheduler
 from apps.digests.scheduling import register_digest_jobs
+from apps.dw.scheduling import register_dw_job
 from apps.pipeline.es_sync import flush_retry_set
 from apps.pipeline.heat import recompute_heat
 from apps.pipeline.processor import consume_once
@@ -42,6 +43,7 @@ class Command(BaseCommand):
             max_instances=1, coalesce=True, misfire_grace_time=30)
         # 日报推送（M4-T4）：cron/enabled 读各版块 digest.yaml
         register_digest_jobs(scheduler)
+        register_dw_job(scheduler)
         set_scheduler(scheduler)
         scheduler.start()
         self.stdout.write(self.style.SUCCESS(

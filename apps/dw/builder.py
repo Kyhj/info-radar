@@ -14,6 +14,7 @@ from django.utils import timezone
 from apps.api.api import REGION_GROUP_CODES
 from apps.catalog.models import Item, Source
 
+from . import alerts
 from .dbnames import dw_names, ensure_databases
 from .ddl import ensure_ddl
 
@@ -399,8 +400,68 @@ def build_dws(dt: date) -> None:
     _build_source_stat_1d(dt)
 
 
+def _build_overview_1d(dt: date) -> None:
+    """overview_1d（细化 §4.5）：四数字自 section_stat_1d(D) 派生，PK=(dt, section_slug)。"""
+    names = dw_names()
+    tbl = f"`{names['ads']}`.`overview_1d`"
+    with connection.cursor() as cur, transaction.atomic():
+        cur.execute(f"DELETE FROM {tbl} WHERE dt = %s", [dt])
+        cur.execute(
+            f"INSERT INTO {tbl} (dt, section_slug, captured, merged, kept,"
+            " sources, etl_time)"
+            " SELECT dt, section_slug, items_new_sum + items_dup_sum,"
+            " items_dup_sum, items_new_sum, ok_src_cnt, %s"
+            f" FROM `{names['dws']}`.`section_stat_1d` WHERE dt = %s",
+            [_now_utc(), dt])
+
+
+def _build_section_trend_7d(dt: date) -> None:
+    """section_trend_7d（细化 §4.5）：窗 (D-7, D] SUM；ok_rate_7d=全版唯一落表
+    比率，除零→NULL（S2，NULLIF）。"""
+    names = dw_names()
+    tbl = f"`{names['ads']}`.`section_trend_7d`"
+    with connection.cursor() as cur, transaction.atomic():
+        cur.execute(f"DELETE FROM {tbl} WHERE dt = %s", [dt])
+        cur.execute(
+            f"INSERT INTO {tbl} (dt, section_slug, captured_7d, merged_7d,"
+            " kept_7d, item_cnt_7d, fetch_cnt_7d, ok_rate_7d, etl_time)"
+            " SELECT %s, section_slug, SUM(items_new_sum + items_dup_sum),"
+            " SUM(items_dup_sum), SUM(items_new_sum), SUM(item_cnt),"
+            " SUM(fetch_cnt),"
+            " (SUM(fetch_ok_cnt) + SUM(fetch_notmod_cnt))"
+            " / NULLIF(SUM(fetch_cnt), 0), %s"
+            f" FROM `{names['dws']}`.`section_stat_1d`"
+            " WHERE dt > %s AND dt <= %s GROUP BY section_id, section_slug",
+            [dt, _now_utc(), dt - timedelta(days=7), dt])
+
+
+def _build_source_health_7d(dt: date) -> None:
+    """source_health_7d（细化 §4.5）：窗 (D-7, D] per source；success=ok+notmod
+    （§5 口径含 304）；冗余取 MAX(dws 已解析值)。"""
+    names = dw_names()
+    tbl = f"`{names['ads']}`.`source_health_7d`"
+    with connection.cursor() as cur, transaction.atomic():
+        cur.execute(f"DELETE FROM {tbl} WHERE dt = %s", [dt])
+        cur.execute(
+            f"INSERT INTO {tbl} (dt, source_id, source_name, section_slug,"
+            " fetch_cnt_7d, success_cnt_7d, err_cnt_7d, ok_rate_7d,"
+            " items_new_7d, etl_time)"
+            " SELECT %s, source_id, MAX(source_name), MAX(section_slug),"
+            " SUM(fetch_cnt), SUM(fetch_ok_cnt) + SUM(fetch_notmod_cnt),"
+            " SUM(fetch_err_cnt),"
+            " (SUM(fetch_ok_cnt) + SUM(fetch_notmod_cnt))"
+            " / NULLIF(SUM(fetch_cnt), 0), SUM(items_new_sum), %s"
+            f" FROM `{names['dws']}`.`source_stat_1d`"
+            " WHERE dt > %s AND dt <= %s GROUP BY source_id",
+            [dt, _now_utc(), dt - timedelta(days=7), dt])
+
+
 def build_ads(dt: date) -> None:
-    """ADS 三表（M5 实装；此刻占位）。"""
+    """ADS 三表（细化 §4.5）：overview_1d（M5-T0）+ section_trend_7d（M5-T1）
+    + source_health_7d（M5-T2）。"""
+    _build_overview_1d(dt)
+    _build_section_trend_7d(dt)
+    _build_source_health_7d(dt)
 
 
 STAGES = [
@@ -420,15 +481,41 @@ def _resolve_date(dt: date | None) -> date:
 
 
 def run(dt: date | None = None, stage: str | None = None) -> None:
-    """全流程：ensure_databases + ensure_ddl（幂等，新环境首跑零手工步骤——台账 Ruling）
-    → 逐层执行（异常上抛=失败即停，M5 起接 DQC/告警）。"""
+    """全流程（M5-T6 闭环）：ensure → 逐层 → dqc.check() → 任一步异常/DQC 失败
+    → log + alerts.send(kind) + 上抛（命令层沿 M1 传导=退出码非零）；
+    --stage 单层=调试路径不做对账（台账 Ruling：层数不全会误报）。"""
+    from apps.dw.dqc import DwDqcError, check  # 顶引避环（dqc 借本模块窗口函数）
     ensure_databases()
     ensure_ddl()
     d = _resolve_date(dt)
     stages = STAGES if stage is None else [s for s in STAGES if s[0] == stage]
     if not stages:
         raise ValueError(f"未知层：{stage}（可选 {'/'.join(k for k, _ in STAGES)}）")
-    for name, build in stages:
-        logger.info("dw stage=%s dt=%s 开始", name, d.isoformat())
-        build(d)
-        logger.info("dw stage=%s dt=%s 完成", name, d.isoformat())
+    cur_stage = "-"
+    try:
+        for name, build in stages:
+            cur_stage = name
+            logger.info("dw stage=%s dt=%s 开始", name, d.isoformat())
+            build(d)
+            logger.info("dw stage=%s dt=%s 完成", name, d.isoformat())
+        if stage is None:
+            problems = check()
+            if problems:
+                raise DwDqcError(
+                    f"DQC 对账失败 {len(problems)} 项：" + "；".join(problems[:5]))
+    except DwProtectError as e:
+        _alert("protect_refused", f"dt={d} {e}")
+        raise
+    except DwDqcError as e:
+        _alert("dqc_mismatch", f"dt={d} {e}")
+        raise
+    except Exception as e:
+        _alert("build_failed",
+               f"dt={d} stage={cur_stage} {type(e).__name__}: {e}")
+        raise
+
+
+def _alert(kind: str, detail: str) -> None:
+    """经模块属性调 alerts.send（测试 monkeypatch 缝）。"""
+    logger.error("dw %s：%s", kind, detail)
+    alerts.send(kind, detail[:800])
