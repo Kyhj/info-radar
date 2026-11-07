@@ -66,8 +66,12 @@ test("TC-P1-24 分类筛选：URL + 列表 + 高亮迁移", async ({ page }) => 
 
 test("TC-P1-25 信源与时间窗：URL h= 同步", async ({ page }) => {
   await page.goto("/s/ai?h=all");
+  // 信源名不写死（36kr 已停用后超时实证）——取当前列表首个，与 apiTotal 同款数据驱动
+  const srcName: string = await page.evaluate(
+    () => fetch("/api/ui/ai/sources").then((r) => r.json()).then((j) => j.data[0].name as string),
+  );
   await page.getByRole("button", { name: "按信源筛选" }).click();
-  await page.getByRole("option", { name: "36kr" }).click();
+  await page.getByRole("option", { name: srcName }).click();
   await expect(page).toHaveURL(/source=\d+/);
   const srcId = new URL(page.url()).searchParams.get("source");
   await expect(
