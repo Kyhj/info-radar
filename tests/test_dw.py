@@ -293,19 +293,26 @@ class TestDimSection:
 # ---- M2-T1：dim.date 程序生成锚（细化 §9-1 三态：首生成边界 / 复跑零新增 / 空库不生成） ----
 
 
+def dim_date_hi(earliest_year: int) -> date:
+    """dim.date 上界期望：max(最早年, 当前年) 的次年 12-31（OCR #2 修正后口径）。"""
+    return date(max(earliest_year, timezone.localdate().year) + 1, 12, 31)
+
+
 class TestDimDate:
     def test_first_generation_boundaries(self, env):
         """最早行（ods 分区 2026-09-15 比 OLTP 2026-10-08 更早，取全局 MIN）
-        → 生成 2026-01-01..2027-12-31；date_sk=YYYYMMDD、weekday 1=周一（isoweekday）、
-        year_month/week/quarter 全列正确。"""
+        → 生成 2026-01-01..上界（max(最早年,当前年) 次年末；2026 年内跑=2027-12-31）；
+        date_sk=YYYYMMDD、weekday 1=周一（isoweekday）、year_month/week/quarter 全列正确。"""
         sec, src = env
         _mk_old_fetch_partition(src, sec, date(2026, 9, 15))   # ods 侧探测源（dt）
         mk_item(sec, src, fetched_at=bj(2026, 10, 8, 10))      # OLTP 侧探测源（fetched_at）
         run(dt=DW_LIVE_DATE, stage="dim")
+        hi = dim_date_hi(2026)
         agg = q("SELECT MIN(date_value) lo, MAX(date_value) hi,"
                 " COUNT(*) n FROM {dim}.date")[0]
-        assert (agg["lo"], agg["hi"], agg["n"]) == (date(2026, 1, 1), date(2027, 12, 31), 730)
-        for d in (date(2026, 1, 1), date(2026, 11, 6), date(2027, 12, 31)):
+        assert (agg["lo"], agg["hi"], agg["n"]) == (
+            date(2026, 1, 1), hi, (hi - date(2026, 1, 1)).days + 1)
+        for d in (date(2026, 1, 1), date(2026, 11, 6), hi):
             r = q("SELECT * FROM {dim}.date WHERE date_value = %s", [d])[0]
             iso = d.isocalendar()
             assert (r["date_sk"], r["year"], r["quarter"], r["month"], r["day"],
@@ -313,6 +320,17 @@ class TestDimDate:
                 d.year * 10000 + d.month * 100 + d.day, d.year, (d.month - 1) // 3 + 1,
                 d.month, d.day, iso[1], d.isoweekday(),
                 int(d.isoweekday() >= 6), f"{d.year:04d}-{d.month:02d}")
+
+    def test_upper_bound_tracks_current_year(self, env):
+        """上界随当前年前移（OCR #2）：最早行 2024 → 旧实现止于 2025-12-31 缺当前日期；
+        修正后覆盖到 max(2024,当前年) 次年末，且含今天。"""
+        sec, src = env
+        _mk_old_fetch_partition(src, sec, date(2024, 9, 15))
+        mk_item(sec, src, fetched_at=bj(2024, 10, 8, 10))
+        run(dt=DW_LIVE_DATE, stage="dim")
+        assert q("SELECT MAX(date_value) hi FROM {dim}.date")[0]["hi"] == dim_date_hi(2024)
+        assert q("SELECT 1 t FROM {dim}.date WHERE date_value = %s",
+                 [timezone.localdate()]) != []
 
     def test_rerun_zero_new_rows(self, env):
         """复跑幂等补齐：行数与 MAX(date_sk) 不变（WHERE NOT EXISTS 零新增）。"""
@@ -323,7 +341,7 @@ class TestDimDate:
         run(dt=DW_LIVE_DATE, stage="dim")
         after = q("SELECT COUNT(*) n, MAX(date_sk) mx FROM {dim}.date")[0]
         assert after == before
-        assert before["n"] == 730
+        assert before["n"] == (dim_date_hi(2026) - date(2026, 1, 1)).days + 1
 
     def test_empty_db_no_generation(self, env):
         """探测不到任何行（空库）→ 不生成（定案 #21）。"""
@@ -1002,6 +1020,22 @@ class TestDqcCheckOne:
         x("DELETE FROM {ads}.overview_1d WHERE dt = %s AND section_slug = 'policy'",
           [D])
         assert any("policy" in p for p in dqc.check())
+
+    def test_skips_partitions_past_fetchlog_retention(self, env):
+        """FetchLog 保留期下界（OCR #1）：老分区 dt < MIN(created_at)（北京日）跳过现算
+        ——模拟 90 天清理删尽 D1 日志后，ADS 存史不触发「ADS 有而现算无」夜报。"""
+        sec, src = env
+        D1 = DW_LIVE_DATE - timedelta(days=1)
+        D2 = DW_LIVE_DATE
+        log1 = mk_fetch_log(src, items_new=1, created_at=bjd(D1, 1))
+        mk_fetch_log(src, items_new=1, created_at=bjd(D2, 1))
+        mk_item(sec, src, fetched_at=bjd(D1, 10))
+        mk_item(sec, src, fetched_at=bjd(D2, 10))
+        for D in (D1, D2):
+            for stage in ("ods", "dim", "dwd", "dws", "ads"):
+                run(dt=D, stage=stage)
+        log1.delete()                     # 模拟 90 天清理：老于保留期的日志已删
+        assert dqc.check() == []
 
 
 # ---- M5-T5：DQC 校验二（双链交叉；修正恒等——台账 T5 查因 Ruling） ----

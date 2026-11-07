@@ -1,7 +1,8 @@
 -- v2.4 数仓分层 DDL（细化 §4）。库名占位符 {ods}/{dim}/{dwd}/{dws}/{ads} 由
 -- ddl.ensure_ddl() 运行期以 dw_names() 填充（测试库 test_* 同机制），本文件零硬编码库名。
 -- 全部 CREATE TABLE IF NOT EXISTS（幂等）。M1 仅 ODS 两表，M2+ 逐层追加。
--- 约束：除占位符外不得出现花括号（.format 会吞）。
+-- 约束：除占位符外不得出现花括号（.format 会吞）；字符串字面量内不得出现 ASCII
+-- 分号（按 ';' 切分）——注释行先剥再切，注释里的分号无此限。
 
 -- ============ ODS（细化 §4.1） ============
 
@@ -93,7 +94,7 @@ CREATE TABLE IF NOT EXISTS {dim}.date (
   PRIMARY KEY (date_sk),
   UNIQUE KEY uk_dim_date_value (date_value)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-  COMMENT='日期维（程序生成）：探测全局最早行年份 → 生成至次年 12-31，幂等补齐；weekday 1=周一（isoweekday）；空库不生成（定案 #21）';
+  COMMENT='日期维（程序生成）：探测全局最早行年份 → 生成至 max(最早年,当前年) 次年 12-31，幂等补齐；weekday 1=周一（isoweekday）；空库不生成（定案 #21）';
 
 CREATE TABLE IF NOT EXISTS {dim}.region (
   region_code  CHAR(8)      NOT NULL,

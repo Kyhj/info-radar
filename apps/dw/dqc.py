@@ -1,12 +1,14 @@
 """DQC 对账校验（细化 §7）：只报差异不直接告警（接线在 builder.run，M5-T6）。
 
 校验一域=ads.overview_1d 已建分区（未建分区不进对账域——当日 OLTP 未建数据不误报；
-定案 #25 空分区由行集不等天然覆盖）；窗口参数化（坑 4，复用 builder._day_bounds_utc）。
+定案 #25 空分区由行集不等天然覆盖）；已过 FetchLog 保留期的老分区跳过（见
+_fetchlog_floor，OCR 审查 #1）；窗口参数化（坑 4，复用 builder._day_bounds_utc）。
 """
 import logging
-from datetime import date
+from datetime import UTC, date
 
 from django.db import connection
+from django.utils import timezone
 
 from apps.dw.builder import _day_bounds_utc
 from apps.dw.dbnames import dw_names
@@ -50,14 +52,31 @@ def _check_cross_chain() -> list[str]:
     return problems
 
 
+def _fetchlog_floor(cur) -> date | None:
+    """校验一下界探测：MIN(catalog_fetchlog.created_at) 转北京日；空表 → None。
+
+    FetchLog 承诺 90 天保留（models 帮助文本 + runworker job 全表预告 cleanup 03:30）：
+    清理落地后老分区现算恒空，若不跳过将夜夜「ADS 有而现算无」误报（OCR 审查 #1）。
+    取 MIN 自适配保留期：分区 dt 早于它 = 现算已无源，对账无意义。"""
+    cur.execute("SELECT MIN(created_at) FROM catalog_fetchlog")
+    (lo,) = cur.fetchone()
+    if lo is None:
+        return None
+    return (timezone.make_aware(lo, UTC)
+            .astimezone(timezone.get_default_timezone()).date())
+
+
 def _check_overview() -> list[str]:
     """校验一：四数字对账，逐已建 dt 逐 slug 逐字段 + 行集一致。"""
     names = dw_names()
     problems: list[str] = []
     with connection.cursor() as cur:
+        floor = _fetchlog_floor(cur)
         cur.execute(f"SELECT DISTINCT dt FROM `{names['ads']}`.`overview_1d`"
                     " ORDER BY dt")
         for (dt,) in cur.fetchall():
+            if floor is not None and dt < floor:
+                continue  # FetchLog 已过保留期：现算无源，跳过（非遗漏）
             problems += _check_overview_dt(cur, names, dt)
     return problems
 

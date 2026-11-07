@@ -156,15 +156,16 @@ def _probe_earliest(cur) -> date | None:
 
 
 def _build_dim_date() -> None:
-    """dim.date 程序生成（细化 §4.2）：最早年 → 次年 12-31，逐日 INSERT … WHERE NOT EXISTS
-    幂等补齐（依赖 UNIQUE(date_value) 兜底并发）。"""
+    """dim.date 程序生成（细化 §4.2）：最早年 → max(最早年,当前年) 次年 12-31，
+    逐日 INSERT … WHERE NOT EXISTS 幂等补齐（依赖 UNIQUE(date_value) 兜底并发）。"""
     tbl = f"`{dw_names()['dim']}`.`date`"
     now = _now_utc()
     with connection.cursor() as cur:
         lo = _probe_earliest(cur)
         if lo is None:
             return
-        end = date(lo.year + 1, 12, 31)
+        # 上界不得只锚最早年：历史只增、最早年永不前移，跨年即缺当前日期（OCR #2）
+        end = date(max(lo.year, timezone.localdate().year) + 1, 12, 31)
         d = date(lo.year, 1, 1)
         with transaction.atomic():
             while d <= end:
