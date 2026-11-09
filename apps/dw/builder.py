@@ -26,7 +26,7 @@ class DwProtectError(Exception):
 
 # 上线日（S1 派生补全）：= 生产首跑日，真值部署时定（上线事项 §3 第 2 步）。
 # dt >= 它 → 当日全量快照；dt < 它 → fetched_at 投影回填（M1-T6）。
-DW_LIVE_DATE = date(2026, 11, 6)  # 占位：dev 值，上云前按上线事项定真值
+DW_LIVE_DATE = date(2026, 11, 9)  # 缺省兜底：随版定值=上线日（与 dw.yaml live_date 同步改）
 
 
 def _day_bounds_utc(dt: date) -> tuple:
