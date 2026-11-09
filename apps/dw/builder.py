@@ -100,16 +100,29 @@ _ITEM_COLS = ("item_id, section_id, source_id, url, url_hash, title, hook, summa
 _ITEM_SELECT_COLS = _ITEM_COLS.replace("item_id", "id").replace("dt, etl_time", "%s, %s")
 
 
+def _live_date() -> date:
+    """快照/投影分界（S1）：dw.yaml live_date 优先，缺省/非法回落模块常量
+    （code review 发现 8——上云定值=改服务器 dw.yaml 运行期生效，不改代码不重打包）。"""
+    from apps.dw.scheduling import load_dw_config  # 惰性导入，测试可整替换
+    v = load_dw_config().get("live_date")
+    if v:
+        try:
+            return date.fromisoformat(str(v))
+        except ValueError:
+            logger.warning("dw.yaml live_date 非法：%r，回落 %s", v, DW_LIVE_DATE)
+    return DW_LIVE_DATE
+
+
 def _build_item_df(dt: date) -> None:
     """item 链（细化 §4.1，两分支同一命令入口）：
 
-    dt >= DW_LIVE_DATE → 当日全量快照（命令时刻全表）；
-    dt <  DW_LIVE_DATE → 投影回填：仅 fetched_at ∈ [dt, dt+1) 北京窗的行（可变字段=回填时点值）。
+    dt >= live_date（dw.yaml live_date，缺省 DW_LIVE_DATE）→ 当日全量快照（命令时刻全表）；
+    dt <  live_date → 投影回填：仅 fetched_at ∈ [dt, dt+1) 北京窗的行（可变字段=回填时点值）。
     """
     tbl = f"`{dw_names()['ods']}`.`item_df`"
     _guard_chain(tbl, "SELECT MIN(fetched_at) FROM catalog_item", dt, "item_df")
     where, extra = "", []
-    if dt < DW_LIVE_DATE:
+    if dt < _live_date():
         start, end = _day_bounds_utc(dt)
         where = " WHERE fetched_at >= %s AND fetched_at < %s"
         extra = [start, end]
@@ -228,6 +241,15 @@ def _build_dim_source(dt: date) -> None:
             row = dict(zip(cols, r, strict=True))
             current[row["source_id"]] = row
 
+        # 乱序回填守卫（坑 10 强制化，code review 发现 5）：拉链只进不退，dt 早于
+        # 任一开放版本起点 = 倒挂区间 + 静默改写 as-of 历史 → 拒绝（回填须升序，细化 §6）
+        if current:
+            earliest_from = min(r["effective_from"] for r in current.values())
+            if dt < earliest_from:
+                raise DwProtectError(
+                    f"dim.source 乱序回填拒绝：dt={dt} 早于开放版本起点 {earliest_from}"
+                    "（回填须日期升序，坑 10）")
+
         def _insert(sid: int, new: dict) -> None:
             cur.execute(
                 f"INSERT INTO {tbl} (source_id, {', '.join(_SRC_CMP)},"
@@ -267,9 +289,15 @@ def _build_dim_source(dt: date) -> None:
                     _insert(s.id, new)
             # ③ 无变化 → 不动
         for old in current.values():             # OLTP 缺席 → 当前版本关闭留史
-            cur.execute(
-                f"UPDATE {tbl} SET effective_to = %s WHERE source_sk = %s",
-                [dt, old["source_sk"]])
+            if old["effective_from"] == dt:
+                # 同日开同日失（code review 发现 2）：关闭会产 [D,D) 退化区间
+                # （分支②军规同禁）——该版本整段无效，撤销行
+                cur.execute(f"DELETE FROM {tbl} WHERE source_sk = %s",
+                            [old["source_sk"]])
+            else:
+                cur.execute(
+                    f"UPDATE {tbl} SET effective_to = %s WHERE source_sk = %s",
+                    [dt, old["source_sk"]])
 
 
 def build_dim(dt: date) -> None:
@@ -484,16 +512,17 @@ def _resolve_date(dt: date | None) -> date:
 def run(dt: date | None = None, stage: str | None = None) -> None:
     """全流程（M5-T6 闭环）：ensure → 逐层 → dqc.check() → 任一步异常/DQC 失败
     → log + alerts.send(kind) + 上抛（命令层沿 M1 传导=退出码非零）；
-    --stage 单层=调试路径不做对账（台账 Ruling：层数不全会误报）。"""
-    from apps.dw.dqc import DwDqcError, check  # 顶引避环（dqc 借本模块窗口函数）
-    ensure_databases()
-    ensure_ddl()
+    --stage 单层=调试路径不做对账（M5 Ruling 维持：单层常作分步构建原语，种子/
+    局部态不满足恒等——复核走 manage.py dw_check，code review 发现 10）。"""
+    from apps.dw.dqc import DwDqcError, check  # 顶引避环
     d = _resolve_date(dt)
     stages = STAGES if stage is None else [s for s in STAGES if s[0] == stage]
     if not stages:
         raise ValueError(f"未知层：{stage}（可选 {'/'.join(k for k, _ in STAGES)}）")
-    cur_stage = "-"
+    cur_stage = "ensure"
     try:
+        ensure_databases()   # 在告警 try 内（发现 3）：R1 无建库权等环境失败也发 build_failed
+        ensure_ddl()
         for name, build in stages:
             cur_stage = name
             logger.info("dw stage=%s dt=%s 开始", name, d.isoformat())

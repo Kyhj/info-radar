@@ -9,6 +9,7 @@ import yaml
 from apscheduler.triggers.cron import CronTrigger
 from django.conf import settings
 from django.core.management import call_command
+from django.db import close_old_connections
 
 logger = logging.getLogger(__name__)
 
@@ -31,14 +32,21 @@ def load_dw_config(base_dir=None) -> dict:
     return dw if isinstance(dw, dict) else {}
 
 
+def _dw_job() -> None:
+    """04:00 job 入口：按仓内防坑 #9 惯例先刷连接（长驻线程；MySQL 重启/
+    wait_timeout 自愈——scheduler/processor/heat 各 job 同款），再构建。"""
+    close_old_connections()
+    call_command("dw_build")
+
+
 def register_dw_job(scheduler, base_dir=None) -> None:
     cfg = load_dw_config(base_dir)
     if not cfg.get("enabled"):
         logger.warning("dw 调度未启用（config/dw.yaml 缺文件/缺 dw 键/enabled 非 true）")
         return
-    cron = cfg.get("cron", DEFAULT_CRON)
+    cron = cfg.get("cron") or DEFAULT_CRON  # 空值也回落缺省（from_crontab(None) 会炸）
     scheduler.add_job(
-        lambda: call_command("dw_build"),
+        _dw_job,
         CronTrigger.from_crontab(cron, timezone=settings.TIME_ZONE),
         id="dw-build", max_instances=1, coalesce=True,
         misfire_grace_time=MISFIRE_GRACE_SECONDS)

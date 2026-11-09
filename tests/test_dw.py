@@ -9,6 +9,8 @@ from decimal import Decimal
 from json import loads as json_loads
 
 import pytest
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.db import connection
 from django.utils import timezone
 
@@ -138,6 +140,9 @@ def _no_feishu(monkeypatch):
     monkeypatch.setattr(alerts, "_post", lambda url, payload: None)
 
 
+_REAL_POST = alerts._post  # 导入期捕获真 _post：重试锚需回装真身（autouse 已替换）
+
+
 # ---- M1-T4：fetch 链幂等锚（细化 §9-1） ----
 
 
@@ -205,6 +210,36 @@ class TestItemDfBackfill:
             "SELECT item_id FROM {ods}.item_df WHERE dt = %s", [d2])}
         assert part1 == {a.id, c.id}
         assert part2 == {e.id}
+
+
+class TestLiveDateConfig:
+    def test_live_date_from_config_overrides_constant(self, env, monkeypatch):
+        """live_date 配置化（code review 发现 8）：dw.yaml live_date 优先于代码常量
+        ——配置晚于常量时，常量之后的日子仍走投影（旧行为=全表快照）。"""
+        import apps.dw.scheduling as sched
+        monkeypatch.setattr(sched, "load_dw_config",
+                            lambda base_dir=None: {"live_date": "2099-01-01"})
+        sec, src = env
+        D = DW_LIVE_DATE
+        inside = mk_item(sec, src, fetched_at=bjd(D, 1))
+        mk_item(sec, src, fetched_at=bjd(D + timedelta(days=1), 1))  # 窗外
+        run(dt=D, stage="ods")
+        part = {r["item_id"] for r in q(
+            "SELECT item_id FROM {ods}.item_df WHERE dt = %s", [D])}
+        assert part == {inside.id}          # 投影：仅窗内（旧=常量快照含 2 行）
+
+    def test_live_date_invalid_falls_back_to_constant(self, env, monkeypatch):
+        """live_date 非法值 → warning 回落模块常量（快照分支照旧）。"""
+        import apps.dw.scheduling as sched
+        monkeypatch.setattr(sched, "load_dw_config",
+                            lambda base_dir=None: {"live_date": "not-a-date"})
+        sec, src = env
+        D = DW_LIVE_DATE
+        mk_item(sec, src, fetched_at=bjd(D, 1))
+        mk_item(sec, src, fetched_at=bjd(D + timedelta(days=1), 1))  # 常量快照=全表
+        run(dt=D, stage="ods")
+        n = len(q("SELECT item_id FROM {ods}.item_df WHERE dt = %s", [D]))
+        assert n == 2                       # 回落常量 → D>=常量 → 快照全表
 
 
 # ---- M1-T7：双链重跑保护锚（细化 §9-3 / R5 / #27） ----
@@ -442,6 +477,29 @@ class TestDimSourceScd2:
         assert (rows[0]["effective_from"], rows[0]["effective_to"]) == (D, None)
         assert rows[0]["weight"] == Decimal("1.80")
 
+    def test_same_day_absent_retracts_version(self, env):
+        """同日删除（code review 发现 2）：当日开的版本当日源消失 → 撤销该行
+        ——旧行为产出 [D,D) 退化区间（分支②明令禁止的形态）。"""
+        sec, src = env
+        D = DW_LIVE_DATE
+        run(dt=D, stage="dim")
+        sid = src.id
+        src.delete()
+        run(dt=D, stage="dim")
+        assert q("SELECT * FROM {dim}.source WHERE source_id = %s", [sid]) == []
+
+    def test_out_of_order_backfill_refused(self, env):
+        """乱序回填守卫（code review 发现 5；坑 10 强制化）：dt 早于开放版本
+        effective_from 的 dim 构建 → DwProtectError（旧行为静默产出倒挂区间）。"""
+        sec, src = env
+        d1 = DW_LIVE_DATE - timedelta(days=1)
+        d2 = DW_LIVE_DATE
+        run(dt=d2, stage="dim")
+        src.weight = Decimal("1.50")
+        src.save()
+        with pytest.raises(DwProtectError):
+            run(dt=d1, stage="dim")
+
 
 # ---- M2 程末：run() 自带 DDL 保险（新环境首跑零手工步骤） ----
 
@@ -451,8 +509,7 @@ class TestRunEnsuresDdl:
         """run() = ensure_databases + ensure_ddl：全新库（表未建）首跑即建表装数
         ——生产首跑/回填循环不依赖任何手工 DDL 步骤（台账 Ruling）。"""
         sec, src = env
-        with connection.cursor() as cur:
-            cur.execute("DROP DATABASE IF EXISTS `test_inforadar_dim`")
+        x("DROP DATABASE IF EXISTS `{dim}`")   # 库名走 dw_names 派生（模块自规）
         run(dt=DW_LIVE_DATE, stage="dim")
         assert len(q("SELECT * FROM {dim}.section WHERE dt = %s",
                      [DW_LIVE_DATE])) == 1
@@ -949,6 +1006,24 @@ class TestAlerts:
         assert text.startswith("【雷达】")
         assert "dqc_mismatch" in text and "captured 4!=5" in text
 
+    def test_send_retries_once_on_rate_limit(self, monkeypatch):
+        """限频可重试（code review 发现 9）：429/11232 类瞬时失败（post_feishu
+        抛 RetryablePushError）→ 2s 后补发一次，成功即送达。"""
+        from apps.digests.channels.base import RetryablePushError
+        calls = []
+
+        def flaky(url, payload, timeout=10):
+            calls.append(1)
+            if len(calls) == 1:
+                raise RetryablePushError("飞书 HTTP 429")
+        monkeypatch.setattr(alerts, "post_feishu", flaky)
+        monkeypatch.setattr(alerts.time, "sleep", lambda s: calls.append(f"slept{s}"))
+        monkeypatch.setattr(alerts, "_post", _REAL_POST)   # 回装真身再测重试
+        monkeypatch.setattr(alerts.settings, "FEISHU_WEBHOOK_URL",
+                            "https://hook.test/x", raising=False)
+        alerts.send("build_failed", "x")   # 不抛（重试后成功）
+        assert calls == [1, "slept2", 1]
+
     def test_send_failure_logs_warning_not_raises(self, monkeypatch, caplog):
         """传输炸/飞书拒（含 code≠0、未配置）只 log warning，不抛不影响主流程。"""
         def boom(url, payload):
@@ -1021,9 +1096,31 @@ class TestDqcCheckOne:
           [D])
         assert any("policy" in p for p in dqc.check())
 
-    def test_skips_partitions_past_fetchlog_retention(self, env):
-        """FetchLog 保留期下界（OCR #1）：老分区 dt < MIN(created_at)（北京日）跳过现算
-        ——模拟 90 天清理删尽 D1 日志后，ADS 存史不触发「ADS 有而现算无」夜报。"""
+    def test_immune_to_catalog_topology_edits(self, env):
+        """冻结现算基（code review 发现 1）：建日后 OLTP 删源（级联 fetchlog）、
+        挪源版块、改 section slug——check() 仍绿（现算不读 catalog_*，ADS 历史不误伤）。"""
+        sec, src = env
+        sec2 = mk_section(slug="policy", name="政策")
+        src3 = mk_source(sec2, name="源C")
+        D1 = DW_LIVE_DATE - timedelta(days=1)
+        for D in (D1, DW_LIVE_DATE):
+            mk_fetch_log(src, items_new=1, created_at=bjd(D, 1))
+            mk_fetch_log(src3, items_new=2, created_at=bjd(D, 2))
+            mk_item(sec, src, fetched_at=bjd(D, 10))
+            for _ in range(2):              # 校验二恒等：Σitems_new=2 须两条非判重行
+                mk_item(sec2, src3, fetched_at=bjd(D, 10))
+            for stage in ("ods", "dim", "dwd", "dws", "ads"):
+                run(dt=D, stage=stage)
+        src3.delete()                     # CASCADE 删光其 fetchlog 历史
+        src.section = sec2
+        src.save()                        # 挪版块
+        sec.slug = "ai2"
+        sec.save()                        # 改 slug
+        assert dqc.check() == []
+
+    def test_old_partition_still_checked_after_retention(self, env):
+        """floor 机制随冻结基拆除（code review 发现 7）：OLTP 日志删尽的老分区
+        仍被校验——ADS 损坏照报（旧代码跳过 dt < MIN(created_at) 分区=盲区）。"""
         sec, src = env
         D1 = DW_LIVE_DATE - timedelta(days=1)
         D2 = DW_LIVE_DATE
@@ -1035,7 +1132,9 @@ class TestDqcCheckOne:
             for stage in ("ods", "dim", "dwd", "dws", "ads"):
                 run(dt=D, stage=stage)
         log1.delete()                     # 模拟 90 天清理：老于保留期的日志已删
-        assert dqc.check() == []
+        assert dqc.check() == []          # 冻结基无损，绿
+        x("UPDATE {ads}.overview_1d SET captured = captured + 5 WHERE dt = %s", [D1])
+        assert any("captured" in p for p in dqc.check())  # 损坏照报，无盲区
 
 
 # ---- M5-T5：DQC 校验二（双链交叉；修正恒等——台账 T5 查因 Ruling） ----
@@ -1134,13 +1233,68 @@ class TestRunClosedLoop:
         assert sent[0][0] == "protect_refused"
 
     def test_single_stage_skips_dqc(self, env):
-        """--stage 单层=调试路径不做对账（台账 Ruling）：ads 损坏不拦单层跑也不被治愈。"""
+        """--stage 单层=调试路径不做对账（M5 Ruling 维持——单层常作分步构建原语）：
+        ads 损坏不拦单层跑也不被治愈；复核走 dw_check（TestDwCheck）。"""
         sec, src = env
         D = DW_LIVE_DATE
         self._build_day(sec, src, D)
         x("UPDATE {ads}.overview_1d SET captured = captured + 7 WHERE dt = %s", [D])
         run(dt=D, stage="ods")            # 不抛
         assert dqc.check()                # 损坏仍在
+
+    def test_ensure_failure_alerts(self, env, monkeypatch):
+        """ensure_* 失败也走告警（code review 发现 3）：R1 无建库权场景
+        04:00 夜夜静默死=告警盲区，违背 run() 自述「任一步异常→告警」。"""
+        import apps.dw.builder as builder_mod
+
+        def boom():
+            raise RuntimeError("无 CREATE DATABASE 权")
+        monkeypatch.setattr(builder_mod, "ensure_databases", boom)
+        sent = []
+        monkeypatch.setattr(alerts, "send",
+                            lambda kind, detail: sent.append((kind, detail)))
+        with pytest.raises(RuntimeError):
+            run(dt=DW_LIVE_DATE)
+        assert sent[0][0] == "build_failed"
+        assert "stage=ensure" in sent[0][1]
+
+
+class TestDwCheck:
+    """dw_check 独立对账命令（code review 发现 10 修法定向）：--stage 单层修复
+    （M5 Ruling 不自动查）后的复核通路；--date 限定分区日。"""
+
+    def test_flags_ads_corruption_then_heals_green(self, env):
+        sec, src = env
+        D1 = DW_LIVE_DATE - timedelta(days=1)
+        D2 = DW_LIVE_DATE
+        for D in (D1, D2):
+            mk_fetch_log(src, items_new=1, created_at=bjd(D, 1))
+            mk_item(sec, src, fetched_at=bjd(D, 10))
+            for stage in ("ods", "dim", "dwd", "dws", "ads"):
+                run(dt=D, stage=stage)
+        x("UPDATE {ads}.overview_1d SET captured = captured + 5 WHERE dt = %s", [D1])
+        with pytest.raises(CommandError) as ei:
+            call_command("dw_check")
+        assert any("captured" in str(a) for a in ei.value.args), ei.value
+        run(dt=D1, stage="ads")           # 单层治愈（不自动查）
+        call_command("dw_check")          # 绿：不抛即过
+
+    def test_dt_scoped_check(self, env):
+        sec, src = env
+        D1 = DW_LIVE_DATE - timedelta(days=1)
+        D2 = DW_LIVE_DATE
+        for D in (D1, D2):
+            for stage in ("ods", "dim", "dwd", "dws", "ads"):
+                run(dt=D, stage=stage)
+        x("INSERT INTO {dwd}.item_event_di (item_id, dt, section_id, section_slug,"
+          " source_id, date_sk, category, status, published_at, fetched_at, etl_time)"
+          " VALUES (987655, %s, %s, 'ai', %s, %s, '', 'llm_pending',"
+          " '2026-01-01 00:00:00', '2026-01-01 00:00:00', '2026-01-01 00:00:00')",
+          [D1, sec.id, src.id,
+           D1.year * 10000 + D1.month * 100 + D1.day])
+        call_command("dw_check", date=D2.isoformat())     # 干净日：不抛
+        with pytest.raises(CommandError):
+            call_command("dw_check", date=D1.isoformat())  # 脏日：双链断裂照报
 
 
 # ---- M5-T7：dw 调度配置三态锚（细化 §3/§8；照 digests 范式） ----
@@ -1191,3 +1345,23 @@ class TestDwScheduling:
         register_dw_job(sch2, base_dir=tmp_path)
         assert "hour='5'" in str(sch2.jobs[0][1])
         assert "minute='30'" in str(sch2.jobs[0][1])
+
+    def test_empty_cron_falls_back_to_default(self, tmp_path):
+        """cron 键存在但空值 → 回落 DEFAULT_CRON（code review 发现 4）——旧行为
+        from_crontab(None) AttributeError 使整个 worker 起不来。"""
+        self._write_yaml(tmp_path, "dw:\n  enabled: true\n  cron:\n")
+        sch = FakeScheduler()
+        register_dw_job(sch, base_dir=tmp_path)
+        [(_, trigger, _)] = sch.jobs
+        assert "hour='4'" in str(trigger)
+
+    def test_dw_job_refreshes_db_connection(self, monkeypatch):
+        """dw job 入口按防坑 #9 惯例刷连接（code review 发现 6）：调 job 即先
+        close_old_connections（长驻线程；MySQL 重启/wait_timeout 自愈）。"""
+        import apps.dw.scheduling as sched
+        called = []
+        monkeypatch.setattr(sched, "close_old_connections",
+                            lambda: called.append(1))
+        monkeypatch.setattr(sched, "call_command", lambda *a, **k: called.append(2))
+        sched._dw_job()
+        assert called == [1, 2]

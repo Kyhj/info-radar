@@ -18,6 +18,21 @@ async function apiTotal(page: import("@playwright/test").Page, query: string): P
   );
 }
 
+/** 取当前分类名前 k 个（/counts 与分类 chips 同源渲染）——数据驱动，
+ *  分类是 taxonomy.yaml 运行时配置，写死名字=36kr 事件重演（TC-P1-24 教训）。 */
+async function firstCategories(
+  page: import("@playwright/test").Page,
+  k = 2,
+): Promise<string[]> {
+  return page.evaluate(
+    (n) =>
+      fetch("/api/ui/ai/counts").then((r) => r.json()).then(
+        (j) => (j.data.categories as { name: string }[]).slice(0, n).map((c) => c.name),
+      ),
+    k,
+  );
+}
+
 /** 等数据落定（「加载中…」占位消失）后的「显示 N 条」。 */
 async function settledCount(page: import("@playwright/test").Page): Promise<number> {
   await expect(page.getByText("加载中…")).toHaveCount(0);
@@ -52,15 +67,19 @@ test("TC-P1-24 分类筛选：URL + 列表 + 高亮迁移", async ({ page }) => 
   // 等数据落定（显示数 = 同参 API total）再取基线，避免读到首屏 0
   await expect(page.getByText(`显示 ${(await apiTotal(page, "?h=all"))} 条`)).toBeVisible();
   const before = await shownCount(page);
-  await page.getByRole("button", { name: /模型发布/ }).click();
-  expect(decodeURIComponent(page.url())).toContain("category=模型发布");
+  const [cat, other] = await firstCategories(page);   // 分类名不写死（36kr 同病）
+  // chips 可访问名带计数后缀（「模型发布 122」）：起始锚定正则——exact 匹配不上、
+  // 裸子串会前缀撞名（「AI」vs「AI 监管」）
+  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const catBtn = page.getByRole("button", { name: new RegExp(`^${esc(cat)}(\\s|$)`) });
+  const otherBtn = page.getByRole("button", { name: new RegExp(`^${esc(other)}(\\s|$)`) });
+  await catBtn.click();
+  expect(decodeURIComponent(page.url())).toContain(`category=${cat}`);
+  await expect(catBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(otherBtn).toHaveAttribute("aria-pressed", "false");
   await expect(
-    page.getByRole("button", { name: /模型发布/ }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await expect(
-    page.getByRole("button", { name: /研究进展/ }),
-  ).toHaveAttribute("aria-pressed", "false");
-  await expect(page.getByText(`显示 ${(await apiTotal(page, "?h=all&category=模型发布"))} 条`)).toBeVisible();
+    page.getByText(`显示 ${(await apiTotal(page, `?h=all&category=${encodeURIComponent(cat)}`))} 条`),
+  ).toBeVisible();
   expect(await shownCount(page)).toBeLessThanOrEqual(before);
 });
 
@@ -71,7 +90,7 @@ test("TC-P1-25 信源与时间窗：URL h= 同步", async ({ page }) => {
     () => fetch("/api/ui/ai/sources").then((r) => r.json()).then((j) => j.data[0].name as string),
   );
   await page.getByRole("button", { name: "按信源筛选" }).click();
-  await page.getByRole("option", { name: srcName }).click();
+  await page.getByRole("option", { name: srcName, exact: true }).click();
   await expect(page).toHaveURL(/source=\d+/);
   const srcId = new URL(page.url()).searchParams.get("source");
   await expect(
@@ -119,7 +138,9 @@ test("TC-P1-27 分页：页码推进 + URL page= 同步", async ({ page }) => {
 });
 
 test("TC-P1-28 旧链直达：尾斜杠渲染等价", async ({ page }) => {
-  const q = "?category=%E6%A8%A1%E5%9E%8B%E5%8F%91%E5%B8%83&order=time";
+  await page.goto("/s/ai");                            // 先落应用源再取数（fetch 需同源）
+  const [cat] = await firstCategories(page, 1);         // 分类名不写死（36kr 同病）
+  const q = `?category=${encodeURIComponent(cat)}&order=time`;
   await page.goto(`/s/ai/${q}`);
   const c1 = await settledCount(page);
   const t1 = await firstCardTitle(page);
