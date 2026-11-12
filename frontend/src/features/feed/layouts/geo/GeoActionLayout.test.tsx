@@ -211,10 +211,13 @@ describe("TC-M4-02 布局骨架（B14）", () => {
     expect(screen.getByRole("heading", { name: "其他" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "非洲" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "中东" })).toBeNull();
-    // 中国 2 条 + 通栏（desk 档跨双列）
+    // 中国 2 条 + 通栏（CN 在双列 grid 之外满宽，不再 col-span-2）
     const cnPanel = screen.getByRole("heading", { name: "中国" }).closest("section")!;
     expect(cnPanel.textContent).toContain("2 条动态");
-    expect(cnPanel.className).toContain("col-span-2");
+    expect(cnPanel.parentElement?.className).not.toContain("grid-cols");
+    // 双列各自纵向堆叠：US/EU 分居两列（同行配对、互不拉伸，短板组下方不留白）
+    const colOf = (name: string) => screen.getByRole("heading", { name }).closest("section")!.parentElement!;
+    expect(colOf("美国")).not.toBe(colOf("欧盟"));
     // 条目 2 已读淡化（data-read，ItemCard 同口径）
     expect(screen.getByText("条目2").closest("article")).toHaveAttribute("data-read", "true");
     // 状态章：US 条未来 deadline → 截止章；条目 1 未来 effective → 施行章

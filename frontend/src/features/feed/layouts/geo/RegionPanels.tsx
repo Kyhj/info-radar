@@ -1,11 +1,14 @@
 /** geo 辖区分组面板（效果图 F .geo）：条目按 extra.region → 七分组（定案 #2），
- *  中国通栏（desk 跨双列）、空组不渲染；行 = 时间戳/分类点/标题（外链+已读转化）/
- *  收藏★/级别机关文号/状态章（截止红·施行绿）。容器显式 minmax(0,1fr)（坑 2）。 */
+ *  中国通栏、空组不渲染；非 CN 组双列各自纵向堆叠（面板高度=内容高度，列内互不
+ *  拉伸——条数少的组下方不再留白，US/EU、AF/SEA、ME/OT 保持同行配对）；
+ *  行 = 时间戳/分类点/标题（外链+已读转化）/收藏★/级别机关文号/状态章（截止红·施行绿）。
+ *  容器显式 minmax(0,1fr)（坑 2）。 */
 import type { Item } from "../../../../api/types";
 import { formatTime } from "../../../../lib/format";
 import { StarButton } from "../../../personal/StarButton";
 import { useItemActions } from "../../useItemActions";
 import { daysUntil, extraStr, GEO_GROUPS, groupOf, mdDate, pcatColor } from "./shared";
+import type { GeoGroup } from "./shared";
 
 function PanelRow({ item, slug }: { item: Item; slug: string }) {
   const { openExternal } = useItemActions(slug);
@@ -76,31 +79,40 @@ export function RegionPanels({
   const groups = groupFilter
     ? GEO_GROUPS.filter((g) => g.key === groupFilter)
     : GEO_GROUPS.filter((g) => (byGroup.get(g.key)?.length ?? 0) > 0);
+  const panel = (g: GeoGroup) => {
+    const list = byGroup.get(g.key) ?? [];
+    if (list.length === 0) return null; // 选组无数据：不渲染（空态由布局层提示）
+    return (
+      <section key={g.key} id={`geo-${g.key.toLowerCase()}`} className="glass overflow-hidden">
+        <header className="flex items-center gap-3 border-b border-surface/60 bg-ink/5 px-4 py-3">
+          <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[9px] border border-[var(--badge)] bg-[var(--badge)] text-[13px] font-extrabold tracking-wide text-[var(--badge-ink)]" style={{ fontFamily: "ui-monospace, Consolas, monospace" }}>
+            {g.code}
+          </span>
+          <span className="min-w-0">
+            <h2 className="text-base font-extrabold">{g.name}</h2>
+            <span className="block text-[11.5px] tracking-wider text-faint">{g.en}</span>
+          </span>
+          <span className="num ml-auto text-xs text-faint"><b className="text-[15px] text-ink">{list.length}</b> 条动态</span>
+        </header>
+        {list.map((it) => <PanelRow key={it.id} item={it} slug={slug} />)}
+      </section>
+    );
+  };
+  // 选组：单面板全宽
+  if (groupFilter) return <div className="flex flex-col gap-3.5">{groups.map(panel)}</div>;
+  // 全部：CN 通栏 + 其余组双列各自堆叠（奇偶列保持 US/EU、AF/SEA、ME/OT 同行配对）
+  const cn = groups.find((g) => g.key === "CN");
+  const rest = groups.filter((g) => g.key !== "CN");
+  const col = (list: GeoGroup[]) => (
+    <div className="flex min-w-0 flex-col gap-3.5">{list.map(panel)}</div>
+  );
   return (
-    <div className="grid grid-cols-1 gap-3.5 desk:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      {groups.map((g) => {
-        const list = byGroup.get(g.key) ?? [];
-        if (groupFilter && list.length === 0) return null; // 选组无数据：不渲染（空态由布局层提示）
-        return (
-          <section
-            key={g.key}
-            id={`geo-${g.key.toLowerCase()}`}
-            className={`glass overflow-hidden ${g.key === "CN" ? "desk:col-span-2" : ""}`}
-          >
-            <header className="flex items-center gap-3 border-b border-surface/60 bg-ink/5 px-4 py-3">
-              <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[9px] border border-[var(--badge)] bg-[var(--badge)] text-[13px] font-extrabold tracking-wide text-[var(--badge-ink)]" style={{ fontFamily: "ui-monospace, Consolas, monospace" }}>
-                {g.code}
-              </span>
-              <span className="min-w-0">
-                <h2 className="text-base font-extrabold">{g.name}</h2>
-                <span className="block text-[11.5px] tracking-wider text-faint">{g.en}</span>
-              </span>
-              <span className="num ml-auto text-xs text-faint"><b className="text-[15px] text-ink">{list.length}</b> 条动态</span>
-            </header>
-            {list.map((it) => <PanelRow key={it.id} item={it} slug={slug} />)}
-          </section>
-        );
-      })}
+    <div className="flex flex-col gap-3.5">
+      {cn && panel(cn)}
+      <div className="grid grid-cols-1 gap-3.5 desk:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        {col(rest.filter((_, i) => i % 2 === 0))}
+        {col(rest.filter((_, i) => i % 2 === 1))}
+      </div>
     </div>
   );
 }
