@@ -75,6 +75,16 @@
   --badge: #22384c;
   --badge-ink: #f4f8fc;
   --badge-bd: #41566c;
+  /* geo 七分组撞色（面板头同色难辨 owner 2026-11-12：每组独立强调色，徽章实色
+     code-ink 白；头部淡染/彩线经 color-mix 派生，无 soft 伴生令牌） */
+  --geo-cn: #d64545;
+  --geo-us: #2f6fd0;
+  --geo-eu: #8b5cf6;
+  --geo-af: #d97706;
+  --geo-sea: #0d9488;
+  --geo-me: #15803d;
+  --geo-ot: #64748b;
+  --geo-code-ink: #f8fafc;
   /* 四角光晕色（body::before 引用；暗色降不透明度，值在 dark 覆盖块） */
   --halo-teal: rgb(13 168 152 / 0.3);
   --halo-purple: rgb(124 92 255 / 0.26);
@@ -114,6 +124,15 @@
   --badge: #0c1219;
   --badge-ink: #cfe0f0;
   --badge-bd: #41566c;
+  /* geo 撞色暗板：提亮各色、徽章文字翻深（亮底深字，对比 5:1+） */
+  --geo-cn: #f87171;
+  --geo-us: #60a5fa;
+  --geo-eu: #a78bfa;
+  --geo-af: #fbbf24;
+  --geo-sea: #2dd4bf;
+  --geo-me: #4ade80;
+  --geo-ot: #94a3b8;
+  --geo-code-ink: #0d1117;
   --halo-teal: rgb(13 168 152 / 0.12);
   --halo-purple: rgb(124 92 255 / 0.1);
   --halo-pink: rgb(255 121 168 / 0.08);

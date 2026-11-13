@@ -63,6 +63,11 @@ export function extraStr(extra: Record<string, unknown> | undefined, key: string
   return typeof v === "string" && v ? v : undefined;
 }
 
+/** 七分组撞色（面板徽章/头部着色；值=index.css --geo-* 双主题定义，OTHER 兜底） */
+export function geoAccent(key: string): string {
+  return `var(--geo-${key.toLowerCase()}, var(--geo-ot))`;
+}
+
 /** 条目辖区码 → 分组（未打标/未知码兜底「其他」） */
 export function groupOf(region: string | undefined): GeoGroup {
   if (region) {
