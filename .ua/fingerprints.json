@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "gitCommitHash": "2b55be7186eeab769b9db802eecd47590d36771d",
-  "generatedAt": "2026-11-13T04:09:24.434Z",
+  "gitCommitHash": "fd5600542c6134da48d99f3c4a6d697483c9a887",
+  "generatedAt": "2026-11-13T16:02:10.672Z",
   "files": {
     ".claude/launch.json": {
       "filePath": ".claude/launch.json",
@@ -105,7 +105,7 @@
     },
     "apps/api/api.py": {
       "filePath": "apps/api/api.py",
-      "contentHash": "c5c5e57f88596866c5d539e5981fe3c68c8ab3adf4d90874af77c6d856ca1d9a",
+      "contentHash": "eefcd6be3d44dd9071fcc3f0f3f7825247e912d91ed0b34bb8679d89548006b4",
       "functions": [
         {
           "name": "_api_error",
@@ -546,7 +546,7 @@
         "ui_patch_item",
         "ui_me"
       ],
-      "totalLines": 458,
+      "totalLines": 464,
       "hasStructuralAnalysis": true
     },
     "apps/catalog/__init__.py": {
@@ -668,7 +668,7 @@
     },
     "apps/catalog/management/commands/backfill_region.py": {
       "filePath": "apps/catalog/management/commands/backfill_region.py",
-      "contentHash": "a19ea947dcb554b8de10a3d260ae1d8404043d92a13b7ecbf7bb07a34436f5fd",
+      "contentHash": "7658710c7a06ea6ae82ca10c3580808b1ac0c25f3aad99c58e8f75f0258f6621",
       "functions": [
         {
           "name": "_rule_region",
@@ -748,7 +748,7 @@
         "_rule_region",
         "Command"
       ],
-      "totalLines": 165,
+      "totalLines": 168,
       "hasStructuralAnalysis": true
     },
     "apps/catalog/migrations/0001_initial.py": {
@@ -971,7 +971,7 @@
     },
     "apps/catalog/models.py": {
       "filePath": "apps/catalog/models.py",
-      "contentHash": "eac4566b2e97c80943bf8c979ef56d23ac6d0040f3d1284fb4f8f15ecf55134c",
+      "contentHash": "bcead45b4a5d6da28331f3b459f37d85e85be686743f42803657eb28150f93be",
       "functions": [],
       "classes": [
         {
@@ -999,7 +999,7 @@
           ],
           "properties": [],
           "exported": true,
-          "lineCount": 124
+          "lineCount": 126
         },
         {
           "name": "Digest",
@@ -1089,7 +1089,7 @@
         "FetchLog",
         "LLMUsage"
       ],
-      "totalLines": 400,
+      "totalLines": 402,
       "hasStructuralAnalysis": true
     },
     "apps/catalog/query_services.py": {
@@ -4195,7 +4195,7 @@
     },
     "apps/dw/builder.py": {
       "filePath": "apps/dw/builder.py",
-      "contentHash": "f2a2980850ac5efc7efa38e0ce6cd67450a29e42df53182762b0a8935ff268b6",
+      "contentHash": "826a395723b1eb21eeb2b26dd26b384570a30e50172c5a0928225d1d01bfe54a",
       "functions": [
         {
           "name": "_day_bounds_utc",
@@ -4288,7 +4288,7 @@
           "params": [],
           "returnType": "None",
           "exported": true,
-          "lineCount": 13
+          "lineCount": 14
         },
         {
           "name": "_build_dim_source",
@@ -4546,7 +4546,7 @@
         "run",
         "_alert"
       ],
-      "totalLines": 552,
+      "totalLines": 554,
       "hasStructuralAnalysis": true
     },
     "apps/dw/dbnames.py": {
@@ -6191,17 +6191,17 @@
     },
     "config/sections/policy/prompt.md": {
       "filePath": "config/sections/policy/prompt.md",
-      "contentHash": "f1155682aff966b5d8fdcee025b79d9ea225b7104a0e21813925842d1b350d58",
+      "contentHash": "ef0288255816584af02123c1f5a928ae319600edf5653d5c6cd78151660fef2c",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 98,
+      "totalLines": 101,
       "hasStructuralAnalysis": false
     },
     "config/sections/policy/schema.yaml": {
       "filePath": "config/sections/policy/schema.yaml",
-      "contentHash": "aa7e64b526da0fc50758a4a7d1d4ba242b37cad75430b620ca7e8a537e24c23b",
+      "contentHash": "b4865b17070ff44252be28f70d282a49288cd0c396cc1eca5429384b6b023a46",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -7346,7 +7346,7 @@
     },
     "frontend/e2e/geo.spec.ts": {
       "filePath": "frontend/e2e/geo.spec.ts",
-      "contentHash": "99ca7b394ad0c015a6003dd437454241bc8ed13998b80fe15d71974cd44ff741",
+      "contentHash": "3a917fdbff28969a715b03711f73507465bd948eca0041b3febb9e4c835e4d9f",
       "functions": [],
       "classes": [],
       "imports": [
@@ -7359,7 +7359,7 @@
         }
       ],
       "exports": [],
-      "totalLines": 80,
+      "totalLines": 81,
       "hasStructuralAnalysis": true
     },
     "frontend/e2e/personal.spec.ts": {
@@ -7456,12 +7456,12 @@
     },
     "frontend/index.html": {
       "filePath": "frontend/index.html",
-      "contentHash": "2ab492e85b6e60cc90fc012208c69ca948026b34202238185e2dca3a5edd4847",
+      "contentHash": "ef82175ae8aef07b3c995de77e376d0c883679558dec258f4bcf1b9bd07b5340",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 32,
+      "totalLines": 35,
       "hasStructuralAnalysis": false
     },
     "frontend/package.json": {
@@ -8333,7 +8333,7 @@
     },
     "frontend/src/features/feed/TopBar.test.tsx": {
       "filePath": "frontend/src/features/feed/TopBar.test.tsx",
-      "contentHash": "53805a308d91036aed18aa40cded4c186e1490a0773c3ac1c9efab839f905027",
+      "contentHash": "9f3505cd6f6f42d095d25195ef1851c4a9ba7516efffd3ce538cdab862f02e77",
       "functions": [
         {
           "name": "renderBar",
@@ -8385,12 +8385,12 @@
         }
       ],
       "exports": [],
-      "totalLines": 164,
+      "totalLines": 158,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/TopBar.tsx": {
       "filePath": "frontend/src/features/feed/TopBar.tsx",
-      "contentHash": "a5763afbac798a9be5c0b849e50489284f7bb2ec253ea50be625392966b96518",
+      "contentHash": "e18a0a0f0fd8ea460b8baea459aa204eb3a5f986b125fcd5d5637ab00c68d025",
       "functions": [
         {
           "name": "MagnifierIcon",
@@ -8416,7 +8416,7 @@
             "{\r\n  q,\r\n  onSearch,\r\n}"
           ],
           "exported": true,
-          "lineCount": 175
+          "lineCount": 181
         }
       ],
       "classes": [],
@@ -8449,12 +8449,12 @@
       "exports": [
         "TopBar"
       ],
-      "totalLines": 225,
+      "totalLines": 230,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/DefaultLayout.tsx": {
       "filePath": "frontend/src/features/feed/layouts/DefaultLayout.tsx",
-      "contentHash": "36496edf6c5ff80fdd66cd2a43c849440b67925e2a7afb3301c8794d73b7752f",
+      "contentHash": "42d359a4f432d2001bf451e015fec12056c95a6c79e60eed50d3485ff06e2499",
       "functions": [
         {
           "name": "DefaultLayout",
@@ -8550,7 +8550,7 @@
     },
     "frontend/src/features/feed/layouts/GeoActionLayout.tsx": {
       "filePath": "frontend/src/features/feed/layouts/GeoActionLayout.tsx",
-      "contentHash": "060a8c9c834b2409eb5d5d7b8ece5ca5e62398effffdf40042391dca5c78cbe3",
+      "contentHash": "8862a7af3dfa2338c95ec23768bfb49a62ae318d777c793bf9f46f262e4ff212",
       "functions": [
         {
           "name": "GeoActionLayout",
@@ -8558,7 +8558,7 @@
             "{ slug, filters, onChange }"
           ],
           "exported": true,
-          "lineCount": 107
+          "lineCount": 109
         }
       ],
       "classes": [],
@@ -8671,7 +8671,7 @@
       "exports": [
         "GeoActionLayout"
       ],
-      "totalLines": 131,
+      "totalLines": 133,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/geo/ActionTiles.tsx": {
@@ -8846,7 +8846,7 @@
     },
     "frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx": {
       "filePath": "frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "contentHash": "6dc0cf323c3aebeadc30e5d5820e4112dbf11c84a94c91e61e5b1364c3c3341f",
+      "contentHash": "019a47847ccb0465de1fce004617c57d490192b735e66c29b7133fccaade5b06",
       "functions": [
         {
           "name": "p2",
@@ -8950,6 +8950,18 @@
           ]
         },
         {
+          "source": "../../../../lib/filters",
+          "specifiers": [
+            "REGION_GROUPS"
+          ]
+        },
+        {
+          "source": "./shared",
+          "specifiers": [
+            "GEO_GROUPS"
+          ]
+        },
+        {
           "source": "../GeoActionLayout",
           "specifiers": [
             "GeoActionLayout"
@@ -8957,12 +8969,12 @@
         }
       ],
       "exports": [],
-      "totalLines": 428,
+      "totalLines": 460,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/geo/GeoRail.tsx": {
       "filePath": "frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "contentHash": "44b0c3829ca9d72ce4e82f6f81ee623de7ecdfae22538b37c09771be09ef1a47",
+      "contentHash": "bc975736db254631dbac5cc32a3722f2ad9e1793e8ff1eed65d27a0697506ed4",
       "functions": [
         {
           "name": "useMustRead",
@@ -8995,7 +9007,7 @@
             "{ slug, stats }"
           ],
           "exported": true,
-          "lineCount": 71
+          "lineCount": 74
         }
       ],
       "classes": [],
@@ -9049,7 +9061,7 @@
         "regionHint",
         "GeoRail"
       ],
-      "totalLines": 113,
+      "totalLines": 116,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/geo/HotStrip.tsx": {
@@ -9123,7 +9135,7 @@
     },
     "frontend/src/features/feed/layouts/geo/RegionBar.tsx": {
       "filePath": "frontend/src/features/feed/layouts/geo/RegionBar.tsx",
-      "contentHash": "35f54c9ab5b090aba73bd93a771606adf98f914e074ce5583e340e490161bf12",
+      "contentHash": "c7ceea7740db2fcefbcc5dcd3d3a5874ad1e33ccc5eeca483ce682f07e9fe273",
       "functions": [
         {
           "name": "RegionBar",
@@ -9157,7 +9169,7 @@
     },
     "frontend/src/features/feed/layouts/geo/RegionPanels.tsx": {
       "filePath": "frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
-      "contentHash": "e93dc05b0e8fb8531cb0b04fba6cba357d3e3040e6b559116f9b297b4b89e1ed",
+      "contentHash": "ba79018709fa94d5f6e6fb9c4a5f3c5b4ef377c7436872d3e0d13f7e71dce78e",
       "functions": [
         {
           "name": "PanelRow",
@@ -9173,11 +9185,17 @@
             "{\r\n  items,\r\n  slug,\r\n  /** 选中的分组键：undefined=全部（渲染全部非空组）；选组=只渲染该组（T3 接线：\r\n   *  多码组客户端过滤=不渲染未选组；单码组由 API region 参数先行过滤） */\r\n  groupFilter,\r\n}"
           ],
           "exported": true,
-          "lineCount": 66
+          "lineCount": 103
         }
       ],
       "classes": [],
       "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "useState"
+          ]
+        },
         {
           "source": "../../../../api/types",
           "specifiers": [
@@ -9224,12 +9242,12 @@
       "exports": [
         "RegionPanels"
       ],
-      "totalLines": 129,
+      "totalLines": 169,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/geo/shared.ts": {
       "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
-      "contentHash": "27aeb9f8ce0e7e2b6d7068200c5a13b6ca1556a67127ad27253b0d5af8c9c4f7",
+      "contentHash": "a3b9e8fbfebd4e263652dc6f80dc3cf64cd30eff93a49d4b63037a2acb828d05",
       "functions": [
         {
           "name": "whyLabel",
@@ -9328,7 +9346,7 @@
         "daysUntil",
         "cdTone"
       ],
-      "totalLines": 97,
+      "totalLines": 100,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/index.test.tsx": {
@@ -10118,7 +10136,7 @@
     },
     "frontend/src/index.css": {
       "filePath": "frontend/src/index.css",
-      "contentHash": "7a5770d3c0b794e139e27ee13de132438c06d53dff0ac8ab81d27d771a271d80",
+      "contentHash": "3e6219fc9abd1b1ce6056115ad7957beee8a1804b85a849cacd32727546dcd2b",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -10128,7 +10146,7 @@
     },
     "frontend/src/lib/filters.test.ts": {
       "filePath": "frontend/src/lib/filters.test.ts",
-      "contentHash": "4fddecee76cdcd8bf412102826dc2045d1941daba30902c4faa9b4d5df05cde1",
+      "contentHash": "17e0f4412821fa7e777656a06029f254a927f1d0b97bd8db0a64058fa0bbe7ab",
       "functions": [],
       "classes": [],
       "imports": [
@@ -10154,7 +10172,7 @@
     },
     "frontend/src/lib/filters.ts": {
       "filePath": "frontend/src/lib/filters.ts",
-      "contentHash": "ea54a10ea5f83d13a53234e58f263416355285cc77fe4745eb2192982d71e09d",
+      "contentHash": "062c6384cfc3aafbd728b59960d1622318d9a5a1246547d8c0148309cd00f4da",
       "functions": [
         {
           "name": "normalize",
@@ -12944,7 +12962,7 @@
     },
     "tests/test_dw.py": {
       "filePath": "tests/test_dw.py",
-      "contentHash": "715e8e644380e6d754267118624234ea01cd4a90ac6b1e611f692ba5fefb5c82",
+      "contentHash": "143a95e33c93c97163841cdafb462faa9db3569ac573e22acae3937cae19344a",
       "functions": [
         {
           "name": "bj",
@@ -13188,11 +13206,11 @@
         {
           "name": "TestDimRegion",
           "methods": [
-            "test_rowset_24_and_geo_groups"
+            "test_rowset_full_and_geo_groups"
           ],
           "properties": [],
           "exported": true,
-          "lineCount": 19
+          "lineCount": 20
         },
         {
           "name": "TestDimSourceScd2",
@@ -13548,7 +13566,7 @@
         "FakeScheduler",
         "TestDwScheduling"
       ],
-      "totalLines": 1368,
+      "totalLines": 1369,
       "hasStructuralAnalysis": true
     },
     "tests/test_engines.py": {
@@ -18158,7 +18176,7 @@
     },
     "tests/test_ui_items_ext.py": {
       "filePath": "tests/test_ui_items_ext.py",
-      "contentHash": "168dd15f817cf25433873254f9e3148ad583d0ea41ce6f5f879cdf8bf668d717",
+      "contentHash": "b7a19bf9ce6f1edfeb1528c9f5f00fdab670557821cfe770abeae29d06715228",
       "functions": [
         {
           "name": "client",
@@ -18245,7 +18263,7 @@
             "heat"
           ],
           "exported": true,
-          "lineCount": 15
+          "lineCount": 14
         },
         {
           "name": "test_region_group_key_expands_server_side",
@@ -18255,6 +18273,15 @@
           ],
           "exported": true,
           "lineCount": 9
+        },
+        {
+          "name": "test_all_group_keys_expand_and_isolate",
+          "params": [
+            "client",
+            "policy_items"
+          ],
+          "exported": true,
+          "lineCount": 14
         },
         {
           "name": "test_window_h168_seven_days",
@@ -18306,10 +18333,41 @@
         "test_order_effective_date_and_message",
         "_mk_region_item",
         "test_region_group_key_expands_server_side",
+        "test_all_group_keys_expand_and_isolate",
         "test_window_h168_seven_days"
       ],
-      "totalLines": 131,
+      "totalLines": 146,
       "hasStructuralAnalysis": true
+    },
+    "PRODUCT.md": {
+      "filePath": "PRODUCT.md",
+      "contentHash": "c6861a847918e4bf6ba37e3f086921dc37dcdf30cccec4ad8003433a88a7828d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 63,
+      "hasStructuralAnalysis": false
+    },
+    "doc/hotfix/hotfix-20261113-极小修改.md": {
+      "filePath": "doc/hotfix/hotfix-20261113-极小修改.md",
+      "contentHash": "0abfa995252e94e25bc4f357cc4f54506301d488345622200df6fd63efbd79a7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 43,
+      "hasStructuralAnalysis": false
+    },
+    "doc/prototypes/logo-20.html": {
+      "filePath": "doc/prototypes/logo-20.html",
+      "contentHash": "feafbacf0c6957057ef25b25fa3962fb307b2d65720924702fc34f4ec0fd5d24",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 295,
+      "hasStructuralAnalysis": false
     }
   }
 }

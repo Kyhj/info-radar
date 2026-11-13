@@ -46,3 +46,6 @@ node_modules/
 
 # vite 依赖预构建缓存（效果图原型本地预览生成，可再生）
 doc/prototypes/.vite/
+
+# understand-anything 临时产物(分析器输入输出,不入库)
+.ua/tmp/
