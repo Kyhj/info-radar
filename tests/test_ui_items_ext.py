@@ -94,7 +94,6 @@ def test_order_effective_date_and_message(client, policy_items):
 
 def _mk_region_item(section, title, region, published, heat=1):
     """测试内造辖区条目（fixture._mk 不外露；字段同口径）。"""
-    from datetime import datetime
 
     from django.utils import timezone
 
@@ -118,6 +117,22 @@ def test_region_group_key_expands_server_side(client, policy_items):
     assert titles(client.get("/api/ui/policy/items?h=all&region=SA")) == ["沙特新规"]
     counts = body(client.get("/api/ui/policy/counts?h=all&region=ME"))["data"]
     assert counts["total"] == 2
+
+
+def test_all_group_keys_expand_and_isolate(client, policy_items):
+    """2026-11-13 组表锚（review 提出）：全部组键端到端可用不 400，且组间互不误收——
+    每组以首成员码造一条，组键命中自身、不出现在任何他组结果里。"""
+    from apps.api.api import REGION_GROUP_CODES
+
+    for key, codes in REGION_GROUP_CODES.items():
+        _mk_region_item(policy_items, f"组锚{key}", codes[0], datetime(2026, 10, 26, 5), heat=5)
+    got = {k: set(titles(client.get(f"/api/ui/policy/items?h=all&region={k}")))
+           for k in REGION_GROUP_CODES}
+    for key in REGION_GROUP_CODES:
+        assert f"组锚{key}" in got[key]
+        for other, s in got.items():
+            if other != key:
+                assert f"组锚{key}" not in s
 
 
 def test_window_h168_seven_days(client, policy_items, fake_now):

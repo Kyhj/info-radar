@@ -1,8 +1,11 @@
 /** geo 辖区分组面板（效果图 F .geo）：条目按 extra.region → 七分组（定案 #2），
  *  中国通栏、空组不渲染；非 CN 组走 CSS 多列瀑布流（desk 双列自均衡列高，面板
- *  依序流入较短列——如「其他」顶到「欧盟」下方，新增区域组零适配）；面板高度=
+ *  依序流入较短列——如「拉美」顶到「欧洲」下方，新增区域组零适配）；面板高度=
  *  内容高度，不互拉伸。行 = 时间戳/分类点/标题（外链+已读转化）/收藏★/级别机关
- *  文号/状态章（截止红·施行绿）。容器显式 minmax(0,1fr)（坑 2）。 */
+ *  文号/状态章（截止红·施行绿）。容器显式 minmax(0,1fr)（坑 2）。
+ *  2026-11-13 owner 补充：面板可收起——「全部」模式默认全收（页面过长，一屏尽览分组
+ *  索引与计数），点组头或箭钮展开；选组模式该组默认展开（用户已显式选择）。 */
+import { useState } from "react";
 import type { Item } from "../../../../api/types";
 import { formatTime } from "../../../../lib/format";
 import { StarButton } from "../../../personal/StarButton";
@@ -71,6 +74,16 @@ export function RegionPanels({
   slug: string;
   groupFilter?: string;
 }) {
+  const [openKeys, setOpenKeys] = useState<ReadonlySet<string>>(
+    () => new Set(groupFilter ? [groupFilter] : []),
+  );
+  const toggle = (key: string) =>
+    setOpenKeys((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
   const byGroup = new Map<string, Item[]>();
   for (const it of items) {
     const g = groupOf(extraStr(it.extra, "region"));
@@ -83,14 +96,17 @@ export function RegionPanels({
     const list = byGroup.get(g.key) ?? [];
     if (list.length === 0) return null; // 选组无数据：不渲染（空态由布局层提示）
     const accent = geoAccent(g.key); // 撞色头：徽章实色 + 头部同色淡染/彩线（color-mix 派生）
+    const open = openKeys.has(g.key);
+    const rowsId = `geo-${g.key.toLowerCase()}-rows`;
     return (
       <section key={g.key} id={`geo-${g.key.toLowerCase()}`} className="glass overflow-hidden">
         <header
-          className="flex items-center gap-3 border-b px-4 py-3"
+          className="flex cursor-pointer select-none items-center gap-3 border-b px-4 py-3"
           style={{
             background: `color-mix(in srgb, ${accent} 9%, transparent)`,
             borderColor: `color-mix(in srgb, ${accent} 32%, transparent)`,
           }}
+          onClick={() => toggle(g.key)}
         >
           <span
             className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[9px] text-[13px] font-extrabold tracking-wide"
@@ -103,8 +119,32 @@ export function RegionPanels({
             <span className="block text-[11.5px] tracking-wider text-faint">{g.en}</span>
           </span>
           <span className="num ml-auto text-xs text-faint"><b className="text-[15px] text-ink">{list.length}</b> 条动态</span>
+          {/* 无障碍控制本体：头部整行可点（增强），键盘/读屏走此钮 */}
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={rowsId}
+            aria-label={open ? `收起${g.name}` : `展开${g.name}`}
+            className="shrink-0 rounded-[8px] p-1 text-sub hover:bg-surface/40 hover:text-ink"
+            onClick={(e) => {
+              e.stopPropagation();
+              toggle(g.key);
+            }}
+          >
+            <svg
+              width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"
+              strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+              className={`transition-transform duration-200 ${open ? "" : "-rotate-90"}`}
+            >
+              <path d="M2.5 4.5 6 8l3.5-3.5" />
+            </svg>
+          </button>
         </header>
-        {list.map((it) => <PanelRow key={it.id} item={it} slug={slug} />)}
+        {open && (
+          <div id={rowsId}>
+            {list.map((it) => <PanelRow key={it.id} item={it} slug={slug} />)}
+          </div>
+        )}
       </section>
     );
   };

@@ -17,22 +17,25 @@ export interface GeoGroup {
 export const GEO_GROUPS: GeoGroup[] = [
   { key: "CN", code: "CN", name: "中国", en: "国内扶持与管制" },
   { key: "US", code: "US", name: "美国", en: "United States" },
-  { key: "EU", code: "EU", name: "欧盟", en: "European Union" },
-  { key: "AF", code: "AF", name: "非洲", en: "Africa", codes: ["RW", "ET", "KE", "ZA", "NG"] },
+  // 2026-11-13 owner 重定 11 组：欧洲收编英国、日韩·澳/南亚/俄罗斯·中亚/拉美独立成组，
+  // GLB 收编 INT+OTHER——「其他」组从此不再出现（枚举 OTHER 仅作 LLM 兜底值）。
+  { key: "EU", code: "EU", name: "欧洲", en: "Europe", codes: ["EU", "GB"] },
+  { key: "PAC", code: "PAC", name: "日韩·澳", en: "JP · KR · AU", codes: ["JP", "KR", "AU"] },
   { key: "SEA", code: "SEA", name: "东南亚", en: "Southeast Asia", codes: ["VN", "TH", "ID", "MY"] },
-  { key: "ME", code: "ME", name: "中东", en: "Middle East", codes: ["SA", "AE"] },
-  // 其他=多码组（含 OTHER 自身与未归组码；未打标条目经 groupOf 兜底进入，API 不带 region）
-  {
-    key: "OTHER", code: "OT", name: "其他", en: "Others",
-    codes: ["AR", "BR", "KZ", "PK", "RU", "IN", "INT", "JP", "KR", "OTHER"],
-  },
+  { key: "SAS", code: "SAS", name: "南亚·印度", en: "South Asia", codes: ["IN", "PK"] },
+  { key: "ME", code: "ME", name: "中东·海湾", en: "Middle East", codes: ["SA", "AE"] },
+  { key: "EA", code: "EA", name: "俄罗斯·中亚", en: "Eurasia", codes: ["RU", "KZ"] },
+  { key: "LAM", code: "LAM", name: "拉美", en: "Latin America", codes: ["AR", "BR", "MX"] },
+  { key: "AF", code: "AF", name: "非洲", en: "Africa", codes: ["RW", "ET", "KE", "ZA", "NG"] },
+  { key: "GLB", code: "GLB", name: "全球·多边", en: "Global · Multilateral", codes: ["INT", "OTHER"] },
 ];
 
 export const REGION_CN: Record<string, string> = {
-  CN: "国内", US: "美国", EU: "欧盟", RW: "卢旺达", ET: "埃塞俄比亚", KE: "肯尼亚",
+  CN: "国内", US: "美国", EU: "欧盟", GB: "英国", RW: "卢旺达", ET: "埃塞俄比亚", KE: "肯尼亚",
   ZA: "南非", NG: "尼日利亚", VN: "越南", TH: "泰国", ID: "印尼", MY: "马来西亚",
-  SA: "沙特", AE: "阿联酋", AR: "阿根廷", BR: "巴西", KZ: "哈萨克斯坦", PK: "巴基斯坦",
-  RU: "俄罗斯", IN: "印度", INT: "国际组织", JP: "日本", KR: "韩国", OTHER: "其他",
+  SA: "沙特", AE: "阿联酋", AR: "阿根廷", BR: "巴西", MX: "墨西哥", KZ: "哈萨克斯坦",
+  PK: "巴基斯坦", RU: "俄罗斯", IN: "印度", INT: "国际组织", JP: "日本", KR: "韩国",
+  AU: "澳大利亚", OTHER: "其他",
 };
 
 /** 必读 why 标签类别简称（taxonomy.yaml 六类长名 → 短标） */

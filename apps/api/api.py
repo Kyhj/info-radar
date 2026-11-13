@@ -200,14 +200,20 @@ def _read_window(params):
     return None, None
 
 
-# geo 布局辖区分组键 → 成员码（hotfix 2026-10-30：组键直传服务端过滤，替代前端
-# 「拉第一页再客户端筛」的截断做法。成员表与前端 geo/shared.ts GEO_GROUPS 手工同源，
-# 改组必须双端同步——有一致性测试锚住（test_region_group_key_expands_server_side）。
+# geo 布局辖区分组键 → 成员码（2026-11-13 owner 重定 11 组：欧洲收编英国、新增日韩·澳/
+# 南亚/俄罗斯·中亚/拉美独立组、GLB 收编 OTHER——「其他」组从此不再出现）。
+# 成员表与前端 geo/shared.ts GEO_GROUPS 手工同源，改组必须双端同步——
+# 有一致性测试锚住（test_region_group_key_expands_server_side）。
 REGION_GROUP_CODES = {
-    "AF": ["RW", "ET", "KE", "ZA", "NG"],
+    "EU": ["EU", "GB"],
+    "PAC": ["JP", "KR", "AU"],
     "SEA": ["VN", "TH", "ID", "MY"],
+    "SAS": ["IN", "PK"],
     "ME": ["SA", "AE"],
-    "OTHER": ["AR", "BR", "KZ", "PK", "RU", "IN", "INT", "JP", "KR", "OTHER"],
+    "EA": ["RU", "KZ"],
+    "LAM": ["AR", "BR", "MX"],
+    "AF": ["RW", "ET", "KE", "ZA", "NG"],
+    "GLB": ["INT", "OTHER"],
 }
 
 
@@ -217,8 +223,8 @@ def _ui_filters(params) -> dict:
     region = params.get("region") or None
     if region is not None and region not in Item.REGIONS \
             and region not in REGION_GROUP_CODES:
-        raise APIError(1001, "region 须为合法辖区码（CN/US/EU/RW/…/OTHER）或分组键"
-                             "（AF/SEA/ME/OTHER）", 400)
+        raise APIError(1001, "region 须为合法辖区码（CN/US/EU/GB/RW/…/OTHER）或分组键"
+                             "（EU/PAC/SEA/SAS/ME/EA/LAM/AF/GLB）", 400)
     if region in REGION_GROUP_CODES:
         region = REGION_GROUP_CODES[region]
     return {

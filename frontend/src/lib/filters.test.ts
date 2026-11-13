@@ -42,7 +42,7 @@ describe("filters 编解码", () => {
   });
 
   it("region 分组键往返无损（TC-M4-03）；非法值回默认丢弃", () => {
-    for (const r of ["CN", "US", "EU", "AF", "SEA", "ME", "OTHER"]) {
+    for (const r of ["CN", "US", "EU", "PAC", "SEA", "SAS", "ME", "EA", "LAM", "AF", "GLB"]) {
       const qs = `?region=${r}`;
       const f = parseFilters(qs);
       expect(f.region).toBe(r);

@@ -7,6 +7,8 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { Counts, Item, Overview, SourceRef, Stats } from "../../../../api/types";
+import { REGION_GROUPS } from "../../../../lib/filters";
+import { GEO_GROUPS } from "./shared";
 import { GeoActionLayout } from "../GeoActionLayout";
 
 vi.mock("../../../../api/client", () => ({ apiFetch: vi.fn() }));
@@ -124,7 +126,7 @@ function mockApi() {
     if (url.includes("/items")) {
       if (url.includes("region=AF"))
         return Promise.resolve({ total: 0, page: 1, page_size: 100, items: [] }); // 服务端组过滤空集
-      if (url.includes("region=OTHER"))
+      if (url.includes("region=PAC"))
         return Promise.resolve({ total: 1, page: 1, page_size: 100, items: [jpItem] });
       return Promise.resolve({ total: mainItems.length, page: 1, page_size: 100, items: mainItems });
     }
@@ -181,16 +183,21 @@ describe("TC-M4-02 布局骨架（B14）", () => {
     expect(strip.textContent).not.toContain("中国 +");
   });
 
-  it("辖区条 8 chips（定案 #2 七分组 + 全部）带近 7 天计数", async () => {
+  it("辖区条 12 chips（2026-11-13 owner 11 组 + 全部）带近 7 天计数", async () => {
     await renderGeoReady();
     const bar = screen.getByRole("navigation", { name: "辖区筛选" });
     const labels = within(bar)
       .getAllByRole("button")
       .map((b) => b.textContent);
     expect(labels).toEqual([
-      "全部10", "中国5", "美国3", "欧盟2", "非洲0", "东南亚0", "中东0", "其他0",
+      "全部10", "中国5", "美国3", "欧洲2", "日韩·澳0", "东南亚0", "南亚·印度0",
+      "中东·海湾0", "俄罗斯·中亚0", "拉美0", "非洲0", "全球·多边0",
     ]);
     expect(within(bar).getByRole("button", { name: "全部10" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("组表前端双镜像锚：filters.REGION_GROUPS 与 geo/shared GEO_GROUPS 键集与顺序一致（2026-11-13，review 提出）", () => {
+    expect(REGION_GROUPS).toEqual(GEO_GROUPS.map((g) => g.key));
   });
 
   it("分类 chips：pcat 令牌取色（坑 13）+ 计数徽标", async () => {
@@ -203,12 +210,12 @@ describe("TC-M4-02 布局骨架（B14）", () => {
 
   it("分组面板：7 组映射、空组不渲染、中国通栏、已读淡化、状态章", async () => {
     await renderGeoReady();
-    // 空组（非洲/中东）不渲染；有值组齐备（无 region 的条目 6 归「其他」）
+    // 空组（非洲/中东）不渲染；有值组齐备（无 region 的条目 6 兜底进末组「全球·多边」）
     expect(screen.getByRole("heading", { name: "中国" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "美国" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "欧盟" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "欧洲" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "东南亚" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "其他" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "全球·多边" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "非洲" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "中东" })).toBeNull();
     // 中国 2 条 + 通栏（CN 在瀑布流容器之外满宽）
@@ -219,6 +226,9 @@ describe("TC-M4-02 布局骨架（B14）", () => {
     const usWrap = screen.getByRole("heading", { name: "美国" }).closest("section")!.parentElement!;
     expect(usWrap.className).toContain("break-inside-avoid");
     expect(usWrap.parentElement?.className).toContain("columns-2");
+    // 2026-11-13 面板默认收起：展开中国/美国再验行内细节
+    await userEvent.click(screen.getByRole("button", { name: "展开中国" }));
+    await userEvent.click(screen.getByRole("button", { name: "展开美国" }));
     // 条目 2 已读淡化（data-read，ItemCard 同口径）
     expect(screen.getByText("条目2").closest("article")).toHaveAttribute("data-read", "true");
     // 状态章：US 条未来 deadline → 截止章；条目 1 未来 effective → 施行章
@@ -286,11 +296,30 @@ describe("TC-M4-03/06 region 筛选接线（B15）", () => {
       </QueryClientProvider>,
     );
     await screen.findByRole("heading", { name: "美国" });
+    // 选组模式该组默认展开（2026-11-13 面板收起口径）
+    expect(screen.getByRole("button", { name: "收起美国" })).toHaveAttribute("aria-expanded", "true");
     const mainUrl = urls().find((u) => u.includes("/items") && !u.includes("order="))!;
     expect(mainUrl).toContain("region=US");
     const countsUrls = urls().filter((u) => u.includes("/counts"));
     expect(countsUrls.every((u) => u.includes("region=US"))).toBe(true);
     expect(screen.queryByRole("heading", { name: "中国" })).toBeNull(); // 客户端仍按组过滤（US 面板 1 条）
+  });
+
+  it("辖区面板可收起/展开（2026-11-13 owner）：全部模式默认全收只显分组头计数，点组头展开出行、箭钮再收起", async () => {
+    await renderGeoReady();
+    await screen.findByRole("heading", { name: "中国" });
+    const cnPanel = screen.getByRole("heading", { name: "中国" }).closest("section")!;
+    // 默认全收：头部计数在、行链接无、箭钮 aria-expanded=false
+    expect(cnPanel.textContent).toContain("2 条动态");
+    expect(within(cnPanel).queryByRole("link")).toBeNull();
+    expect(screen.getByRole("button", { name: "展开中国" })).toHaveAttribute("aria-expanded", "false");
+    // 点组头（h2 冒泡到 header onClick）展开
+    await userEvent.click(screen.getByRole("heading", { name: "中国" }));
+    expect(within(cnPanel).getAllByRole("link").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "收起中国" })).toHaveAttribute("aria-expanded", "true");
+    // 箭钮再收起：行卸载
+    await userEvent.click(screen.getByRole("button", { name: "收起中国" }));
+    expect(within(cnPanel).queryByRole("link")).toBeNull();
   });
 
   it("region=AF（多码组）：region=AF 直传服务端过滤；空集时空态（hotfix：不再前端拉全量客户端筛）", async () => {
@@ -308,19 +337,19 @@ describe("TC-M4-03/06 region 筛选接线（B15）", () => {
     expect(screen.queryByRole("heading", { name: "中国" })).toBeNull(); // 服务端只回 AF 成员（mock 空集）
   });
 
-  it("region=OTHER（多码组）：region=OTHER 直传；未打标条目服务端排除，与 chips 口径一致", async () => {
+  it("region=PAC（多码组）：组键直传；未打标条目服务端排除，与 chips 口径一致（2026-11-13 起 OTHER 不再是组键）", async () => {
     mockApi();
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <MemoryRouter>
-          <GeoActionLayout slug="policy" filters={{ region: "OTHER" }} onChange={() => {}} />
+          <GeoActionLayout slug="policy" filters={{ region: "PAC" }} onChange={() => {}} />
         </MemoryRouter>
       </QueryClientProvider>,
     );
-    expect(await screen.findByRole("heading", { name: "其他" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "日韩·澳" })).toBeInTheDocument();
     const mainUrl = urls().find((u) => u.includes("/items") && !u.includes("order="))!;
-    expect(mainUrl).toContain("region=OTHER");
-    expect(screen.getByText("日本新规")).toBeInTheDocument(); // JP∈OTHER 组码表
+    expect(mainUrl).toContain("region=PAC");
+    expect(screen.getByText("日本新规")).toBeInTheDocument(); // JP∈PAC 组码表
     expect(screen.queryByText("条目6")).toBeNull(); // 未打标（extra 无 region）服务端排除——chips 计数本就不含 NULL
   });
 
@@ -397,6 +426,9 @@ describe("TC-M4-03/06 region 筛选接线（B15）", () => {
         </MemoryRouter>
       </QueryClientProvider>,
     );
+    // 面板默认收起（2026-11-13）：先展开美国组再取行
+    await screen.findByRole("heading", { name: "美国" });
+    await userEvent.click(screen.getByRole("button", { name: "展开美国" }));
     const row = await screen.findByRole("link", { name: /实体清单扩容/ });
     await screen.findByRole("heading", { name: "中国" });
     await userEvent.click(row);

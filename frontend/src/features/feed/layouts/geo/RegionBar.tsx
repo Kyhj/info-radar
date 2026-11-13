@@ -1,6 +1,6 @@
-/** geo 辖区筛选条（效果图 F .regionbar）：全部 + 七分组 chips（定案 #2），横滚
- *  （stack 同款 overflow-x）；计数 = stats 近 7 天窗口按组求和（非筛选联动——
- *  counts 端点无 region 分组维度；v2.4 后端支持再联动）。选中态 badge 令牌。 */
+/** geo 辖区筛选条（效果图 F .regionbar）：全部 + 11 分组 chips（2026-11-13 owner 重定，
+ *  组多改两行 wrap 取代横滚——横滚会藏住后段组）；计数 = stats 近 7 天窗口按组求和
+ *  （非筛选联动——counts 端点无 region 分组维度；v2.4 后端支持再联动）。选中态 badge 令牌。 */
 import type { RegionGroup } from "../../../../lib/filters";
 import { GEO_GROUPS } from "./shared";
 
@@ -38,7 +38,7 @@ export function RegionBar({
   return (
     <nav
       aria-label="辖区筛选"
-      className="scroll-thin flex gap-2 overflow-x-auto py-0.5 pb-1.5"
+      className="flex flex-wrap gap-2 py-0.5 pb-1.5"
     >
       {chip("全部", total)}
       {GEO_GROUPS.map((g) => chip(g.name, counts[g.key] ?? 0, g.key))}

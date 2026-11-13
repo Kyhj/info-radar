@@ -48,11 +48,7 @@
    全站主体走令牌覆盖，不逐点写 dark: 类 */
 @custom-variant dark (&:where(:root[data-theme="dark"] *));
 
-/* topbar 收缩的 width 过渡终点是 fit-content：关键字默认不可插值（50% 处瞬时切换），
-   Chromium 129+ 开 interpolate-size 后走平滑插值；其余内核瞬时切换（等同现状），
-   rail 档定宽 336px 是确定值、任何内核都照常动画。 */
 :root {
-  interpolate-size: allow-keywords;
   color-scheme: light;
   /* policy 六类色（M2 入库，M4 geo 布局消费；映射效果图 c1~c6：扶持/关税/管制/合规/协定/电商）。
      不入 @theme：无 utility 消费，普通 :root 直出免 tree-shake 悬念。 */
@@ -207,6 +203,10 @@ body::before {
 :root[data-theme="dark"] .grad-ink {
   background-image: linear-gradient(90deg, #0da898, #9b82ff);
 }
+
+/* logo（F·波纹定位，2026-11-13 定稿）内联 SVG 渐变终点：与 .grad 暗色对同值走主题 */
+.logo-grad-end { stop-color: #7c5cff; }
+:root[data-theme="dark"] .logo-grad-end { stop-color: #9b82ff; }
 
 @media (prefers-reduced-motion: reduce) {
   *,

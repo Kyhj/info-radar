@@ -19,8 +19,8 @@ fields:
   - name: region            # 辖区（v2.3 M3；options 与 models.Item.REGIONS 镜像）
     type: enum
     title: 辖区
-    options: [CN, US, EU, RW, ET, KE, ZA, NG, VN, TH, ID, MY,
-              SA, AE, AR, BR, KZ, PK, RU, IN, INT, JP, KR, OTHER]
+    options: [CN, US, EU, GB, RW, ET, KE, ZA, NG, VN, TH, ID, MY,
+              SA, AE, AR, BR, MX, KZ, PK, RU, IN, INT, JP, KR, AU, OTHER]
   - name: effective_date
     type: date
     title: 实施日期

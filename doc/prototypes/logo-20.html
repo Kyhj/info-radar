@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>资讯雷达 · logo 二十版(去点版)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #e9edf6; color: #1f2937; padding: 40px clamp(16px, 5vw, 72px) 80px;
+  }
+  h1 { font-size: 26px; font-weight: 800; letter-spacing: .02em; }
+  .sub { color: #5b6472; margin: 10px 0 30px; font-size: 14px; line-height: 1.7; }
+  .sub b { color: #1f2937; }
+  h2.group { font-size: 14px; font-weight: 800; color: #5b6472; letter-spacing: .06em;
+    margin: 34px 0 14px; padding-bottom: 8px; border-bottom: 1px solid #cdd6e4; }
+  section { margin-bottom: 40px; }
+  .head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; }
+  .head .no {
+    font-size: 30px; font-weight: 800; line-height: 1; color: #0da898;
+  }
+  .head h3 { font-size: 17px; font-weight: 800; }
+  .head p { color: #5b6472; font-size: 13px; }
+  .strip {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 26px;
+    border-radius: 14px; padding: 22px 26px; margin-bottom: 10px;
+    --pg:#eef1f8; --ink:#1f2937; --sub:#5b6472; --card:#ffffff; --tabbar:#dee4f0; --tab:#f6f8fc; --end:#7c5cff;
+  }
+  .strip.dark { --pg:#0f141b; --ink:#e3e9f0; --sub:#9daab8; --card:#182230; --tabbar:#0a0e14; --tab:#202a38; --end:#9b82ff; }
+  .strip .lab { width: 100%; order: -1; font-size: 11px; letter-spacing: .18em; color: var(--sub); opacity: .8; }
+  .topbar { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 12px; padding: 10px 18px; box-shadow: 0 6px 24px rgba(31,41,55,.08); }
+  .topbar .name { font-size: 18px; font-weight: 800; color: var(--ink); letter-spacing: .02em; }
+  .big { display: grid; place-items: center; width: 76px; height: 76px; background: var(--card); border-radius: 12px; }
+  .tabbar { display: flex; align-items: flex-end; gap: 6px; background: var(--tabbar); border-radius: 10px 10px 0 0; padding: 8px 10px 0; }
+  .tab { display: flex; align-items: center; gap: 7px; background: var(--tab); color: var(--ink); border-radius: 8px 8px 0 0; padding: 7px 10px 7px 12px; font-size: 12px; max-width: 150px; }
+  .tab .x { color: var(--sub); margin-left: 6px; font-size: 11px; }
+  .tab.ghost { opacity: .55; }
+  svg { display: block; }
+  footer { margin-top: 8px; color: #5b6472; font-size: 13px; line-height: 1.8; }
+</style>
+</head>
+<body>
+<h1>资讯雷达 · logo 二十版</h1>
+<p class="sub">A–E 为首轮、F–T 为二轮方向,本轮为<b>去点版</b>:小圆点只在「点即概念本体」的四版保留(<b>F</b> 涟漪源 / <b>K</b> 瞄准与命中 / <b>O</b> 扫掠回波 / <b>A</b> 信号端点),其余一律去点、靠轮廓自身成立。统一口径:<b>teal→紫品牌渐变</b> · 保留「资讯雷达」 · 每版三视角:<b>30px 顶栏 / 48px 细看 / 16px favicon</b>,明暗双主题。<br>回我编号即可,可带修改意见。</p>
+
+<h2 class="group">L · 微调四版(待选)</h2>
+<div id="ltune"></div>
+<h2 class="group">二轮 · 新方向 F–T</h2>
+<div id="new"></div>
+<h2 class="group">首轮 · 保留对照 A–E</h2>
+<div id="old"></div>
+
+<footer>选定后我会把它落到 TopBar(30px)与 favicon(svg + 32px png,替换现存的紫色闪电);「资讯雷达」四字保持现状,如需字重/字距微调一并说。</footer>
+
+<script>
+// 图标模板:(u, end) => 32 视口 svg;end = 暗色主题渐变终点
+const W = (s) => `width="${s}" height="${s}"`;
+const D = (u, n, e, x1, y1, x2, y2) =>
+  `<defs><linearGradient id="g${n}${u.n}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#0da898"/><stop offset="1" stop-color="${e}"/></linearGradient></defs>`;
+const G = (u, n) => `url(#g${n}${u.n})`;
+
+const ICONS = {
+  /* ---------- 二轮 F–T ---------- */
+  F: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"f",e,6,26,26,6)}
+  <circle cx="16" cy="16" r="3.1" fill="${G(u,"f")}"/>
+  <circle cx="16" cy="16" r="7.6" stroke="${G(u,"f")}" stroke-width="2.2"/>
+  <circle cx="16" cy="16" r="12.4" stroke="${G(u,"f")}" stroke-width="2.2"
+    pathLength="100" stroke-dasharray="84 16" transform="rotate(343.8 16 16)"/>
+</svg>`,
+  G: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"g",e,6,26,26,6)}
+  <g stroke="${G(u,"g")}" stroke-width="2.4" stroke-linecap="round">
+    <path d="M10.5 8 A5.5 5.5 0 0 1 21.5 8"/>
+    <path d="M6.5 8 A9.5 9.5 0 0 1 25.5 8"/>
+    <path d="M16 10.5 V24.5"/><path d="M11.5 25 H20.5"/>
+  </g>
+</svg>`,
+  H: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"h",e,6,26,26,6)}
+  <circle cx="13.6" cy="13.6" r="7.2" stroke="${G(u,"h")}" stroke-width="2.6"/>
+  <path d="M18.8 18.8 L26.2 26.2" stroke="${G(u,"h")}" stroke-width="2.8" stroke-linecap="round"/>
+</svg>`,
+  I: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"i",e,6,26,26,6)}
+  <path d="M3 16 C7 9.5 11.5 6.5 16 6.5 C20.5 6.5 25 9.5 29 16 C25 22.5 20.5 25.5 16 25.5 C11.5 25.5 7 22.5 3 16 Z"
+    stroke="${G(u,"i")}" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="16" cy="16" r="5.4" fill="${G(u,"i")}"/>
+</svg>`,
+  J: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"j",e,3,16,29,16)}
+  <path d="M3 17.5 H9.5 L13.5 8 L18 24.5 L21.5 13.5 L24 17.5 H29"
+    stroke="${G(u,"j")}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`,
+  K: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"k",e,3,3,29,29)}
+  <g stroke="${G(u,"k")}" stroke-width="2.4" stroke-linecap="round">
+    <path d="M16 3 V9.5"/><path d="M16 22.5 V29"/><path d="M3 16 H9.5"/><path d="M22.5 16 H29"/>
+  </g>
+  <circle cx="16" cy="16" r="2.7" fill="${G(u,"k")}"/>
+  <circle cx="22.8" cy="9.2" r="2.6" fill="${G(u,"k")}"/>
+</svg>`,
+  L: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"l",e,16,3,16,29)}
+  <path d="M16 3 L26.8 9.5 V22.5 L16 29 L5.2 22.5 V9.5 Z"
+    stroke="${G(u,"l")}" stroke-width="2.3" stroke-linejoin="round"/>
+  <circle cx="16" cy="16" r="7.3" stroke="${G(u,"l")}" stroke-width="2.2"
+    pathLength="100" stroke-dasharray="72 28" transform="rotate(320.4 16 16)"/>
+</svg>`,
+  M: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"m",e,4,4,28,28)}
+  <rect x="4" y="4" width="24" height="24" rx="7" stroke="${G(u,"m")}" stroke-width="2.3"/>
+  <rect x="9.5" y="9.5" width="13" height="13" rx="4" stroke="${G(u,"m")}" stroke-width="2.3"/>
+</svg>`,
+  N: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"n",e,16,4,16,28)}
+  <circle cx="16" cy="16" r="11.3" stroke="${G(u,"n")}" stroke-width="2.3"/>
+  <path d="M16 6.8 L19 16 L16 25.2 L13 16 Z" fill="${G(u,"n")}"/>
+</svg>`,
+  O: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"o",e,16,16,16,16)}
+  <path d="M26.4 10 A12 12 0 1 1 22 5.6 L16 16 Z" fill="${G(u,"o")}"/>
+  <circle cx="24.6" cy="7.4" r="2.6" fill="${G(u,"o")}"/>
+</svg>`,
+  P: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"p",e,16,26,16,4)}
+  <path d="M16 24.5 L7.2 8.8 A 21.5 21.5 0 0 1 24.8 8.8 Z" fill="${G(u,"p")}" opacity=".9"/>
+</svg>`,
+  Q: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"q",e,10,3,24,29)}
+  <path d="M18 3 L9.5 17 H14.8 L12.5 29 L22.5 13.5 H17 L18 3 Z" fill="${G(u,"q")}"/>
+  <path d="M22.5 21.5 A 6.5 6.5 0 0 0 26.8 25.5" stroke="${G(u,"q")}" stroke-width="2.2" stroke-linecap="round"/>
+</svg>`,
+  R: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"r",e,4,28,28,4)}
+  <rect x="3.5" y="15.5" width="13" height="13" rx="3.6" stroke="${G(u,"r")}" stroke-width="2.1" opacity=".45"/>
+  <rect x="9" y="10" width="13" height="13" rx="3.6" stroke="${G(u,"r")}" stroke-width="2.1" opacity=".75"/>
+  <rect x="14.5" y="4.5" width="13" height="13" rx="3.6" fill="${G(u,"r")}"/>
+</svg>`,
+  S: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"s",e,9,23,23,9)}
+  <g stroke="${G(u,"s")}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 20.5 L16 13.5 L23 20.5" opacity=".42"/>
+    <path d="M9 14.5 L16 7.5 L23 14.5" opacity=".7"/>
+    <path d="M9 26.5 L16 19.5 L23 26.5"/>
+  </g>
+</svg>`,
+  T: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"t",e,16,4,16,28)}
+  <circle cx="16" cy="16" r="11.4" stroke="${G(u,"t")}" stroke-width="2.3"/>
+  <ellipse cx="16" cy="16" rx="11.4" ry="4.7" stroke="${G(u,"t")}" stroke-width="2"/>
+  <ellipse cx="16" cy="16" rx="4.7" ry="11.4" stroke="${G(u,"t")}" stroke-width="2"/>
+</svg>`,
+
+  /* ---------- L 微调 L1–L4 ---------- */
+  L1: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"1",e,16,3,16,29)}
+  <path d="M16 3 L26.8 9.5 V22.5 L16 29 L5.2 22.5 V9.5 Z"
+    stroke="${G(u,"1")}" stroke-width="2.3" stroke-linejoin="round"/>
+  <circle cx="16" cy="16" r="7.3" stroke="${G(u,"1")}" stroke-width="2.2"
+    pathLength="100" stroke-dasharray="28 22 28 22" transform="rotate(39.6 16 16)"/>
+</svg>`,
+  L2: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"2",e,16,3,16,29)}
+  <path d="M16 3 L26.8 9.5 V22.5 L16 29 L5.2 22.5 V9.5 Z"
+    stroke="${G(u,"2")}" stroke-width="2.8" stroke-linejoin="round"/>
+  <circle cx="16" cy="16" r="7.3" stroke="${G(u,"2")}" stroke-width="2.6"
+    pathLength="100" stroke-dasharray="72 28" transform="rotate(320.4 16 16)"/>
+</svg>`,
+  L3: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"3",e,16,3,16,29)}
+  <path d="M16 3 L26.8 9.5 V22.5 L16 29 L5.2 22.5 V9.5 Z"
+    stroke="${G(u,"3")}" stroke-width="2.8" stroke-linejoin="round"/>
+  <circle cx="16" cy="16" r="7.3" stroke="${G(u,"3")}" stroke-width="2.6"
+    pathLength="100" stroke-dasharray="28 22 28 22" transform="rotate(39.6 16 16)"/>
+</svg>`,
+  L4: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"4",e,16,3,16,29)}
+  <path d="M16 3 L26.8 9.5 V22.5 L16 29 L5.2 22.5 V9.5 Z"
+    stroke="${G(u,"4")}" stroke-width="2.6" stroke-linejoin="round"/>
+</svg>`,
+  L5: (u, e, bg) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"5",e,16,3,16,29)}
+  <path d="M16 3 L26.8 9.5 V22.5 L16 29 L5.2 22.5 V9.5 Z" fill="${G(u,"5")}"/>
+  <circle cx="16" cy="16" r="7.3" stroke="${bg}" stroke-width="2.4"
+    pathLength="100" stroke-dasharray="72 28" transform="rotate(320.4 16 16)"/>
+</svg>`,
+  L6: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"6",e,16,3,16,29)}
+  <path d="M16 3 L26.8 9.5 V22.5 L16 29 L5.2 22.5 V9.5 Z"
+    stroke="${G(u,"6")}" stroke-width="2.3" stroke-linejoin="round"/>
+  <circle cx="16" cy="16" r="7.3" stroke="${G(u,"6")}" stroke-width="2.4"/>
+</svg>`,
+  L7: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"7",e,16,3,16,29)}
+  <path d="M22.5 5.2 H9.5 L4 16 L9.5 26.8 H22.5 L28 16 Z"
+    stroke="${G(u,"7")}" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="16" cy="16" r="7.3" stroke="${G(u,"7")}" stroke-width="2.4"
+    pathLength="100" stroke-dasharray="28 22 28 22" transform="rotate(39.6 16 16)"/>
+</svg>`,
+  L8: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"8",e,16,3,16,29)}
+  <path d="M16 3 L26.8 9.5 V22.5 L16 29 L5.2 22.5 V9.5 Z"
+    stroke="#0da898" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="16" cy="16" r="7.3" stroke="${e}" stroke-width="2.4"
+    pathLength="100" stroke-dasharray="28 22 28 22" transform="rotate(39.6 16 16)"/>
+</svg>`,
+
+  /* ---------- 首轮 A–E(保留对照) ---------- */
+  A: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"a",e,0,32,32,0)}
+  <g stroke="${G(u,"a")}" stroke-width="2.4" stroke-linecap="round">
+    <path d="M6 18a8 8 0 0 1 8 8"/><path d="M6 12a14 14 0 0 1 14 14"/><path d="M6 6a20 20 0 0 1 20 20"/>
+  </g>
+  <circle cx="6" cy="26" r="2.3" fill="${G(u,"a")}"/>
+  <circle cx="20.2" cy="11.8" r="2.6" fill="${G(u,"a")}"/>
+</svg>`,
+  B: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"b",e,0,0,32,32)}
+  <rect width="32" height="32" rx="8" fill="${G(u,"b")}"/>
+  <g fill="#fff">
+    <rect x="7.2" y="17.6" width="3.6" height="7.2" rx="1.8" opacity=".62"/>
+    <rect x="14.2" y="13" width="3.6" height="11.8" rx="1.8" opacity=".82"/>
+    <rect x="21.2" y="8.4" width="3.6" height="16.4" rx="1.8"/>
+  </g>
+</svg>`,
+  C: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"c",e,4,4,28,28)}
+  <circle cx="16" cy="16" r="10.6" stroke="${G(u,"c")}" stroke-width="2.4"/>
+  <path d="M16 16V5.4a10.6 10.6 0 0 1 7.5 3.1z" fill="${G(u,"c")}" opacity=".3"/>
+  <path d="M16 16l6.9-6.9" stroke="${G(u,"c")}" stroke-width="2.2" stroke-linecap="round"/>
+  <g stroke="${G(u,"c")}" stroke-width="2" stroke-linecap="round">
+    <path d="M16 1.4v2.4M30.6 16h-2.4M16 30.6v-2.4M1.4 16h2.4"/>
+  </g>
+</svg>`,
+  D: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"d",e,0,0,32,32)}
+  <rect x="1" y="1" width="30" height="30" rx="7.5" fill="${G(u,"d")}"/>
+  <rect x="3.4" y="3.4" width="25.2" height="25.2" rx="5.6" stroke="#fff" stroke-opacity=".28" stroke-width="1.2"/>
+  <text x="16" y="16" dy=".37em" text-anchor="middle" fill="#fff" font-size="16.5" font-weight="900"
+    font-family="'PingFang SC','MiSans','Microsoft YaHei',sans-serif">雷</text>
+</svg>`,
+  E: (u, e) => `<svg ${W(u.s)} viewBox="0 0 32 32" fill="none">${D(u,"e",e,0,0,32,32)}
+  <rect width="32" height="32" rx="9" fill="${G(u,"e")}"/>
+  <g fill="#fff">
+    <rect x="7" y="17.8" width="3.7" height="7" rx="1.85" opacity=".66"/>
+    <rect x="14.1" y="13.2" width="3.7" height="11.6" rx="1.85" opacity=".83"/>
+    <rect x="21.2" y="7.2" width="3.7" height="17.6" rx="1.85"/>
+  </g>
+</svg>`,
+};
+
+const META = {
+  L1: ["L1 · 两段弧", "内圈四段弧减为对峙两段,16px 下不再糊成残圆;线重与原版一致"],
+  L2: ["L2 · 整体加粗", "六边形 2.3→2.8、内圈 2.2→2.6,小尺寸更吃得住;弧段仍为四段"],
+  L3: ["L3 · 两段弧 + 加粗", "L1 与 L2 合体:两段弧 + 加粗线,16px 最清晰的折中"],
+  L4: ["L4 · 纯六边形", "内圈全去的极简端点:节点即全部,雷达语义交给品牌渐变与语境"],
+  L5: ["L5 · 实心镂空", "实心渐变六边形 + 镂空断续弧(负空间),16px 下质量最大、最吃得住"],
+  L6: ["L6 · 实线内圈", "内圈换成完整实线圆:去掉扫描动感,换取最静的表盘气质"],
+  L7: ["L7 · 角朝上", "六边形转成尖角朝上的钻石姿态,更挺;内圈对峙两段弧"],
+  L8: ["L8 · 双色分离", "外框归 teal、内弧归紫:两个语义两种颜色,小尺寸下层次最明确"],
+  F: ["波纹定位", "概念:中心点=信号源本体,两圈涟漪由它荡出、一圈留断口呼吸——点即主角,保留"],
+  G: ["信号天线", "概念:天线杆向上发两道弧 + 横基座,「正在播报」的剪影;去点后轮廓更干净"],
+  H: ["检索透镜", "概念:雷达的本质是搜索——一枚放大镜;去内点后回归最通用的检索符号,镜片加粗补重量"],
+  I: ["洞察之眼", "概念:眼廓包住渐变虹膜,「替你盯着世界」;去高光点后虹膜更沉着"],
+  J: ["数据脉搏", "概念:一段检测仪式的脉冲折线,信息的生命体征;纯线条,天生无点"],
+  K: ["锁定准星", "概念:四向缺口准星,中心点=瞄准基点、右上点=命中的目标——两个点都是叙事本体,保留"],
+  L: ["网络节点", "概念:六边形容器内一圈断续波,情报网的双关;去点后六边形自己说话"],
+  M: ["方环雷达", "概念:把雷达同心圆翻译成站内的圆角方片语系,与界面卡片同构;去角标点后更静"],
+  N: ["罗盘方位", "概念:圆环 + 梭形渐变指针,出海与方位的最强隐喻;去轴心白点后指针更完整"],
+  O: ["扫描定格", "概念:渐变圆留一道楔口,缺口上的点=正在扫掠的回波——点即扫描动作本身,保留"],
+  P: ["信标波束", "概念:光束向下收束成一个尖点、向上扩成弧顶,灯塔式上照;点融进轮廓,不再独立存在"],
+  Q: ["电光迅达", "概念:闪电主体 + 尾部一弧回波,即时与能量的加成;天生无点"],
+  R: ["玻璃叠层", "概念:三片错位圆角方片逐层实化,直接延续全站玻璃质感;去白点后层叠更纯粹"],
+  S: ["升势箭头", "概念:三道人字逐层提亮上行,增长与信号走强;纯线条无点"],
+  T: ["全球经纬", "概念:经纬球=全球监测的口径;去轨道点后就是一枚安静的地球仪"],
+  A: ["极简线性雷达(首轮)", "概念:同心弧从左下原点荡开,原点与末端信号点都是叙事本体,保留"],
+  B: ["渐变信号波(首轮)", "概念:三根柱升到顶;去冒头的信号点后更沉稳"],
+  C: ["雷达扫描·罗盘(首轮)", "概念:圆环 + 扫描扇区 + 指针;去针尖点后扇区更清楚"],
+  D: ["「雷」字印章(首轮)", "概念:渐变方章 + 白字,中式印章气质;无点"],
+  E: ["现款精修(首轮)", "概念:现款柱状图的圆角与比例精修;无点"],
+};
+
+let n = 0;
+const strip = (k, s) => `
+  <div class="strip ${s === "dark" ? "dark" : "light"}"><span class="lab">${s === "dark" ? "DARK · 暗色" : "LIGHT · 明色"}</span>
+    <div class="topbar"><span data-logo="${k}" data-size="30"></span><span class="name">资讯雷达</span></div>
+    <div class="big"><span data-logo="${k}" data-size="48"></span></div>
+    <div class="tabbar"><div class="tab"><span data-logo="${k}" data-size="16"></span>资讯雷达<span class="x">✕</span></div><div class="tab ghost" style="min-width:64px"></div></div>
+  </div>`;
+
+document.getElementById("ltune").innerHTML = ["L1","L2","L3","L4","L5","L6","L7","L8"].map((k) => `<section>
+    <div class="head"><span class="no">${k.slice(1)}</span><h3>${META[k][0].split(" · ")[1]}</h3><p>${META[k][1]}</p></div>
+    ${strip(k, "light")}${strip(k, "dark")}
+  </section>`).join("");
+document.getElementById("new").innerHTML = "FGHIJKLMNOPQRST".split("")
+  .map((k) => `<section>
+    <div class="head"><span class="no">${k}</span><h3>${META[k][0]}</h3><p>${META[k][1]}</p></div>
+    ${strip(k, "light")}${strip(k, "dark")}
+  </section>`).join("");
+document.getElementById("old").innerHTML = "ABCDE".split("")
+  .map((k) => `<section>
+    <div class="head"><span class="no">${k}</span><h3>${META[k][0]}</h3><p>${META[k][1]}</p></div>
+    ${strip(k, "light")}${strip(k, "dark")}
+  </section>`).join("");
+
+document.querySelectorAll("[data-logo]").forEach((el) => {
+  const container = el.closest(".strip");
+  const u = { s: +el.dataset.size, n: n++ };
+  const cs = getComputedStyle(container);
+  el.innerHTML = ICONS[el.dataset.logo](
+    u,
+    cs.getPropertyValue("--end").trim() || "#7c5cff",
+    cs.getPropertyValue("--card").trim() || "#ffffff",
+  );
+});
+</script>
+</body>
+</html>

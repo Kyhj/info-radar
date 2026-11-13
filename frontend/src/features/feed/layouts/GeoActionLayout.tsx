@@ -116,7 +116,9 @@ export function GeoActionLayout({ slug, filters, onChange }: LayoutProps) {
           )}
           {!itemsQ.isPending && !itemsQ.isError && (
             <>
-              <RegionPanels items={items} slug={slug} groupFilter={filters.region} />
+              {/* key=组键：切组强制重挂载——RegionPanels 的展开态以挂载时 groupFilter
+                  初始化（选组默认展开），不重挂载则「全部」视图切组后面板仍是收起态 */}
+              <RegionPanels key={filters.region ?? "all"} items={items} slug={slug} groupFilter={filters.region} />
               {items.length === 0 && (
                 <p className="glass px-4 py-8 text-center text-sm text-sub">当前筛选条件下没有内容</p>
               )}

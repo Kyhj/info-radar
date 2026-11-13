@@ -1,4 +1,4 @@
-/** geo 右栏（效果图 F .rail，≥1120 sticky / 336 口径同 TopBar 收缩态）：
+/** geo 右栏（效果图 F .rail，≥1120 sticky / 336 定宽口径；2026-11-13 TopBar 取消收缩态）：
  *  必读（order=heat&min_importance=5 top4，why 标签查表 TC-M4-05）/ 即将施行
  *  （order=effective_date 未来前 3——dev 实测 32 条过期项占满升序头部，page_size=100
  *  内前端滤未来；ponytail: >100 条带 effective_date 后未来项可能漏，届时后端加未来
@@ -48,7 +48,7 @@ export function GeoRail({ slug, stats }: { slug: string; stats?: Stats }) {
     // 细化 §1.6「Rail(≥1120 sticky / 移动端面板之后)」：移动端随文档流在面板后渲染（非 hidden）
     <aside className="flex flex-col gap-3.5 rail:sticky rail:top-[76px]">
       <section id="geo-must" className="glass overflow-hidden">
-        <h2 className="flex items-center gap-2 border-b border-surface/60 px-4 py-3 text-[15px] font-extrabold">
+        <h2 className="flex items-center gap-2 border-b border-surface/60 px-3.5 py-2.5 text-[15px] font-extrabold">
           <i className="h-2.5 w-2.5 rounded-[3px] bg-star" />
           今日必读
           <span className="num ml-auto text-xs font-semibold text-faint">★5 × {mustRows.length}</span>
@@ -57,41 +57,44 @@ export function GeoRail({ slug, stats }: { slug: string; stats?: Stats }) {
         {mustRows.map((it) => {
           const risk = it.category === "出口管制与制裁" || it.category === "关税与贸易壁垒";
           return (
+            /* 2026-11-13 紧凑重设计（owner Excel ④）：chip 内联进标题行不再占独立列（标题拿全宽）、
+               标题两行截断、meta 单行截断，行距内边距收紧——整块明显变小 */
             <a key={it.id} href={it.url} target="_blank" rel="noopener" onClick={(e) => openExternal(e, it, it.url)}
-              className="flex gap-3 border-b border-surface/40 px-4 py-3 last:border-b-0 hover:bg-teal-bright/6">
-              <span className={`shrink-0 rounded-md px-2 py-0.5 text-[11.5px] font-bold ${risk ? "bg-[var(--danger-soft)] text-[var(--danger)]" : "bg-[var(--go-soft)] text-[var(--go)]"}`}>
-                {whyLabel(extraStr(it.extra, "region"), it.category)}
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm leading-snug font-semibold">{it.title}</span>
-                <span className="num mt-0.5 block text-[11.5px] text-faint">
-                  {[extraStr(it.extra, "issuer"), extraStr(it.extra, "doc_number"), formatTime(new Date(it.published_at))].filter(Boolean).join(" ｜ ")}
+              className="block border-b border-surface/40 px-3.5 py-2.5 last:border-b-0 hover:bg-teal-bright/6">
+              <p className="line-clamp-2 text-[13.5px] leading-snug font-semibold">
+                <span className={`mr-1.5 inline-block rounded-md px-1.5 py-px align-middle text-[11px] font-bold ${risk ? "bg-[var(--danger-soft)] text-[var(--danger)]" : "bg-[var(--go-soft)] text-[var(--go)]"}`}>
+                  {whyLabel(extraStr(it.extra, "region"), it.category)}
                 </span>
-              </span>
+                {it.title}
+              </p>
+              <p className="num mt-1 truncate text-[11px] text-faint">
+                {[extraStr(it.extra, "issuer"), extraStr(it.extra, "doc_number"), formatTime(new Date(it.published_at))].filter(Boolean).join(" ｜ ")}
+              </p>
             </a>
           );
         })}
       </section>
 
       <section id="geo-eff" className="glass overflow-hidden">
-        <h2 className="flex items-center gap-2 border-b border-surface/60 px-4 py-3 text-[15px] font-extrabold">
+        <h2 className="flex items-center gap-2 border-b border-surface/60 px-3.5 py-2.5 text-[15px] font-extrabold">
           <i className="h-2.5 w-2.5 rounded-[3px] bg-[var(--go)]" />
           即将施行
           <span className="num ml-auto text-xs font-semibold text-faint">{effRows.length} 项</span>
         </h2>
         {effQ.isPending && <p className="px-4 py-5 text-center text-sm text-sub">加载中…</p>}
         {effRows.map(({ it, eff }) => (
+          /* 同必读行紧凑口径（2026-11-13）：生效章内联标题行、两行截断、meta 单行 */
           <a key={it.id} href={it.url} target="_blank" rel="noopener" onClick={(e) => openExternal(e, it, it.url)}
-            className="flex gap-3 border-b border-surface/40 px-4 py-3 last:border-b-0 hover:bg-[var(--go-soft)]">
-            <span className="num flex shrink-0 items-center rounded-[9px] bg-[var(--go-soft)] px-2.5 py-1.5 text-xs font-bold whitespace-nowrap text-[var(--go)]">
-              {mdDate(eff!)} 生效
-            </span>
-            <span className="min-w-0">
-              <span className="block text-sm leading-snug font-semibold">{it.title}</span>
-              <span className="num mt-0.5 block text-[11.5px] text-faint">
-                {[extraStr(it.extra, "region"), extraStr(it.extra, "doc_number")].filter(Boolean).join(" ｜ ")}
+            className="block border-b border-surface/40 px-3.5 py-2.5 last:border-b-0 hover:bg-[var(--go-soft)]">
+            <p className="line-clamp-2 text-[13.5px] leading-snug font-semibold">
+              <span className="num mr-1.5 inline-block rounded-[8px] bg-[var(--go-soft)] px-2 py-px align-middle text-[11px] font-bold whitespace-nowrap text-[var(--go)]">
+                {mdDate(eff!)} 生效
               </span>
-            </span>
+              {it.title}
+            </p>
+            <p className="num mt-1 truncate text-[11px] text-faint">
+              {[extraStr(it.extra, "region"), extraStr(it.extra, "doc_number")].filter(Boolean).join(" ｜ ")}
+            </p>
           </a>
         ))}
       </section>

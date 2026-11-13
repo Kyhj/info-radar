@@ -102,47 +102,45 @@ describe("TopBar 搜索（收进 topbar）", () => {
     expect(document.querySelector("span[aria-disabled=true]")).toBeNull();
   });
 
-  it("下滚收缩（仅非移动档类名生效）：品牌文字加 ≥860 hidden，rail 档 336px 同宽锚；真 tab 不参与收缩；回顶恢复；搜索展开期间不收缩（TC-M4-04）", async () => {
+  it("桌面取消收缩完整常驻（2026-11-13 owner 改判，原 TC-M4-04 pill 收缩已废）：滚后无收缩类，品牌文字与搜索按钮恒在；移动档下滚隐藏、搜索展开期间不隐藏", async () => {
     renderBar();
     Object.defineProperty(window, "scrollY", { value: 400, configurable: true });
     fireEvent.scroll(window);
-    expect(screen.getByText("资讯雷达")).toHaveClass("min-[53.75rem]:hidden");
-    expect(screen.getByRole("banner")).toHaveClass("rail:w-[336px]");
-    // 真 tab 不参与收缩：收缩态仍在且不加 ≥860 hidden
-    expect(screen.getByRole("link", { name: "出海政策" })).not.toHaveClass(
-      "min-[53.75rem]:hidden",
-    );
-    // 搜索展开期间不收缩：浮层/内联条需要整行
-    await userEvent.click(screen.getByRole("button", { name: "搜索" }));
-    expect(screen.getByRole("banner")).not.toHaveClass("rail:w-[336px]");
-    // 回滚到顶恢复
-    Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
-    fireEvent.scroll(window);
-    expect(screen.getByText("资讯雷达")).not.toHaveClass("hidden");
-    Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
-  });
-
-  it("收缩态单行收进 336 右栏列：搜索按钮 ≥860 隐藏（Ctrl-K/回顶可达）+ 收缩态间距内边距收紧——防 5 项 flex-wrap 双行压住右栏 sticky top-76（2026-10-29 重叠修复）", async () => {
-    renderBar();
-    Object.defineProperty(window, "scrollY", { value: 400, configurable: true });
-    fireEvent.scroll(window);
-    expect(screen.getByRole("banner")).toHaveClass(
-      "min-[53.75rem]:gap-x-2",
-      "min-[53.75rem]:px-3",
-    );
-    expect(screen.getByRole("button", { name: "搜索" })).toHaveClass(
-      "min-[53.75rem]:hidden",
-    );
-    // 回顶恢复：按钮回来、间距还原
-    Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
-    fireEvent.scroll(window);
+    const banner = screen.getByRole("banner");
+    expect(banner).not.toHaveClass("rail:w-[336px]");
+    expect(screen.getByText("资讯雷达")).not.toHaveClass("min-[53.75rem]:hidden");
     expect(screen.getByRole("button", { name: "搜索" })).not.toHaveClass(
       "min-[53.75rem]:hidden",
     );
+    // 移动档：下滚（0→400）滑出隐藏
+    expect(banner).toHaveClass("stack:opacity-0");
+    // 搜索展开期间不隐藏（浮层覆盖整行）
+    await userEvent.click(screen.getByRole("button", { name: "搜索" }));
+    expect(screen.getByRole("banner")).not.toHaveClass("stack:opacity-0");
     Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
   });
 
-  it("主题按钮（TC-M2-03）：☀/☾ 二选一可见、点击翻转 data-theme 与 aria-pressed、写记忆；docked 定宽 336（定案 #10）", async () => {
+  it("移动档方向感知：±4px 微抖不翻转；上滑恢复；回顶区（≤72px）必显示（2026-11-13）", () => {
+    renderBar();
+    Object.defineProperty(window, "scrollY", { value: 400, configurable: true });
+    fireEvent.scroll(window);
+    expect(screen.getByRole("banner")).toHaveClass("stack:opacity-0");
+    // 微抖（400→402）保持隐藏
+    Object.defineProperty(window, "scrollY", { value: 402, configurable: true });
+    fireEvent.scroll(window);
+    expect(screen.getByRole("banner")).toHaveClass("stack:opacity-0");
+    // 上滑（402→300）恢复
+    Object.defineProperty(window, "scrollY", { value: 300, configurable: true });
+    fireEvent.scroll(window);
+    expect(screen.getByRole("banner")).not.toHaveClass("stack:opacity-0");
+    // 回顶区（≤72px）下滚也保持显示
+    Object.defineProperty(window, "scrollY", { value: 50, configurable: true });
+    fireEvent.scroll(window);
+    expect(screen.getByRole("banner")).not.toHaveClass("stack:opacity-0");
+    Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
+  });
+
+  it("主题按钮（TC-M2-03）：☀/☾ 二选一可见、点击翻转 data-theme 与 aria-pressed、写记忆", async () => {
     document.documentElement.setAttribute("data-theme", "light");
     localStorage.removeItem("ir-theme");
     renderBar();
@@ -153,10 +151,6 @@ describe("TopBar 搜索（收进 topbar）", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
     expect(btn).toHaveAttribute("aria-pressed", "true");
     expect(localStorage.getItem("ir-theme")).toBe("dark");
-    // docked 收缩态仍可见 + 定宽 336（300 + 主题按钮 36）
-    Object.defineProperty(window, "scrollY", { value: 400, configurable: true });
-    fireEvent.scroll(window);
-    expect(screen.getByRole("banner")).toHaveClass("rail:w-[336px]");
     document.documentElement.setAttribute("data-theme", "light");
     localStorage.removeItem("ir-theme");
   });

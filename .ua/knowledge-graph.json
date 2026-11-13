@@ -9,11 +9,14 @@
       "css",
       "dockerfile",
       "html",
+      "javascript",
       "json",
       "markdown",
       "python",
+      "sql",
       "toml",
       "txt",
+      "typescript",
       "unknown",
       "xml",
       "yaml"
@@ -26,8 +29,8 @@
       "Docker",
       "Docker Compose"
     ],
-    "analyzedAt": "2026-11-12T02:43:23.751Z",
-    "gitCommitHash": "137dffce985b13e8ba41a096604bbfc91133a953"
+    "analyzedAt": "2026-11-13T04:09:23.787Z",
+    "gitCommitHash": "2b55be7186eeab769b9db802eecd47590d36771d"
   },
   "nodes": [
     {
@@ -4463,187 +4466,6 @@
         "component",
         "geo-layout",
         "segmented-control"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
-      "type": "file",
-      "name": "RegionPanels.tsx",
-      "filePath": "frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
-      "summary": "geo 布局主面板:将条目按辖区分组分桶渲染——多码组做客户端过滤、单码组由 API region 参数先行过滤(groupFilter 控制),行内含生效倒计时色档与收藏星标。",
-      "tags": [
-        "component",
-        "geo-layout",
-        "grouping",
-        "list"
-      ],
-      "complexity": "moderate"
-    },
-    {
-      "id": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:PanelRow",
-      "type": "function",
-      "name": "PanelRow",
-      "filePath": "frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
-      "lineRange": [
-        10,
-        58
-      ],
-      "summary": "单条政策行组件:标题外链、pcat 类别色点、生效倒计时(今天/明天/N天 + 色档)、辖区/文号行与 StarButton 收藏。",
-      "tags": [
-        "component",
-        "geo-layout",
-        "item-row"
-      ],
-      "complexity": "moderate"
-    },
-    {
-      "id": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:RegionPanels",
-      "type": "function",
-      "name": "RegionPanels",
-      "filePath": "frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
-      "lineRange": [
-        60,
-        106
-      ],
-      "summary": "主面板组件:用 groupOf 把条目按分组键分桶,groupFilter 为空渲染全部非空组、选中分组时只渲染该组(T3 多码组客户端过滤)。",
-      "tags": [
-        "component",
-        "geo-layout",
-        "grouping"
-      ],
-      "complexity": "moderate"
-    },
-    {
-      "id": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "type": "file",
-      "name": "shared.ts",
-      "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
-      "summary": "geo 布局共享层:七大辖区分组定义 GEO_GROUPS(日韩归其他、卢旺达置顶非洲)、辖区中文映射 REGION_CN,以及 why 标签、pcat 取色、extra 安全读取、日期倒计时等纯函数,全部无副作用。",
-      "tags": [
-        "utility",
-        "geo-layout",
-        "constants",
-        "pure-function",
-        "shared"
-      ],
-      "complexity": "moderate"
-    },
-    {
-      "id": "function:frontend/src/features/feed/layouts/geo/shared.ts:whyLabel",
-      "type": "function",
-      "name": "whyLabel",
-      "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
-      "lineRange": [
-        45,
-        47
-      ],
-      "summary": "生成「辖区中文 + 类别简称」的 why 标签,未打标辖区兜底「其他」(TC-M4-05)。",
-      "tags": [
-        "utility",
-        "label",
-        "lookup"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "function:frontend/src/features/feed/layouts/geo/shared.ts:pcatColor",
-      "type": "function",
-      "name": "pcatColor",
-      "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
-      "lineRange": [
-        56,
-        58
-      ],
-      "summary": "policy 六类取色:返回对应 pcat CSS 令牌(与 format.ts 的 AI 七类 catColor 区分,坑 13),未知类别回 faint。",
-      "tags": [
-        "utility",
-        "color",
-        "lookup"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
-      "type": "function",
-      "name": "extraStr",
-      "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
-      "lineRange": [
-        61,
-        64
-      ],
-      "summary": "安全读取条目 extra 字段的字符串值(LLM 抽取子集可能缺键,返回 undefined 而非抛错)。",
-      "tags": [
-        "utility",
-        "safe-access"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "function:frontend/src/features/feed/layouts/geo/shared.ts:groupOf",
-      "type": "function",
-      "name": "groupOf",
-      "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
-      "lineRange": [
-        67,
-        73
-      ],
-      "summary": "将辖区码映射到所属分组键(GEO_GROUPS.find + codes.includes),未归组码兜底 OTHER。",
-      "tags": [
-        "utility",
-        "mapping",
-        "geo-layout"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "function:frontend/src/features/feed/layouts/geo/shared.ts:mdDate",
-      "type": "function",
-      "name": "mdDate",
-      "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
-      "lineRange": [
-        76,
-        78
-      ],
-      "summary": "ISO 日期截取为「M.D」短格式展示。",
-      "tags": [
-        "utility",
-        "date",
-        "formatting"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "function:frontend/src/features/feed/layouts/geo/shared.ts:daysUntil",
-      "type": "function",
-      "name": "daysUntil",
-      "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
-      "lineRange": [
-        81,
-        86
-      ],
-      "summary": "按 UTC 日界计算距目标日期的整数天数,是生效倒计时的核心计算。",
-      "tags": [
-        "utility",
-        "date",
-        "countdown"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "function:frontend/src/features/feed/layouts/geo/shared.ts:cdTone",
-      "type": "function",
-      "name": "cdTone",
-      "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
-      "lineRange": [
-        89,
-        91
-      ],
-      "summary": "按剩余天数返回倒计时色档(TC-M4-04,临近生效色调升级)。",
-      "tags": [
-        "utility",
-        "color",
-        "countdown"
       ],
       "complexity": "simple"
     },
@@ -12896,22 +12718,6 @@
       "complexity": "simple"
     },
     {
-      "id": "file:frontend/src/index.css",
-      "type": "file",
-      "name": "index.css",
-      "filePath": "frontend/src/index.css",
-      "summary": "SPA 全局样式与设计令牌入口：Tailwind v4 @theme 定义方向 N 玻璃拟态色板（page/ink 主色、分类八色、surface/surface-strong 双白面令牌）、圆角与自定义 rail 断点，并声明 stack/desk/dark 三个 custom-variant（860px 移动档为 max-width 语义）与 num 表格数字等 utility。",
-      "tags": [
-        "styles",
-        "design-tokens",
-        "tailwind",
-        "theming",
-        "dark-mode"
-      ],
-      "complexity": "complex",
-      "languageNotes": "Tailwind v4 特性组合：@theme 令牌直出 CSS 变量；--breakpoint-* 原生只有 min-width 语义，「窄屏收窄」反向档必须 @custom-variant 显式声明 max-width；dark 变体走 :root[data-theme] 属性口径而非 prefers-color-scheme。"
-    },
-    {
       "id": "file:frontend/src/test/setup.ts",
       "type": "file",
       "name": "setup.ts",
@@ -13301,6 +13107,221 @@
         "hotfix回归"
       ],
       "complexity": "simple"
+    },
+    {
+      "id": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
+      "type": "file",
+      "name": "RegionPanels.tsx",
+      "filePath": "frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
+      "summary": "geo 布局分辖区面板（效果图 F .geo）：条目按 extra.region 经 groupOf 分桶到七分组——无选中时中国通栏、其余组走 desk 双列 CSS 瀑布流，选中分组只渲染该组（T3 接线：多码组客户端过滤，单码组由 API region 参数先行过滤）；面板头以 geoAccent 撞色徽章 + color-mix 同色淡染。",
+      "tags": [
+        "component",
+        "geo-layout",
+        "grouping",
+        "list"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "非 CN 组用 CSS columns 实现瀑布流：面板依序流入较短列、新增区域组零适配，break-inside-avoid 保证面板不跨列拆断。"
+    },
+    {
+      "id": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:PanelRow",
+      "type": "function",
+      "name": "PanelRow",
+      "filePath": "frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
+      "lineRange": [
+        13,
+        61
+      ],
+      "summary": "单条政策行组件：pcat 类别色点 + 时间戳、外链标题（openExternal 经系统浏览器打开）、StarButton 收藏与 ★重要度、级别/机关/文号行；施行日已到打绿色「施行」章、截止日在未来打红色「截止」章，已读条目整体降不透明度。",
+      "tags": [
+        "component",
+        "geo-layout",
+        "item-row"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:RegionPanels",
+      "type": "function",
+      "name": "RegionPanels",
+      "filePath": "frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
+      "lineRange": [
+        63,
+        128
+      ],
+      "summary": "主面板组件：groupOf + extraStr 把条目按分组键分桶；groupFilter 为空渲染全部非空组（CN 通栏 + 其余 desk:columns-2 瀑布流），选中分组时只渲染该组（T3 多码组客户端过滤，单码组由 API region 参数先行过滤），空组不渲染（空态由布局层提示）。",
+      "tags": [
+        "component",
+        "geo-layout",
+        "grouping"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "type": "file",
+      "name": "shared.ts",
+      "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
+      "summary": "geo 布局共享常量与纯函数（细化 §1.6）：七大辖区分组 GEO_GROUPS（单码组 key 即辖区码、多码组按 codes 归并，日韩归其他）、辖区中文表 REGION_CN 与类别简称表，以及 whyLabel、pcatColor（policy 六类 pcat 令牌）、extraStr 安全读取、geoAccent 七组撞色、groupOf 分组映射、mdDate/daysUntil/cdTone 倒计时工具——全部纯函数/常量，无副作用。",
+      "tags": [
+        "utility",
+        "geo-layout",
+        "constants",
+        "pure-function",
+        "shared"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:frontend/src/features/feed/layouts/geo/shared.ts:whyLabel",
+      "type": "function",
+      "name": "whyLabel",
+      "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
+      "lineRange": [
+        45,
+        47
+      ],
+      "summary": "why 标签：「辖区中文 + 类别简称」拼接，未打标辖区兜底「其他」，类别未命中简称表时回退原长名（TC-M4-05）。",
+      "tags": [
+        "utility",
+        "label",
+        "lookup"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:frontend/src/features/feed/layouts/geo/shared.ts:pcatColor",
+      "type": "function",
+      "name": "pcatColor",
+      "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
+      "lineRange": [
+        56,
+        58
+      ],
+      "summary": "policy 六类取色：返回对应 pcat CSS 令牌（勿混 format.ts 的 catColor——那是 AI 七类，坑 13），未知类别回 faint。",
+      "tags": [
+        "utility",
+        "color",
+        "lookup"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
+      "type": "function",
+      "name": "extraStr",
+      "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
+      "lineRange": [
+        61,
+        64
+      ],
+      "summary": "安全读取条目 extra 字段的字符串值：缺键/非字符串/空串一律返回 undefined 而非抛错（LLM 抽取子集可能缺键）。",
+      "tags": [
+        "utility",
+        "safe-access"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:frontend/src/features/feed/layouts/geo/shared.ts:geoAccent",
+      "type": "function",
+      "name": "geoAccent",
+      "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
+      "lineRange": [
+        67,
+        69
+      ],
+      "summary": "七分组撞色取值：返回 --geo-* CSS 变量（双主题板定义在 index.css），未知键兜底 --geo-ot；供面板徽章实色与头部 color-mix 淡染着色。",
+      "tags": [
+        "utility",
+        "color",
+        "geo-layout"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:frontend/src/features/feed/layouts/geo/shared.ts:groupOf",
+      "type": "function",
+      "name": "groupOf",
+      "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
+      "lineRange": [
+        72,
+        78
+      ],
+      "summary": "辖区码 → 分组映射：多码组按 codes.includes、单码组按 key 直配，未打标/未知码兜底 OTHER 组。",
+      "tags": [
+        "utility",
+        "mapping",
+        "geo-layout"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:frontend/src/features/feed/layouts/geo/shared.ts:mdDate",
+      "type": "function",
+      "name": "mdDate",
+      "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
+      "lineRange": [
+        81,
+        83
+      ],
+      "summary": "ISO 日期(时间)串截取为 MM-DD 短格式（面板/徽标展示口径）。",
+      "tags": [
+        "utility",
+        "date",
+        "formatting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:frontend/src/features/feed/layouts/geo/shared.ts:daysUntil",
+      "type": "function",
+      "name": "daysUntil",
+      "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
+      "lineRange": [
+        86,
+        91
+      ],
+      "summary": "距今天数：naive ISO 日期按本地解释，墙钟年月日经 Date.UTC 对齐后取整差值，是施行/截止章判定与倒计时的核心计算。",
+      "tags": [
+        "utility",
+        "date",
+        "countdown"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:frontend/src/features/feed/layouts/geo/shared.ts:cdTone",
+      "type": "function",
+      "name": "cdTone",
+      "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
+      "lineRange": [
+        94,
+        96
+      ],
+      "summary": "倒计时色档：≤7 天 hot 红 / ≤14 天 soon 黄 / 其余 calm 灰，过期负值归红（TC-M4-04）。",
+      "tags": [
+        "utility",
+        "color",
+        "countdown"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:frontend/src/index.css",
+      "type": "file",
+      "name": "index.css",
+      "filePath": "frontend/src/index.css",
+      "summary": "SPA 全局样式与设计令牌入口：Tailwind v4 @theme 定义方向 N 玻璃拟态色板（page/ink 语义色、AI 七类 cat-* 色、surface/surface-strong 双白面令牌、rail 断点），:root 直出 policy 六类 pcat 色、geo 状态色（danger/warn/go/hot 及 soft 底）与 geo 七分组撞色 --geo-*；stack/desk/dark 三个 custom-variant（860px 分界），另含 glass/grad/num utility、四角光晕 body 背景、日报 .digest-md 排版、搜索展开动画与移动档玻璃减负，暗色主题整套走 :root[data-theme=\"dark\"] 令牌覆盖。",
+      "tags": [
+        "styles",
+        "design-tokens",
+        "tailwind",
+        "theming",
+        "dark-mode"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Tailwind v4 特性组合：@theme 令牌直出 CSS 变量；--breakpoint-* 原生只有 min-width 语义，「窄屏收窄」反向档必须 @custom-variant 显式声明（stack=max-width、desk=min-width）；dark 变体走 :root[data-theme] 属性口径而非 prefers-color-scheme；pcat/geo 等无 utility 消费的色板不入 @theme，普通 :root 直出以免 tree-shake 悬念。"
     }
   ],
   "edges": [
@@ -17170,20 +17191,6 @@
     },
     {
       "source": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
-      "target": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
-      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
       "target": "file:frontend/src/features/feed/layouts/index.ts",
       "type": "imports",
       "direction": "forward",
@@ -17253,20 +17260,6 @@
       "weight": 0.8
     },
     {
-      "source": "function:frontend/src/features/feed/layouts/GeoActionLayout.tsx:GeoActionLayout",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:groupOf",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/GeoActionLayout.tsx:GeoActionLayout",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:daysUntil",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
       "source": "file:frontend/src/features/feed/layouts/geo/ActionTiles.tsx",
       "target": "function:frontend/src/features/feed/layouts/geo/ActionTiles.tsx:Tile",
       "type": "contains",
@@ -17289,13 +17282,6 @@
     },
     {
       "source": "file:frontend/src/features/feed/layouts/geo/CatChips.tsx",
-      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/CatChips.tsx",
       "target": "function:frontend/src/features/feed/layouts/geo/CatChips.tsx:CatChips",
       "type": "contains",
       "direction": "forward",
@@ -17309,13 +17295,6 @@
       "weight": 0.8
     },
     {
-      "source": "function:frontend/src/features/feed/layouts/geo/CatChips.tsx:CatChips",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:pcatColor",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
       "source": "file:frontend/src/features/feed/layouts/geo/CountdownBlock.tsx",
       "target": "file:frontend/src/api/client.ts",
       "type": "imports",
@@ -17325,13 +17304,6 @@
     {
       "source": "file:frontend/src/features/feed/layouts/geo/CountdownBlock.tsx",
       "target": "file:frontend/src/api/types.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/CountdownBlock.tsx",
-      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
@@ -17374,20 +17346,6 @@
     {
       "source": "function:frontend/src/features/feed/layouts/geo/CountdownBlock.tsx:useDeadlineItems",
       "target": "function:frontend/src/api/client.ts:apiFetch",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/CountdownBlock.tsx:useDeadlineItems",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/CountdownBlock.tsx:useDeadlineItems",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:daysUntil",
       "type": "calls",
       "direction": "forward",
       "weight": 0.8
@@ -17512,69 +17470,6 @@
       "weight": 1
     },
     {
-      "source": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:PanelRow",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:RegionPanels",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:whyLabel",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:pcatColor",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:groupOf",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:mdDate",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:daysUntil",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:cdTone",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
       "source": "file:frontend/src/features/feed/layouts/index.test.tsx",
       "target": "function:frontend/src/features/feed/layouts/index.test.tsx:renderFeed",
       "type": "contains",
@@ -17666,62 +17561,6 @@
       "weight": 0.8
     },
     {
-      "source": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:RegionPanels",
-      "type": "exports",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:whyLabel",
-      "type": "exports",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:pcatColor",
-      "type": "exports",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
-      "type": "exports",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:groupOf",
-      "type": "exports",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:mdDate",
-      "type": "exports",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:daysUntil",
-      "type": "exports",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:cdTone",
-      "type": "exports",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
       "source": "file:frontend/src/features/feed/layouts/index.ts",
       "target": "function:frontend/src/features/feed/layouts/index.ts:resolveLayout",
       "type": "exports",
@@ -17750,20 +17589,6 @@
       "weight": 0.8
     },
     {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "target": "file:frontend/src/api/types.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "target": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
       "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
       "target": "file:frontend/src/api/client.ts",
       "type": "imports",
@@ -17779,13 +17604,6 @@
     },
     {
       "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
       "target": "file:frontend/src/features/feed/useItemActions.ts",
       "type": "imports",
       "direction": "forward",
@@ -17806,13 +17624,6 @@
       "weight": 0.7
     },
     {
-      "source": "file:frontend/src/features/feed/layouts/geo/HotStrip.tsx",
-      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
       "source": "file:frontend/src/features/feed/layouts/geo/LedeHeader.tsx",
       "target": "file:frontend/src/api/types.ts",
       "type": "imports",
@@ -17820,63 +17631,7 @@
       "weight": 0.7
     },
     {
-      "source": "file:frontend/src/features/feed/layouts/geo/LedeHeader.tsx",
-      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
       "source": "file:frontend/src/features/feed/layouts/geo/RegionBar.tsx",
-      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/RegionBar.tsx",
-      "target": "file:frontend/src/lib/filters.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
-      "target": "file:frontend/src/api/types.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
-      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
-      "target": "file:frontend/src/features/feed/useItemActions.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
-      "target": "file:frontend/src/features/personal/StarButton.tsx",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
-      "target": "file:frontend/src/lib/format.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
       "target": "file:frontend/src/lib/filters.ts",
       "type": "imports",
       "direction": "forward",
@@ -18059,111 +17814,6 @@
     },
     {
       "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
-      "target": "function:frontend/src/lib/format.ts:formatTime",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:whyLabel",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:mdDate",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:daysUntil",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:regionHint",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/LedeHeader.tsx:LedeHeader",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:mdDate",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:RegionPanels",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:groupOf",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:RegionPanels",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:PanelRow",
-      "target": "function:frontend/src/features/feed/useItemActions.ts:useItemActions",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:PanelRow",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:PanelRow",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:daysUntil",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:PanelRow",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:pcatColor",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:PanelRow",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:mdDate",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:PanelRow",
       "target": "function:frontend/src/lib/format.ts:formatTime",
       "type": "calls",
       "direction": "forward",
@@ -22042,13 +21692,6 @@
     },
     {
       "source": "file:frontend/src/main.tsx",
-      "target": "file:frontend/src/index.css",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:frontend/src/main.tsx",
       "target": "file:frontend/src/lib/theme.ts",
       "type": "imports",
       "direction": "forward",
@@ -23721,13 +23364,6 @@
       "weight": 0.6
     },
     {
-      "source": "file:frontend/src/main.tsx",
-      "target": "file:frontend/src/index.css",
-      "type": "depends_on",
-      "direction": "forward",
-      "weight": 0.6
-    },
-    {
       "source": "file:inforadar/wsgi.py",
       "target": "file:config/settings/__init__.py",
       "type": "depends_on",
@@ -23915,6 +23551,345 @@
       "type": "related",
       "direction": "forward",
       "weight": 0.5
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:PanelRow",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:RegionPanels",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:RegionPanels",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:whyLabel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:pcatColor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:geoAccent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:groupOf",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:mdDate",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:daysUntil",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:cdTone",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:whyLabel",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:pcatColor",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:geoAccent",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:groupOf",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:mdDate",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:daysUntil",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:cdTone",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:PanelRow",
+      "target": "function:frontend/src/features/feed/useItemActions.ts:useItemActions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:PanelRow",
+      "target": "function:frontend/src/lib/format.ts:formatTime",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:PanelRow",
+      "target": "function:frontend/src/features/personal/StarButton.tsx:StarButton",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:PanelRow",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:PanelRow",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:daysUntil",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:PanelRow",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:mdDate",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:PanelRow",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:pcatColor",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:RegionPanels",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:groupOf",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:RegionPanels",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:geoAccent",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:RegionPanels",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
+      "target": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
+      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/CatChips.tsx",
+      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/CountdownBlock.tsx",
+      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/HotStrip.tsx",
+      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/LedeHeader.tsx",
+      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/RegionBar.tsx",
+      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/main.tsx",
+      "target": "file:frontend/src/index.css",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "target": "file:frontend/src/api/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "target": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
+      "target": "file:frontend/src/api/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
+      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
+      "target": "file:frontend/src/features/feed/useItemActions.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
+      "target": "file:frontend/src/features/personal/StarButton.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
+      "target": "file:frontend/src/lib/format.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "file:frontend/src/lib/filters.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
     }
   ],
   "layers": [

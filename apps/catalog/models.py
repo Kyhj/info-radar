@@ -214,9 +214,11 @@ class Item(models.Model):
         verbose_name="实施日期",
         help_text="extra.effective_date 的生成列（ISO 日期）；order=effective_date 排序键")
 
-    # M3 辖区码枚举（Q9 定稿，policy schema.yaml options 与此镜像——加国家两处同步改）
-    REGIONS = ("CN", "US", "EU", "RW", "ET", "KE", "ZA", "NG", "VN", "TH", "ID", "MY",
-               "SA", "AE", "AR", "BR", "KZ", "PK", "RU", "IN", "INT", "JP", "KR", "OTHER")
+    # M3 辖区码枚举(Q9 定稿;2026-11-13 owner 重定:新增 GB/MX/AU,policy schema.yaml
+    # options 与此镜像——加国家两处同步改)
+    REGIONS = ("CN", "US", "EU", "GB", "RW", "ET", "KE", "ZA", "NG", "VN", "TH", "ID", "MY",
+               "SA", "AE", "AR", "BR", "MX", "KZ", "PK", "RU", "IN", "INT", "JP", "KR", "AU",
+               "OTHER")
 
     class Meta:
         verbose_name = "条目"

@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "gitCommitHash": "137dffce985b13e8ba41a096604bbfc91133a953",
-  "generatedAt": "2026-11-12T02:43:50.830Z",
+  "gitCommitHash": "2b55be7186eeab769b9db802eecd47590d36771d",
+  "generatedAt": "2026-11-13T04:09:24.434Z",
   "files": {
     ".claude/launch.json": {
       "filePath": ".claude/launch.json",
@@ -8846,7 +8846,7 @@
     },
     "frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx": {
       "filePath": "frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "contentHash": "a5ac283f8a901816070449805709e3aa0eed1e630fff09e9ea1035c5e07f9fb8",
+      "contentHash": "6dc0cf323c3aebeadc30e5d5820e4112dbf11c84a94c91e61e5b1364c3c3341f",
       "functions": [
         {
           "name": "p2",
@@ -8957,7 +8957,7 @@
         }
       ],
       "exports": [],
-      "totalLines": 424,
+      "totalLines": 428,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/geo/GeoRail.tsx": {
@@ -9157,7 +9157,7 @@
     },
     "frontend/src/features/feed/layouts/geo/RegionPanels.tsx": {
       "filePath": "frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
-      "contentHash": "80b015d7d5d0c37644a4b3b54ee4962704e1d11841215e5bd4c6b8be319a73a3",
+      "contentHash": "e93dc05b0e8fb8531cb0b04fba6cba357d3e3040e6b559116f9b297b4b89e1ed",
       "functions": [
         {
           "name": "PanelRow",
@@ -9173,7 +9173,7 @@
             "{\r\n  items,\r\n  slug,\r\n  /** 选中的分组键：undefined=全部（渲染全部非空组）；选组=只渲染该组（T3 接线：\r\n   *  多码组客户端过滤=不渲染未选组；单码组由 API region 参数先行过滤） */\r\n  groupFilter,\r\n}"
           ],
           "exported": true,
-          "lineCount": 47
+          "lineCount": 66
         }
       ],
       "classes": [],
@@ -9207,22 +9207,29 @@
           "specifiers": [
             "daysUntil",
             "extraStr",
+            "geoAccent",
             "GEO_GROUPS",
             "groupOf",
             "mdDate",
             "pcatColor"
+          ]
+        },
+        {
+          "source": "./shared",
+          "specifiers": [
+            "GeoGroup"
           ]
         }
       ],
       "exports": [
         "RegionPanels"
       ],
-      "totalLines": 107,
+      "totalLines": 129,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/geo/shared.ts": {
       "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
-      "contentHash": "35deefa42bd6d46d83ecc3e8cbc94e34fa07c760e22e456ea52300850db604df",
+      "contentHash": "27aeb9f8ce0e7e2b6d7068200c5a13b6ca1556a67127ad27253b0d5af8c9c4f7",
       "functions": [
         {
           "name": "whyLabel",
@@ -9252,6 +9259,15 @@
           "returnType": "string | undefined",
           "exported": true,
           "lineCount": 4
+        },
+        {
+          "name": "geoAccent",
+          "params": [
+            "key"
+          ],
+          "returnType": "string",
+          "exported": true,
+          "lineCount": 3
         },
         {
           "name": "groupOf",
@@ -9306,12 +9322,13 @@
         "whyLabel",
         "pcatColor",
         "extraStr",
+        "geoAccent",
         "groupOf",
         "mdDate",
         "daysUntil",
         "cdTone"
       ],
-      "totalLines": 92,
+      "totalLines": 97,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/index.test.tsx": {
@@ -10101,12 +10118,12 @@
     },
     "frontend/src/index.css": {
       "filePath": "frontend/src/index.css",
-      "contentHash": "af4d69aa63a38db59486e65495c99e135e24de323644ca183de49265a64e4172",
+      "contentHash": "7a5770d3c0b794e139e27ee13de132438c06d53dff0ac8ab81d27d771a271d80",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 244,
+      "totalLines": 263,
       "hasStructuralAnalysis": false
     },
     "frontend/src/lib/filters.test.ts": {

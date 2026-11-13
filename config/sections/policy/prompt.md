@@ -55,10 +55,13 @@
 | 沙特 / 阿联酋 | SA / AE |
 | 阿根廷 / 巴西 / 哈萨克斯坦 / 巴基斯坦 / 俄罗斯 / 印度 | AR / BR / KZ / PK / RU / IN |
 | 日本（经产省 METI 等） / 韩国（KOTRA 等） | JP / KR |
+| 英国（HM Treasury / 英国商业贸易部 DBT 等） | GB |
+| 澳大利亚（DFAT / 澳外交部等） | AU |
+| 墨西哥政府（墨西哥经济部等） | MX |
 | 东盟 / WTO / RCEP 秘书处 / IMF 等国际组织 | INT |
 | 判定不了的跨国或地区性主体 | OTHER |
 
-完整枚举：`CN / US / EU / RW / ET / KE / ZA / NG / VN / TH / ID / MY / SA / AE / AR / BR / KZ / PK / RU / IN / INT / JP / KR / OTHER`
+完整枚举：`CN / US / EU / GB / RW / ET / KE / ZA / NG / VN / TH / ID / MY / SA / AE / AR / BR / MX / KZ / PK / RU / IN / INT / JP / KR / AU / OTHER`
 
 - `effective_date`（实施日期，date）：ISO 格式 `YYYY-MM-DD`
 - `deadline`（申报截止日期，datetime）：ISO 8601 格式

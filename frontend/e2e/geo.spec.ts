@@ -8,8 +8,9 @@ test("TC-M4-07 geo 布局上屏：简报头/辖区条/面板（结构锚）", as
   await expect(page.getByRole("heading", { name: /地缘雷达/ })).toBeVisible();
   const bar = page.getByRole("navigation", { name: "辖区筛选" });
   await expect(bar).toBeVisible();
-  // 七分组 chips + 全部（结构，不锁计数）
-  for (const name of ["全部", "中国", "美国", "欧盟", "非洲", "东南亚", "中东", "其他"]) {
+  // 11 分组 chips + 全部（2026-11-13 owner 重定；结构锚，不锁计数）
+  for (const name of ["全部", "中国", "美国", "欧洲", "日韩·澳", "东南亚", "南亚·印度",
+                      "中东·海湾", "俄罗斯·中亚", "拉美", "非洲", "全球·多边"]) {
     await expect(bar.getByRole("button", { name: new RegExp(`^${name}( \\d+)?$`) })).toBeVisible();
   }
   // 面板（中国）或空态提示——实况库打标率未满时不锁具体组

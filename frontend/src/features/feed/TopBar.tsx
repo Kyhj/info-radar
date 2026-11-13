@@ -3,8 +3,7 @@
  *  信源导航下线（配置面不暴露）；搜索收进 topbar——默认仅图标，点击或 Ctrl-K 展开（不占整行）。
  *  2026-10-21 owner：下滚后收缩为右对齐紧凑 pill——rail 档定宽与右栏今日概览同宽
  *  （M2 定案 #10 主题按钮加入后 300→336，右列同改），
- *  中屏收 fit-content；隐藏品牌文字；搜索展开期间不收缩（浮层需要整行）；
- *  移动档（<860）不收缩保持原样；width 300ms 过渡（fit-content 端靠 interpolate-size 渐进平滑）。
+ *  2026-11-13 owner 改判：桌面取消收缩、顶栏完整常驻；移动档（<860）下滚隐藏/上滑恢复。
  *  2026-10-23 M4：出海政策转真 tab（/s/policy），ghost 占位删除；移动档 nav 单行横滚。
  *  2026-10-26 v2.2 M2：跨境支付第三 tab（/s/payment）。 */
 import { useEffect, useRef, useState } from "react";
@@ -58,12 +57,19 @@ export function TopBar({
   const [phase, setPhase] = useState<"closed" | "open" | "closing">(() =>
     q ? "open" : "closed",
   );
-  /* 下滚收缩：滚过顶栏自身高度后收成紧凑 pill（rail 档 336px 与右栏今日概览同宽），回滚到顶恢复。
-     passive 监听 + 布尔 setState：高频滚动时同值更新被 React 跳过，无额外开销。 */
-  const [shrunk, setShrunk] = useState(false);
+  /* 移动档下滚隐藏/上滑恢复（2026-11-13 owner）：方向感知 + ±4px 防微抖；
+     回顶区（≤72px）必显示；桌面档无滚动行为。passive 监听 + 布尔 setState：
+     高频滚动时同值更新被 React 跳过，无额外开销。 */
+  const [mobileHidden, setMobileHidden] = useState(false);
   useEffect(() => {
-    const onScroll = () => setShrunk(window.scrollY > 72);
-    onScroll(); // 刷新恢复到页面中部/锚点跳转时也要正确收缩
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y <= 72) setMobileHidden(false);
+      else if (Math.abs(y - lastY) > 4) setMobileHidden(y > lastY);
+      lastY = y;
+    };
+    if (window.scrollY > 72) setMobileHidden(true); // 刷新恢复到页面中部即隐藏（无方向信息，默认藏）
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -111,43 +117,42 @@ export function TopBar({
       isActive ? "font-bold text-ink shadow-[0_1px_4px_rgba(31,45,80,.1)]" : ""
     }`;
 
-  /* 收缩态（owner 2026-10-21 补充：仅 ≥860 非移动档，移动端保持原样不收缩）：
-     中屏收成内容宽小胶囊；≥1120 定宽 336px 与右栏（今日概览）同宽对齐。
-     右对齐（ml-auto）：与右栏同侧、不遮左列正文。搜索展开期间不收缩（浮层需要整行）。
-     min-[53.75rem] = stack(<860) 的 min-width 反向口径，二者拼成完整 860 分界。
-     2026-10-29 单行约束：5 项内容实宽 ~397px > 336px，flex-wrap 会折双行（pill 82px 高）
-     压住右栏 sticky top-76 → 收缩态隐藏搜索按钮（Ctrl-K/回顶可达）+ gap 16→8、px 16→12，
-     余 logo/导航/主题/收藏 ≈323px 单行入列。 */
-  const docked = shrunk && phase === "closed";
-  const dockCls = docked
-    ? "min-[53.75rem]:ml-auto min-[53.75rem]:w-fit rail:w-[336px] min-[53.75rem]:gap-x-2 min-[53.75rem]:px-3"
-    : "";
+  /* 隐藏态仅移动档（stack:）生效：translate + opacity 滑出（-150% 覆盖 自身高度+top-3+mt-3）；
+     搜索展开期间不隐藏（浮层覆盖整行）。桌面档顶栏完整常驻、无任何收缩形态（2026-11-13）。 */
+  const navHidden = mobileHidden && phase === "closed";
 
   return (
     /* 移动档（原型 ≤860 口径）：flex-wrap 允许导航块换行、间距收紧，版块 tab 横滚不换行——
        否则 360px 下子项被压到 min-content，中文逐字竖排、顶栏塌成两三倍高。 */
-    <header className={`glass sticky top-3 z-40 mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 min-[53.75rem]:transition-[width] min-[53.75rem]:duration-300 min-[53.75rem]:ease-out stack:gap-x-2.5 stack:px-3 ${dockCls}`}>
+    <header className={`glass sticky top-3 z-40 mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 stack:gap-x-2.5 stack:px-3 stack:transition-[transform,opacity] stack:duration-300 stack:ease-out ${
+      navHidden ? "stack:pointer-events-none stack:-translate-y-[150%] stack:opacity-0" : ""
+    }`}>
       <NavLink to={`/s/${slug}`} aria-label="资讯雷达" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-lg font-extrabold">
-        <span
-          aria-hidden="true"
-          className="grad flex h-[30px] w-[30px] items-center justify-center rounded-[9px] shadow-[0_3px_10px_rgba(13,168,152,.35)]"
-        >
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-            <rect x="2" y="9" width="2.6" height="5" rx="0.6" fill="#fff" opacity=".55" />
-            <rect x="6.7" y="6" width="2.6" height="8" rx="0.6" fill="#fff" opacity=".8" />
-            <rect x="11.4" y="2" width="2.6" height="12" rx="0.6" fill="#fff" />
-          </svg>
-        </span>
-        <span className={docked ? "min-[53.75rem]:hidden" : undefined}>资讯雷达</span>
+        {/* logo 定稿 F·波纹定位(2026-11-13 owner,doc/prototypes/logo-20.html):实心点=信号源 +
+            满圆第一道波 + 断口圆扩散中,断口精确落在右上 45° 对角线(严格镜像);
+            渐变终点暗色走 .logo-grad-end 主题化(同 .grad 暗色对)。 */}
+        <svg aria-hidden="true" className="h-[30px] w-[30px] shrink-0" viewBox="0 0 32 32" fill="none">
+          <defs>
+            <linearGradient id="logo-grad" x1="6" y1="26" x2="26" y2="6" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#0da898" />
+              <stop offset="1" className="logo-grad-end" />
+            </linearGradient>
+          </defs>
+          <circle cx="16" cy="16" r="3.1" fill="url(#logo-grad)" />
+          <circle cx="16" cy="16" r="7.6" stroke="url(#logo-grad)" strokeWidth="2.2" />
+          <circle
+            cx="16" cy="16" r="12.4" stroke="url(#logo-grad)" strokeWidth="2.2"
+            pathLength={100} strokeDasharray="84 16" transform="rotate(343.8 16 16)"
+          />
+        </svg>
+        <span>资讯雷达</span>
       </NavLink>
       {onSearch && phase === "closed" && (
         <button
           type="button"
           aria-label="搜索"
           title="搜索（Ctrl K）"
-          className={`shrink-0 rounded-[10px] p-1.5 text-sub hover:bg-surface/40 hover:text-ink stack:p-2 ${
-            docked ? "min-[53.75rem]:hidden" : ""
-          }`}
+          className="shrink-0 rounded-[10px] p-1.5 text-sub hover:bg-surface/40 hover:text-ink stack:p-2"
           onClick={openNow}
         >
           <MagnifierIcon />
@@ -202,7 +207,7 @@ export function TopBar({
           跨境支付
         </NavLink>
       </nav>
-      {/* 主题切换（M2 定案 #10：收藏 pill 左侧、docked 收缩态仍可见 → 定宽 300→336） */}
+      {/* 主题切换（M2 定案 #10：收藏 pill 左侧） */}
       <button
         type="button"
         aria-label="切换主题"

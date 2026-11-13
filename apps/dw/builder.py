@@ -197,17 +197,19 @@ def _build_dim_date() -> None:
 # 手工同源：frontend/src/features/feed/layouts/geo/shared.ts REGION_CN（定案 #20）——
 # 改任一处必同步另一处；REGIONS 加码时此处缺键会 KeyError（响亮失败，不留静默 NULL）。
 REGION_NAME_CN = {
-    "CN": "国内", "US": "美国", "EU": "欧盟", "RW": "卢旺达", "ET": "埃塞俄比亚",
+    "CN": "国内", "US": "美国", "EU": "欧盟", "GB": "英国", "RW": "卢旺达", "ET": "埃塞俄比亚",
     "KE": "肯尼亚", "ZA": "南非", "NG": "尼日利亚", "VN": "越南", "TH": "泰国",
     "ID": "印尼", "MY": "马来西亚", "SA": "沙特", "AE": "阿联酋", "AR": "阿根廷",
-    "BR": "巴西", "KZ": "哈萨克斯坦", "PK": "巴基斯坦", "RU": "俄罗斯", "IN": "印度",
-    "INT": "国际组织", "JP": "日本", "KR": "韩国", "OTHER": "其他",
+    "BR": "巴西", "MX": "墨西哥", "KZ": "哈萨克斯坦", "PK": "巴基斯坦", "RU": "俄罗斯",
+    "IN": "印度", "INT": "国际组织", "JP": "日本", "KR": "韩国", "AU": "澳大利亚",
+    "OTHER": "其他",
 }
 
 
 def _build_dim_region() -> None:
     """dim.region 码表（细化 §4.2/定案 #20）：region=Item.REGIONS（import 不复制）；
-    geo_group=REGION_GROUP_CODES 反查（单码组 CN/US/EU 不在码表 → 自身）；24 行全量重建。"""
+    geo_group=REGION_GROUP_CODES 反查（单码组 CN/US 不在码表 → 自身；EU 为组键收编 GB）；
+    全量重建（行数=REGIONS 长度）。"""
     rev = {code: group for group, codes in REGION_GROUP_CODES.items() for code in codes}
     tbl = f"`{dw_names()['dim']}`.`region`"
     now = _now_utc()

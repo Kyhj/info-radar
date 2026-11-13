@@ -5,10 +5,10 @@
 
 export type TimeWindow = "24" | "72" | "168" | "all";
 
-/** geo 布局辖区分组键（v2.3 M4，细化 §1.6 七分组 + 全部=无参）。
- *  hotfix 2026-10-30：组键（AF/SEA/ME/OTHER）后端已直认（api.py REGION_GROUP_CODES
- *  展开成 region__in），单/多码组统一直传 API。 */
-export const REGION_GROUPS = ["CN", "US", "EU", "AF", "SEA", "ME", "OTHER"] as const;
+/** geo 布局辖区分组键（2026-11-13 owner 重定 11 组 + 全部=无参）。
+ *  组键（EU/PAC/SEA/SAS/ME/EA/LAM/AF/GLB）后端直认（api.py REGION_GROUP_CODES
+ * 展开成 region__in），单/多码组统一直传 API。 */
+export const REGION_GROUPS = ["CN", "US", "EU", "PAC", "SEA", "SAS", "ME", "EA", "LAM", "AF", "GLB"] as const;
 export type RegionGroup = (typeof REGION_GROUPS)[number];
 
 export interface Filters {

@@ -388,18 +388,19 @@ class TestDimDate:
 
 
 class TestDimRegion:
-    def test_rowset_24_and_geo_groups(self, env):
-        """24 行=Item.REGIONS；geo_group=REGION_GROUP_CODES 反查（CN/US/EU 不在码表=自身，
-        值域恰=码表键集∪单码组）；name_cn 手工同源前端 REGION_CN（抽样锚）。"""
+    def test_rowset_full_and_geo_groups(self, env):
+        """行数=Item.REGIONS（2026-11-13 加 GB/MX/AU 后 27）；geo_group=REGION_GROUP_CODES
+        反查（CN/US 不在码表=自身，EU 为组键收编 GB；值域恰=码表键集∪单码组）；
+        name_cn 手工同源前端 REGION_CN（抽样锚）。"""
         run(dt=DW_LIVE_DATE, stage="dim")
         rows = q("SELECT * FROM {dim}.region ORDER BY region_code")
-        assert len(rows) == 24
+        assert len(rows) == len(Item.REGIONS)
         assert {r["region_code"] for r in rows} == set(Item.REGIONS)
         rev = {c: g for g, codes in REGION_GROUP_CODES.items() for c in codes}
         by = {r["region_code"]: r for r in rows}
         for code, r in by.items():
             assert r["geo_group"] == rev.get(code, code)
-        assert {r["geo_group"] for r in rows} == set(REGION_GROUP_CODES) | {"CN", "US", "EU"}
+        assert {r["geo_group"] for r in rows} == set(REGION_GROUP_CODES) | {"CN", "US"}
         assert (by["CN"]["geo_group"], by["US"]["geo_group"], by["EU"]["geo_group"]) == (
             "CN", "US", "EU")
         assert by["CN"]["name_cn"] == "国内"

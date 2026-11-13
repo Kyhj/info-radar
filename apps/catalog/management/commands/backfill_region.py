@@ -40,6 +40,9 @@ RULES: list[tuple[str, str]] = [
     (r"印度(?!尼西)|India", "IN"),
     (r"日本|Japan|経済産業省|METI", "JP"),
     (r"韩国|Korea|KOTRA", "KR"),
+    (r"英国|Britain|HM Treasury|OFSI|英国商业贸易", "GB"),
+    (r"澳大利亚|Australia|DFAT", "AU"),
+    (r"墨西哥|Mexico", "MX"),
     (r"gov\.cn|中国|国务院|商务部|海关总署|税务总局|发展改革委|工信部|财政部|人民银行|证监会",
      "CN"),
 ]

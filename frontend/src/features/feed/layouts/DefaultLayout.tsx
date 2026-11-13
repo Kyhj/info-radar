@@ -44,7 +44,7 @@ export function DefaultLayout({ slug, filters, onChange }: LayoutProps) {
       />
       {/* 统计条收进主列（owner 2026-10-20）：全宽时瓦片 4 右缘与右栏左缘形成三条近乎
           重合又不共线的竖线；入主列后主列全部元素共边、右栏独立成列。
-          右列 336 与 TopBar 收缩态 pill 同宽（M2 定案 #10 主题按钮加入后 300→336）。 */}
+          右列 336 定宽（M2 定案 #10；2026-11-13 TopBar 取消收缩后为独立口径）。 */}
       <div className="mt-4 grid items-start gap-4 rail:grid-cols-[minmax(0,1fr)_336px]">
         <main className="flex min-w-0 flex-col gap-3.5">
           <StatStrip slug={slug} />
