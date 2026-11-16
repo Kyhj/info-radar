@@ -29,8 +29,8 @@
       "Docker",
       "Docker Compose"
     ],
-    "analyzedAt": "2026-11-13T16:02:09.964Z",
-    "gitCommitHash": "fd5600542c6134da48d99f3c4a6d697483c9a887"
+    "analyzedAt": "2026-11-16T03:27:14.820Z",
+    "gitCommitHash": "710293b26cfdc46f4d5a7305cb1328bbfed6a8bf"
   },
   "nodes": [
     {
@@ -13285,22 +13285,6 @@
       "languageNotes": "favicon 双 link 顺序有讲究：PNG 在前兜底（国产壳浏览器 SVG favicon 支持不稳），SVG 在后被新内核优先取用；ICP 页脚刻意留在静态壳，SPA 内部不重复渲染。"
     },
     {
-      "id": "document:doc/hotfix/hotfix-20261113-极小修改.md",
-      "type": "document",
-      "name": "hotfix-20261113-极小修改.md",
-      "filePath": "doc/hotfix/hotfix-20261113-极小修改.md",
-      "summary": "hotfix-20261113 热修文档：owner「极小修改」四点 + 审查追加两项——logo 定稿 F·波纹（TopBar 30px 内联 SVG + favicon 双 link 与确定性光栅化）、导航双端方向感知、今日必读紧凑化、辖区面板可收起（RegionPanels 以 key={groupFilter} 挂载重置展开态）；并重定辖区体系为 11 组 27 码（region=EU 扩为欧盟+英国的组键语义变化），附存量打标 runbook 与验证结论。",
-      "tags": [
-        "documentation",
-        "hotfix",
-        "region-grouping",
-        "runbook",
-        "favicon"
-      ],
-      "complexity": "moderate",
-      "languageNotes": "辖区同步面七处清单（models 枚举/schema.yaml options/prompt.md 锚点表/backfill 规则/dw REGION_NAME_CN/api 组展开/前端 GEO_GROUPS）是本次辖区改动的全量影响面；X-API-Key 冻结契约组不走组展开，不受语义变化影响。"
-    },
-    {
       "id": "file:frontend/src/index.css",
       "type": "file",
       "name": "index.css",
@@ -13482,6 +13466,21 @@
         "test",
         "time-window",
         "regression"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:doc/hotfix/hotfix-20261113-极小修改.md",
+      "type": "document",
+      "name": "hotfix-20261113-极小修改.md",
+      "filePath": "doc/hotfix/hotfix-20261113-极小修改.md",
+      "summary": "hotfix-20261113 热修文档:owner「极小修改」四点 + 审查追加两项,覆盖 logo/favicon 定稿、导航双端下滚行为、今日必读紧凑化与辖区面板可收起;并重定辖区体系为 11 组 27 码(region=EU 由仅欧盟扩为欧盟+英国的组键语义变化)。附存量打标 runbook 与 dev/prod 双端实跑记录——prod 随 fd56005 上线发布,摘 OTHER 43 条后真跑写入 65 条,可见分组达 8 个,dim_region 待 dw_build 重建 27 行;验证 vitest/pytest 全量绿。",
+      "tags": [
+        "documentation",
+        "hotfix",
+        "ui-changes",
+        "region-system",
+        "runbook"
       ],
       "complexity": "simple"
     }
@@ -21356,41 +21355,6 @@
       "weight": 0.6
     },
     {
-      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
-      "target": "file:frontend/index.html",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
-      "target": "file:frontend/src/index.css",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
-      "target": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
-      "target": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
-      "target": "file:doc/prototypes/logo-20.html",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
       "source": "file:tests/test_ui_items_ext.py",
       "target": "function:tests/test_ui_items_ext.py:test_extra_returned_as_stored",
       "type": "contains",
@@ -24506,6 +24470,48 @@
       "direction": "forward",
       "weight": 0.7,
       "recoveredFromImportMap": true
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
+      "target": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
+      "target": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
+      "target": "file:frontend/src/features/feed/layouts/geo/RegionBar.tsx",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
+      "target": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
+      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
+      "target": "document:doc/hotfix/hotfix-20261030-policy地区筛选.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
     }
   ],
   "layers": [

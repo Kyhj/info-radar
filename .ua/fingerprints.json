@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "gitCommitHash": "fd5600542c6134da48d99f3c4a6d697483c9a887",
-  "generatedAt": "2026-11-13T16:02:10.672Z",
+  "gitCommitHash": "710293b26cfdc46f4d5a7305cb1328bbfed6a8bf",
+  "generatedAt": "2026-11-16T03:27:14.939Z",
   "files": {
     ".claude/launch.json": {
       "filePath": ".claude/launch.json",
@@ -18351,12 +18351,12 @@
     },
     "doc/hotfix/hotfix-20261113-极小修改.md": {
       "filePath": "doc/hotfix/hotfix-20261113-极小修改.md",
-      "contentHash": "0abfa995252e94e25bc4f357cc4f54506301d488345622200df6fd63efbd79a7",
+      "contentHash": "b389d18011c98505b72127e7d6cf9927e7d444e978420ad9d34b6b6e057e3e7a",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 43,
+      "totalLines": 45,
       "hasStructuralAnalysis": false
     },
     "doc/prototypes/logo-20.html": {

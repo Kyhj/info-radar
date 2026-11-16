@@ -3,7 +3,8 @@
  *  颜色一律走 M2 令牌 + pcat/geo 状态令牌（双主题直出，无布局内硬编码色）。
  *  region 分组键 → API：单/多码组统一直传 region=<组键>（hotfix 2026-10-30：后端
  *  REGION_GROUP_CODES 展开成 region__in，items/counts 服务端联动过滤）；主列表缺省
- *  h=168 近 7 天与辖区 chips（region_stats 近 7 天）同窗 + page_size=100 取满分组量。 */
+ *  h=168 近 7 天与辖区 chips（region_stats 近 7 天）同窗；page_size=100 单页 + 超量补拉
+ *  剩余页（2026-11-16：单页截断曾致低热度组面板缺失）。 */
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../../../api/client";
 import type { Counts, ItemsPage, SourceRef, Stats } from "../../../api/types";
@@ -24,11 +25,23 @@ import { daysUntil, groupOf } from "./geo/shared";
 export function GeoActionLayout({ slug, filters, onChange }: LayoutProps) {
   // page 不透传：geo 无 Pager（页码恒 1），陈旧 page 参数不应截取列表（review-5）。
   // 缺省 h=168（近 7 天）与辖区 chips 同窗——旧缺省 24h 曾致「中东 1」选中即空态
-  // （doc/hotfix/hotfix-20261030-policy地区筛选.md）；page_size=100 取满单组一周量。
+  // （doc/hotfix/hotfix-20261030-policy地区筛选.md）；page_size=100 单页 + 补拉剩余页。
   const itemsFilters = { ...filters, h: filters.h ?? "168", page: undefined, page_size: 100 };
   const itemsQ = useQuery({
     queryKey: ["items", slug, itemsFilters],
-    queryFn: () => apiFetch<ItemsPage>(`/api/ui/${slug}/items${toQuery(itemsFilters)}`),
+    queryFn: async () => {
+      const url = (page?: number) =>
+        `/api/ui/${slug}/items${toQuery(page ? { ...itemsFilters, page } : itemsFilters)}`;
+      const first = await apiFetch<ItemsPage>(url());
+      // 热度序单页截断会丢低热度组面板（2026-11-16：全部视图日韩·澳缺块、chip 却有 1）——
+      // 按响应 total/page_size 补拉剩余页后拼接。
+      // ponytail: >10 页（千条，h=all 极端量级）不再补拉、仍可能缺组——量级上来换每组 top-N 端点
+      const pages = Math.min(Math.ceil(first.total / (first.page_size || 1)), 10);
+      if (pages <= 1) return first;
+      const rest = await Promise.all(
+        Array.from({ length: pages - 1 }, (_, i) => apiFetch<ItemsPage>(url(i + 2))));
+      return { ...first, items: [...first.items, ...rest.flatMap((r) => r.items)] };
+    },
     enabled: !filters.q,
   });
   const sourcesQ = useQuery({

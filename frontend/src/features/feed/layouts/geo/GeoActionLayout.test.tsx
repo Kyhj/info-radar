@@ -368,6 +368,38 @@ describe("TC-M4-03/06 region 筛选接线（B15）", () => {
     expect(mainUrl).toContain("page_size=100");
   });
 
+  it("全部模式补拉剩余页：total 超单页时低热度组不被热度序截断（2026-11-16 日韩·澳缺面板回归锚）", async () => {
+    vi.mocked(apiFetch).mockImplementation(((p: unknown) => {
+      const url = String(p);
+      if (url.includes("/me")) return Promise.resolve({ authenticated: false });
+      if (url.includes("/stats")) return Promise.resolve(stats);
+      if (url.includes("/overview")) return Promise.resolve(overview);
+      if (url.includes("/sources")) return Promise.resolve(sources);
+      if (url.includes("/counts")) return Promise.resolve(counts);
+      if (url.includes("order=deadline")) return Promise.resolve({ total: 0, page: 1, page_size: 8, items: [] });
+      if (url.includes("order=effective_date")) return Promise.resolve({ total: 0, page: 1, page_size: 100, items: [] });
+      if (url.includes("min_importance=5")) return Promise.resolve({ total: mustItems.length, page: 1, page_size: 4, items: mustItems });
+      if (url.includes("/items")) {
+        // 第 1 页只有中国 2 条，日韩·澳的 1 条在第 2 页（prod 实况：PAC 条目热度序 >100）
+        if (url.includes("page=2")) return Promise.resolve({ total: 3, page: 2, page_size: 2, items: [jpItem] });
+        return Promise.resolve({ total: 3, page: 1, page_size: 2, items: mainItems.slice(0, 2) });
+      }
+      return Promise.reject(new Error(`unexpected ${url}`));
+    }) as typeof apiFetch);
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter>
+          <GeoActionLayout slug="policy" filters={{}} onChange={() => {}} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByRole("heading", { name: "日韩·澳" })).toBeInTheDocument();
+    const mainUrls = vi.mocked(apiFetch).mock.calls
+      .map((c) => String(c[0]))
+      .filter((u) => u.includes("/items") && !u.includes("order="));
+    expect(mainUrls.some((u) => u.includes("page=2"))).toBe(true);
+  });
+
   it("筛选浮层时间窗 seg 四档：缺省近 7 天选中（geo 缺省口径）", async () => {
     mockApi();
     render(
