@@ -1,16 +1,16 @@
 {
   "version": "1.0.0",
-  "gitCommitHash": "710293b26cfdc46f4d5a7305cb1328bbfed6a8bf",
-  "generatedAt": "2026-11-16T03:27:14.939Z",
+  "gitCommitHash": "529e65e3cb942d2bf4de423a34e53238f32a7be1",
+  "generatedAt": "2026-11-16T04:19:11.953Z",
   "files": {
     ".claude/launch.json": {
       "filePath": ".claude/launch.json",
-      "contentHash": "0cf1ab9d5f2e8adc7a7c7d0340ca07a27a2091163984f8eab48c33110f4c97c4",
+      "contentHash": "1ba534719517abbaa353e8112400b7d45a7c71d2f38879d8c9707e3c7d654cd5",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 18,
+      "totalLines": 22,
       "hasStructuralAnalysis": false
     },
     ".claude/proto-server.js": {
@@ -8550,7 +8550,7 @@
     },
     "frontend/src/features/feed/layouts/GeoActionLayout.tsx": {
       "filePath": "frontend/src/features/feed/layouts/GeoActionLayout.tsx",
-      "contentHash": "8862a7af3dfa2338c95ec23768bfb49a62ae318d777c793bf9f46f262e4ff212",
+      "contentHash": "7690464f21f7112613d11c004028a05c00270fbbd6d7b2b3ad07c1df8b8b9d36",
       "functions": [
         {
           "name": "GeoActionLayout",
@@ -8558,7 +8558,7 @@
             "{ slug, filters, onChange }"
           ],
           "exported": true,
-          "lineCount": 109
+          "lineCount": 121
         }
       ],
       "classes": [],
@@ -8671,7 +8671,7 @@
       "exports": [
         "GeoActionLayout"
       ],
-      "totalLines": 133,
+      "totalLines": 146,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/geo/ActionTiles.tsx": {
@@ -8846,7 +8846,7 @@
     },
     "frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx": {
       "filePath": "frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "contentHash": "019a47847ccb0465de1fce004617c57d490192b735e66c29b7133fccaade5b06",
+      "contentHash": "1d5f6be0387d7a38cff767bf9cb200ee2ae362e021b1dac168b05ffbe2986e63",
       "functions": [
         {
           "name": "p2",
@@ -8969,7 +8969,7 @@
         }
       ],
       "exports": [],
-      "totalLines": 460,
+      "totalLines": 492,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/geo/GeoRail.tsx": {
@@ -18367,6 +18367,16 @@
       "imports": [],
       "exports": [],
       "totalLines": 295,
+      "hasStructuralAnalysis": false
+    },
+    "doc/hotfix/hotfix-20261116-geo全部视图缺组.md": {
+      "filePath": "doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
+      "contentHash": "85064452205348aaa821e867c3364b3cfa025fa9bd62a050901144815fe30ae2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 25,
       "hasStructuralAnalysis": false
     }
   }

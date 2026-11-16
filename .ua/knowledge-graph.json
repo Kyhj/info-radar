@@ -29,8 +29,8 @@
       "Docker",
       "Docker Compose"
     ],
-    "analyzedAt": "2026-11-16T03:27:14.820Z",
-    "gitCommitHash": "710293b26cfdc46f4d5a7305cb1328bbfed6a8bf"
+    "analyzedAt": "2026-11-16T04:19:11.837Z",
+    "gitCommitHash": "529e65e3cb942d2bf4de423a34e53238f32a7be1"
   },
   "nodes": [
     {
@@ -11174,20 +11174,6 @@
       "complexity": "moderate"
     },
     {
-      "id": "config:.claude/launch.json",
-      "type": "config",
-      "name": "launch.json",
-      "filePath": ".claude/launch.json",
-      "summary": "Claude Code 桌面端预览服务器启动配置：dev 用 pnpm 启动 frontend Vite 开发服务器（5173），prototypes 用 Vite 直接托管 doc/prototypes 效果图目录（4179 严格端口）。",
-      "tags": [
-        "configuration",
-        "dev-server",
-        "preview",
-        "vite"
-      ],
-      "complexity": "simple"
-    },
-    {
       "id": "file:.claude/proto-server.js",
       "type": "file",
       "name": "proto-server.js",
@@ -13481,6 +13467,36 @@
         "ui-changes",
         "region-system",
         "runbook"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
+      "type": "document",
+      "name": "hotfix-20261116-geo全部视图缺组.md",
+      "filePath": "doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
+      "summary": "geo「全部」视图低热度组（日韩·澳）面板缺失的 hotfix 复盘：根因是主列表单页取数（h=168、page_size=100、页码恒 1）热度序截断，JP/KR 条目落在第 2 页致 PAC 组 0 条、RegionPanels 不渲染空组，与 hotfix-20261030「中东 1 空态」同类（列表与 chips 计数数据完备性不一致）；修复仅前端——GeoActionLayout queryFn 按 total/page_size 补拉剩余页拼接（≤10 页封顶，代码内 ponytail 标注升级路径）。含回归测试 GeoActionLayout.test.tsx「全部模式补拉剩余页」、chips 自然日窗 vs 列表滚动窗口径备注，及上线记录（随 c38c9a8 上线，回退锚 710293b）。",
+      "tags": [
+        "documentation",
+        "hotfix",
+        "geo",
+        "pagination",
+        "bug-fix"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.claude/launch.json",
+      "type": "config",
+      "name": "launch.json",
+      "filePath": ".claude/launch.json",
+      "summary": "Claude Code 预览服务器启动配置（.claude/launch.json），含三档：dev 用 pnpm 在 frontend 起 Vite 开发服务器（5173）、prototypes 用 Vite 直接托管 doc/prototypes 效果图目录（4179 严格端口）、kyin-prod 附加线上站点 https://kyin.site。",
+      "tags": [
+        "configuration",
+        "dev-server",
+        "preview",
+        "vite",
+        "tooling"
       ],
       "complexity": "simple"
     }
@@ -20557,13 +20573,6 @@
       "weight": 0.8
     },
     {
-      "source": "config:.claude/launch.json",
-      "target": "file:.claude/proto-server.js",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
       "source": "table:apps/dw/sql/schema.sql",
       "target": "file:apps/dw/apps.py",
       "type": "related",
@@ -21430,6 +21439,76 @@
       "type": "tested_by",
       "direction": "forward",
       "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
+      "target": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
+      "target": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
+      "target": "file:frontend/src/features/feed/layouts/geo/RegionBar.tsx",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
+      "target": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
+      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
+      "target": "document:doc/hotfix/hotfix-20261030-policy地区筛选.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
+      "target": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
+      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
+      "target": "document:doc/hotfix/hotfix-20261030-policy地区筛选.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:.claude/launch.json",
+      "target": "file:frontend/src/main.tsx",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
     },
     {
       "source": "file:apps/api/api.py",
@@ -24470,48 +24549,6 @@
       "direction": "forward",
       "weight": 0.7,
       "recoveredFromImportMap": true
-    },
-    {
-      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
-      "target": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
-      "target": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
-      "target": "file:frontend/src/features/feed/layouts/geo/RegionBar.tsx",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
-      "target": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
-      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
-      "target": "document:doc/hotfix/hotfix-20261030-policy地区筛选.md",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
     }
   ],
   "layers": [
@@ -24966,7 +25003,8 @@
         "document:doc/hotfix/hotfix-20261030-policy地区筛选.md",
         "document:PRODUCT.md",
         "file:doc/prototypes/logo-20.html",
-        "document:doc/hotfix/hotfix-20261113-极小修改.md"
+        "document:doc/hotfix/hotfix-20261113-极小修改.md",
+        "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md"
       ]
     }
   ],
