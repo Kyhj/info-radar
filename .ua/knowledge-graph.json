@@ -29,8 +29,8 @@
       "Docker",
       "Docker Compose"
     ],
-    "analyzedAt": "2026-11-16T04:37:53.763Z",
-    "gitCommitHash": "48a9bfb142ace4fe00b8da2cd0dfabde2a1ea39b"
+    "analyzedAt": "2026-11-16T04:58:12.965Z",
+    "gitCommitHash": "864eca58e4d3ec91554eab14b46c5cb35b325cd3"
   },
   "nodes": [
     {
@@ -4228,88 +4228,6 @@
         "component",
         "popover",
         "filters"
-      ],
-      "complexity": "moderate"
-    },
-    {
-      "id": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "type": "file",
-      "name": "GeoRail.tsx",
-      "filePath": "frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "summary": "geo 布局右侧栏:通过 useMustRead/useUpcomingEff 两个 React Query hook 聚合「必读」与「即将生效」清单,行内渲染 why 标签、辖区/文号、生效日期并提供外链打开与地区分布徽章。",
-      "tags": [
-        "component",
-        "geo-layout",
-        "react-query",
-        "hook"
-      ],
-      "complexity": "moderate"
-    },
-    {
-      "id": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useMustRead",
-      "type": "function",
-      "name": "useMustRead",
-      "filePath": "frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "lineRange": [
-        13,
-        18
-      ],
-      "summary": "查询版块必读条目的 hook(h=168 七天窗),返回条目数组。",
-      "tags": [
-        "hook",
-        "react-query",
-        "data-fetch"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
-      "type": "function",
-      "name": "useUpcomingEff",
-      "filePath": "frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "lineRange": [
-        20,
-        30
-      ],
-      "summary": "查询即将生效条目:从 items 提取 effective_date,过滤未来生效项并按剩余天数截取排序。",
-      "tags": [
-        "hook",
-        "react-query",
-        "filter"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:regionHint",
-      "type": "function",
-      "name": "regionHint",
-      "filePath": "frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "lineRange": [
-        33,
-        40
-      ],
-      "summary": "从条目 extra 统计各辖区条数,用 Map 聚合生成「地区中文 数量」的提示串。",
-      "tags": [
-        "utility",
-        "aggregate",
-        "geo-layout"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
-      "type": "function",
-      "name": "GeoRail",
-      "filePath": "frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "lineRange": [
-        42,
-        112
-      ],
-      "summary": "geo 右栏主组件:渲染必读清单与即将生效清单两组行,行内含 why 标签、辖区/文号/发布时间、倒计时天数与打开原文动作,底部附地区分布徽章。",
-      "tags": [
-        "component",
-        "geo-layout",
-        "list"
       ],
       "complexity": "moderate"
     },
@@ -13501,6 +13419,91 @@
       ],
       "complexity": "complex",
       "languageNotes": "Tailwind v4 口径:有 utility 消费的语义令牌入 @theme,pcat/geo 等仅 var() 引用的令牌直出 :root 免 tree-shake 悬念;暗色统一走 :root[data-theme=\"dark\"] 覆盖块而非逐点 dark: 类;stack/desk 用 @custom-variant 显式声明 max/min-width 断点(860px),不能依赖 --breakpoint-*(仅 min-width 语义)。"
+    },
+    {
+      "id": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "type": "file",
+      "name": "GeoRail.tsx",
+      "filePath": "frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "summary": "geo 版式右栏文件：今日必读（order=heat&min_importance=5 top4，why chip 自 2026-11-16 起按辖区组撞色 geoAccent(groupOf(region)) 着色，不再按类别风险红绿）、即将施行（effective_date 未来前 3，前端过滤）、Watch 辖区计数三段，≥1120 断点下 sticky 定位。",
+      "tags": [
+        "组件",
+        "侧边栏",
+        "geo-布局",
+        "react-query",
+        "数据获取"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "前端在 page_size=100 内自行过滤未来生效日期（源码 ponytail 注释标记上限：超 100 条带 effective_date 的未来项可能漏，届时需后端参数）；why chip 用 color-mix() 按辖区组撞色内联着色。"
+    },
+    {
+      "id": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useMustRead",
+      "type": "function",
+      "name": "useMustRead",
+      "filePath": "frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "lineRange": [
+        13,
+        18
+      ],
+      "summary": "必读数据 hook：react-query 请求 /api/ui/{slug}/items?order=heat&min_importance=5&page_size=4，取热度 ★5 条目前 4 条。",
+      "tags": [
+        "react-hook",
+        "数据获取",
+        "必读"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
+      "type": "function",
+      "name": "useUpcomingEff",
+      "filePath": "frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "lineRange": [
+        20,
+        30
+      ],
+      "summary": "即将施行 hook：拉取按 effective_date 升序的 100 条，用 extraStr/daysUntil 在前端滤出未来生效项并取前 3 条（dev 实测过期项占满升序头部故由前端过滤）。",
+      "tags": [
+        "react-hook",
+        "数据获取",
+        "日期过滤"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:regionHint",
+      "type": "function",
+      "name": "regionHint",
+      "filePath": "frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "lineRange": [
+        33,
+        40
+      ],
+      "summary": "必读 tile 提示文案工具函数：统计条目辖区分布，经 REGION_CN 映射生成「美国 2 / 国内 2」式字符串，供 ActionTiles 消费。",
+      "tags": [
+        "工具函数",
+        "文案格式化",
+        "辖区统计"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
+      "type": "function",
+      "name": "GeoRail",
+      "filePath": "frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "lineRange": [
+        42,
+        120
+      ],
+      "summary": "geo 右栏主组件：渲染今日必读（2026-11-16 起 why chip 按辖区组撞色 geoAccent(groupOf(region))，US 蓝/CN 红、未打标兜底 GLB 灰，废弃类别红绿）、即将施行（生效章内联标题行）、Watch 辖区计数三段；条目点击经 useItemActions 的 openExternal 外链打开。",
+      "tags": [
+        "react-组件",
+        "侧边栏",
+        "辖区撞色",
+        "geo-布局"
+      ],
+      "complexity": "moderate"
     }
   ],
   "edges": [
@@ -16200,20 +16203,6 @@
       "weight": 0.8
     },
     {
-      "source": "function:frontend/src/features/feed/layouts/GeoActionLayout.tsx:GeoActionLayout",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useMustRead",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/GeoActionLayout.tsx:GeoActionLayout",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
       "source": "file:frontend/src/features/feed/layouts/geo/ActionTiles.tsx",
       "target": "function:frontend/src/features/feed/layouts/geo/ActionTiles.tsx:Tile",
       "type": "contains",
@@ -16312,34 +16301,6 @@
       "weight": 0.8
     },
     {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useMustRead",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:regionHint",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
       "source": "file:frontend/src/features/feed/layouts/geo/HotStrip.tsx",
       "target": "function:frontend/src/features/feed/layouts/geo/HotStrip.tsx:HotStrip",
       "type": "contains",
@@ -16403,34 +16364,6 @@
       "weight": 1
     },
     {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useMustRead",
-      "type": "exports",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
-      "type": "exports",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:regionHint",
-      "type": "exports",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
-      "type": "exports",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
       "source": "file:frontend/src/features/feed/layouts/geo/HotStrip.tsx",
       "target": "function:frontend/src/features/feed/layouts/geo/HotStrip.tsx:HotStrip",
       "type": "exports",
@@ -16492,20 +16425,6 @@
       "type": "tested_by",
       "direction": "forward",
       "weight": 0.5
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
-      "target": "function:frontend/src/features/feed/useItemActions.ts:useItemActions",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
-      "target": "function:frontend/src/lib/format.ts:formatTime",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
     },
     {
       "source": "function:frontend/src/features/feed/useItemActions.ts:useItemActions",
@@ -21409,13 +21328,6 @@
     },
     {
       "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
-      "target": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
       "target": "file:frontend/src/features/feed/layouts/geo/RegionBar.tsx",
       "type": "documents",
       "direction": "forward",
@@ -22883,14 +22795,6 @@
     },
     {
       "source": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
-      "target": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
       "target": "file:frontend/src/features/feed/layouts/geo/HotStrip.tsx",
       "type": "imports",
       "direction": "forward",
@@ -23004,46 +22908,6 @@
     {
       "source": "file:frontend/src/features/feed/layouts/geo/FilterPopover.tsx",
       "target": "file:frontend/src/lib/filters.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "file:frontend/src/api/client.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "file:frontend/src/api/types.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "file:frontend/src/features/feed/useItemActions.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "file:frontend/src/lib/format.ts",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7,
@@ -24527,6 +24391,155 @@
       "recoveredFromImportMap": true
     },
     {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "file:frontend/src/lib/filters.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useMustRead",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:regionHint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useMustRead",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:regionHint",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useMustRead",
+      "target": "function:frontend/src/api/client.ts:apiFetch",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
+      "target": "function:frontend/src/api/client.ts:apiFetch",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:daysUntil",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:regionHint",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
+      "target": "function:frontend/src/features/feed/useItemActions.ts:useItemActions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:groupOf",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:geoAccent",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:whyLabel",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:mdDate",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
+      "target": "function:frontend/src/lib/format.ts:formatTime",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
+      "target": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
       "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
       "target": "file:frontend/src/api/types.ts",
       "type": "imports",
@@ -24559,8 +24572,40 @@
       "recoveredFromImportMap": true
     },
     {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "target": "file:frontend/src/lib/filters.ts",
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "file:frontend/src/api/client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "file:frontend/src/api/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "file:frontend/src/features/feed/useItemActions.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "file:frontend/src/lib/format.ts",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7,

@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "gitCommitHash": "48a9bfb142ace4fe00b8da2cd0dfabde2a1ea39b",
-  "generatedAt": "2026-11-16T04:37:54.090Z",
+  "gitCommitHash": "864eca58e4d3ec91554eab14b46c5cb35b325cd3",
+  "generatedAt": "2026-11-16T04:58:13.242Z",
   "files": {
     ".claude/launch.json": {
       "filePath": ".claude/launch.json",
@@ -8846,7 +8846,7 @@
     },
     "frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx": {
       "filePath": "frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "contentHash": "2f3bd7c5080beb06070b899803953abb6e485daec34ab591deb0b2ffec9d5e3f",
+      "contentHash": "110810d14ed0cd193301587e6c85b75bf311e2c4f981ebf0cd2f8c4874eade9e",
       "functions": [
         {
           "name": "p2",
@@ -8975,12 +8975,12 @@
         }
       ],
       "exports": [],
-      "totalLines": 510,
+      "totalLines": 513,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/geo/GeoRail.tsx": {
       "filePath": "frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "contentHash": "bc975736db254631dbac5cc32a3722f2ad9e1793e8ff1eed65d27a0697506ed4",
+      "contentHash": "ebc9479c364a93c4e9ea4ee1e4543bc720ed320653413e005a7c6c0f03223f3e",
       "functions": [
         {
           "name": "useMustRead",
@@ -9013,7 +9013,7 @@
             "{ slug, stats }"
           ],
           "exported": true,
-          "lineCount": 74
+          "lineCount": 79
         }
       ],
       "classes": [],
@@ -9055,6 +9055,8 @@
           "specifiers": [
             "daysUntil",
             "extraStr",
+            "geoAccent",
+            "groupOf",
             "mdDate",
             "REGION_CN",
             "whyLabel"
@@ -9067,7 +9069,7 @@
         "regionHint",
         "GeoRail"
       ],
-      "totalLines": 116,
+      "totalLines": 121,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/geo/HotStrip.tsx": {
