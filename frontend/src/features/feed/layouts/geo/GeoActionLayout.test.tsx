@@ -497,6 +497,9 @@ describe("TC-M4-05 why 标签映射（B14）", () => {
     expect(within(rail).getByText("国内 管制")).toBeInTheDocument();
     expect(within(rail).getByText("美国 关税")).toBeInTheDocument();
     expect(within(rail).getByText("国内 扶持")).toBeInTheDocument();
+    // 2026-11-16 owner：必读 chip 对齐辖区组撞色（US 蓝/CN 红，以此类推）
+    expect(within(rail).getByText("美国 管制").getAttribute("style")).toContain("var(--geo-us");
+    expect(within(rail).getByText("国内 扶持").getAttribute("style")).toContain("var(--geo-cn");
     // 即将施行：未来前 3，过期 2 条不出现
     expect(screen.getByRole("heading", { name: /即将施行/ })).toBeInTheDocument();
     expect(within(rail).getByText(`${md(day(3))} 生效`)).toBeInTheDocument();

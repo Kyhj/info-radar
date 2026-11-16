@@ -8,7 +8,7 @@ import { apiFetch } from "../../../../api/client";
 import type { ItemsPage, Item, Stats } from "../../../../api/types";
 import { formatTime } from "../../../../lib/format";
 import { useItemActions } from "../../useItemActions";
-import { daysUntil, extraStr, mdDate, REGION_CN, whyLabel } from "./shared";
+import { daysUntil, extraStr, geoAccent, groupOf, mdDate, REGION_CN, whyLabel } from "./shared";
 
 export function useMustRead(slug: string) {
   return useQuery({
@@ -55,14 +55,19 @@ export function GeoRail({ slug, stats }: { slug: string; stats?: Stats }) {
         </h2>
         {must.isPending && <p className="px-4 py-5 text-center text-sm text-sub">加载中…</p>}
         {mustRows.map((it) => {
-          const risk = it.category === "出口管制与制裁" || it.category === "关税与贸易壁垒";
+          /* 2026-11-16 owner：why chip 对齐辖区组撞色（与左侧面板同 geoAccent，
+             US 蓝/CN 红…以此类推；未打标兜底 GLB 灰）——不再按类别风险红绿着色 */
+          const accent = geoAccent(groupOf(extraStr(it.extra, "region")).key);
           return (
             /* 2026-11-13 紧凑重设计（owner Excel ④）：chip 内联进标题行不再占独立列（标题拿全宽）、
                标题两行截断、meta 单行截断，行距内边距收紧——整块明显变小 */
             <a key={it.id} href={it.url} target="_blank" rel="noopener" onClick={(e) => openExternal(e, it, it.url)}
               className="block border-b border-surface/40 px-3.5 py-2.5 last:border-b-0 hover:bg-teal-bright/6">
               <p className="line-clamp-2 text-[13.5px] leading-snug font-semibold">
-                <span className={`mr-1.5 inline-block rounded-md px-1.5 py-px align-middle text-[11px] font-bold ${risk ? "bg-[var(--danger-soft)] text-[var(--danger)]" : "bg-[var(--go-soft)] text-[var(--go)]"}`}>
+                <span
+                  className="mr-1.5 inline-block rounded-md px-1.5 py-px align-middle text-[11px] font-bold"
+                  style={{ backgroundColor: `color-mix(in srgb, ${accent} 13%, transparent)`, color: accent }}
+                >
                   {whyLabel(extraStr(it.extra, "region"), it.category)}
                 </span>
                 {it.title}
