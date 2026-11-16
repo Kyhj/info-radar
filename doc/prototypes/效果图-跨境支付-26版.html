@@ -1,0 +1,1855 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>跨境支付版块 · 布局样式 26 版效果图</title>
+<style>
+/* ========== 切换器外壳（浏览 chrome，非设计稿本体） ========== */
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:#0b0e14}
+body{font-family:system-ui,"Segoe UI","Microsoft YaHei",sans-serif}
+#bar{position:fixed;inset:0 0 auto 0;height:54px;z-index:999;display:flex;align-items:center;gap:14px;
+  padding:0 18px;background:rgba(13,17,23,.94);border-bottom:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(12px);color:#e6edf3;font-size:13px}
+#bar .navbtn{width:34px;height:34px;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:transparent;
+  color:#e6edf3;font-size:16px;cursor:pointer;flex:none}
+#bar .navbtn:hover{background:rgba(255,255,255,.1)}
+#dnum{font-variant-numeric:tabular-nums;color:#8b98a9;font-weight:600;flex:none}
+#dname{font-weight:800;font-size:16px;flex:none;letter-spacing:.02em}
+#dthesis{flex:1;min-width:0;color:#9aa7b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#demo-chip{flex:none;font-size:11px;color:#c9a557;border:1px solid rgba(201,165,87,.45);border-radius:99px;padding:3px 10px}
+#gridbtn{flex:none;height:34px;padding:0 14px;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:transparent;color:#e6edf3;cursor:pointer;font-size:13px}
+#gridbtn:hover{background:rgba(255,255,255,.1)}
+#drawer{position:fixed;top:54px;right:0;bottom:0;width:360px;max-width:92vw;z-index:998;overflow:auto;
+  background:rgba(13,17,23,.97);border-left:1px solid rgba(255,255,255,.14);padding:14px;display:none}
+#drawer.open{display:block}
+#drawer h2{font-size:12px;color:#8b98a9;font-weight:600;margin:2px 0 10px;letter-spacing:.12em}
+#drawer button{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;background:none;border:0;
+  color:#c9d3df;font-size:13px;padding:7px 8px;border-radius:7px;cursor:pointer}
+#drawer button:hover{background:rgba(255,255,255,.08)}
+#drawer button.on{background:rgba(56,139,253,.18);color:#fff;font-weight:700}
+#drawer button i{font-style:normal;font-variant-numeric:tabular-nums;color:#8b98a9;width:24px;flex:none;font-size:11px}
+main{padding-top:54px}
+.pane{display:none;overflow-x:auto}
+.pane.on{display:block}
+.stage{min-height:calc(100vh - 54px);min-width:1080px}
+#hint{position:fixed;right:14px;bottom:12px;z-index:997;font-size:11px;color:#76839080;pointer-events:none}
+</style>
+</head>
+<body>
+<header id="bar">
+  <button class="navbtn" id="prev" title="上一版 (←)">‹</button>
+  <span id="dnum">01/26</span>
+  <button class="navbtn" id="next" title="下一版 (→)">›</button>
+  <span id="dname"></span>
+  <span id="dthesis"></span>
+  <span id="demo-chip">合成演示数据 · 桌面视口</span>
+  <button id="gridbtn">目录 26 版</button>
+</header>
+<aside id="drawer"><h2>全部方向</h2><div id="dlist"></div></aside>
+<main>
+<!-- ============ 01 终端行情风 ============ -->
+<section class="pane" id="d01" data-name="终端行情风 · 功能全开" data-thesis="彭博式作业终端：密度即专业，一切信息按行情位摆放">
+<style>
+#d01{background:#090b09;color:#e8e8e8;font:13px/1.55 Consolas,"Courier New",monospace}
+#d01 .stage{padding:18px 22px}
+#d01 .fk{display:flex;gap:18px;color:#7d8590;border-bottom:1px solid #262b26;padding-bottom:8px}
+#d01 .fk b{color:#ffb000}
+#d01 .hd{display:flex;align-items:baseline;gap:16px;padding:12px 0 10px;border-bottom:2px solid #ffb000}
+#d01 .hd h1{font-size:26px;color:#ffb000;font-weight:700;letter-spacing:.02em}
+#d01 .hd .sub{color:#7d8590}
+#d01 .hd .clock{margin-left:auto;color:#4ae07a}
+#d01 .grid{display:grid;grid-template-columns:230px 1fr 250px;gap:14px;margin-top:14px}
+#d01 .panel{border:1px solid #262b26;background:#0d100d}
+#d01 .panel h2{font-size:12px;color:#ffb000;background:#161a16;padding:6px 10px;border-bottom:1px solid #262b26;letter-spacing:.08em}
+#d01 .kpi{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#262b26;border-bottom:1px solid #262b26}
+#d01 .kpi div{background:#0d100d;padding:8px 10px}
+#d01 .kpi b{display:block;font-size:20px;color:#fff}
+#d01 .kpi span{font-size:11px;color:#7d8590}
+#d01 .up{color:#4ae07a}#d01 .dn{color:#ff5c5c}
+#d01 .must{padding:10px;border-bottom:1px solid #262b26}
+#d01 .must .tag{color:#ff5c5c;font-weight:700}
+#d01 .must p{color:#fff;font-weight:700;margin-top:4px}
+#d01 .must small{color:#7d8590}
+#d01 table{width:100%;border-collapse:collapse}
+#d01 th{font-size:11px;color:#7d8590;text-align:left;padding:6px 10px;border-bottom:1px solid #262b26;font-weight:400}
+#d01 td{padding:7px 10px;border-bottom:1px solid #161a16;vertical-align:top}
+#d01 tr:hover td{background:#12160f}
+#d01 .t{color:#7d8590;white-space:nowrap}
+#d01 .cat{color:#4ac6ff;white-space:nowrap}
+#d01 .ti{color:#e8e8e8}
+#d01 .ti b{color:#fff}
+#d01 .st{color:#ffb000;white-space:nowrap}
+#d01 .src{color:#7d8590;white-space:nowrap}
+#d01 .side li{list-style:none;padding:7px 10px;border-bottom:1px solid #161a16;display:flex;justify-content:space-between;gap:8px}
+#d01 .side .r{text-align:right}
+#d01 .dl{color:#ff5c5c}
+#d01 .foot{display:flex;gap:20px;color:#4c544c;border-top:1px solid #262b26;margin-top:14px;padding-top:8px;font-size:11px}
+</style>
+<div class="stage">
+  <div class="fk"><span>PAY&lt;1&gt; 跨境支付总览</span><span><b>F1</b> 必读</span><span><b>F2</b> 分类</span><span><b>F3</b> 辖区</span><span><b>F4</b> 日期</span><span><b>F5</b> 趋势</span><span><b>F7</b> 信源</span><span><b>F8</b> 日报</span><span style="margin-left:auto;color:#4c544c">⌕ 搜索待接入（RSS 采集中）</span></div>
+  <div class="hd"><h1>跨境支付 CROSS-BORDER PAYMENTS</h1><span class="sub">第 47 期 · 热度衰减 36H</span><span class="clock">2026-11-16 周一 16:42 CST</span></div>
+  <div class="grid">
+    <div class="panel">
+      <h2>今日概览 OVERVIEW</h2>
+      <div class="kpi">
+        <div><b>250</b><span>入库 <i class="up">▲</i></span></div><div><b>237</b><span>去重合并</span></div>
+        <div><b class="up">13</b><span>筛出 <i class="up">▲4</i></span></div><div><b>5</b><span>未读</span></div>
+      </div>
+      <div style="padding:6px 10px;border-bottom:1px solid #262b26;font-size:11px;color:#7d8590">已读进度 <b style="color:#fff">8/13</b> <span style="color:#4ae07a">▓▓▓▓▓▓▓▓</span><span style="color:#2e332e">▓▓▓▓▓</span></div>
+      <div class="must"><span class="tag">▲ 必读 MUST</span><p>美参议院银行委员会就 GENIUS 法案举行听证，修正案聚焦储备资产披露</p><small>稳定币 ★5 · PYMNTS · 意见截止 12-15</small></div>
+      <table><tr><td class="t">辖区</td><td class="r">US 3 · EU 2 · CN 2 · INT 2 · 其他 4</td></tr><tr><td class="t">行情线</td><td class="r">排除价格播报 38 条</td></tr></table>
+    </div>
+    <div class="panel">
+      <h2>信息流 FEED · 热度序</h2>
+      <table>
+        <tr><th>时间</th><th>分类</th><th>标题</th><th>★</th><th>信源</th></tr>
+        <tr><td class="t">14:32</td><td class="cat">稳定币</td><td class="ti"><b>美参议院就 GENIUS 法案举行听证</b>，修正案聚焦储备资产披露</td><td class="st">★★★★★</td><td class="src">PYMNTS</td></tr>
+        <tr><td class="t">10:18</td><td class="cat">中国监管</td><td class="ti"><b>央行、外汇局发布便利化新规</b>，扩大本外币一体化资金池试点 · 实施 2027-01-01</td><td class="st">★★★★★</td><td class="src">央行</td></tr>
+        <tr><td class="t">13:05</td><td class="cat">海外准入</td><td class="ti"><b>欧盟 PSD3/PSR 进入最终轮</b>，PSP 跨境牌照条款仍有分歧</td><td class="st">★★★★</td><td class="src">CI</td></tr>
+        <tr><td class="t">09:47</td><td class="cat">机构产品</td><td class="ti"><b>Visa 收购稳定币结算基础设施初创</b>，补齐跨境 B2B 版图</td><td class="st">★★★★</td><td class="src">PYMNTS</td></tr>
+        <tr><td class="t">09:02</td><td class="cat">清算基建</td><td class="ti"><b>CIPS 单月处理量创新高</b>，直接参与者扩至 168 家</td><td class="st">★★★</td><td class="src">CI</td></tr>
+      </table>
+    </div>
+    <div class="panel side">
+      <h2>日期关注 DATES</h2>
+      <ul>
+        <li><span>香港稳定币指引意见</span><span class="dl r">12-15<br><small>剩 29 天</small></span></li>
+        <li><span>PSD3 三方谈判窗口</span><span class="dl r">12-04<br><small>剩 18 天</small></span></li>
+        <li><span>央行新规实施</span><span class="r" style="color:#4ae07a">2027-01-01<br><small>46 天后生效</small></span></li>
+      </ul>
+      <h2>主体追踪 WATCH</h2>
+      <ul><li><span>HKMA</span><span class="up">▲2</span></li><li><span>Visa</span><span class="up">▲1</span></li><li><span>CIPS</span><span>—</span></li></ul>
+      <h2>七日走势 TREND</h2>
+      <div style="padding:8px 10px;font-size:11px;line-height:1.95;border-bottom:1px solid #262b26;color:#7d8590">
+        <div>入库 232 241 228 249 236 242 <b style="color:#fff">250</b></div>
+        <div><span style="color:#4ae07a">筛出</span> 9 11 9 12 10 9 <b style="color:#4ae07a">13</b></div>
+        <div>▁▂▁▃▂▁<b style="color:#4ae07a">▅</b> 周均 11 · 今 +2</div>
+      </div>
+      <h2>信源状态 SOURCES</h2>
+      <ul><li><span>PYMNTS</span><span class="up">● OK 32/32</span></li><li><span>CROWDFUND INSIDER</span><span class="up">● OK 28/28</span></li><li><span>COINDESK</span><span class="dn">✕ 被墙禁用</span></li></ul>
+      <h2>日报回看 DIGEST</h2>
+      <ul><li><span>第 46 期 · 昨天</span><span class="r">→</span></li><li><span>第 45 期 · 前天</span><span class="r">→</span></li></ul>
+    </div>
+  </div>
+  <div class="foot"><span>InfoRadar 资讯雷达</span><span>粤ICP备2026157959号</span><span style="margin-left:auto">RSS 信源 2/2 在线</span></div>
+</div>
+</section>
+
+<!-- ============ 02 清算账本风 ============ -->
+<section class="pane" id="d02" data-name="清算账本风" data-thesis="复式账本：每条情报是一笔记账，筛出与合并都过账留痕">
+<style>
+#d02{background:#f6f3e9;color:#2a2a24;font:14px/1.7 Georgia,"Times New Roman","SimSun",serif}
+#d02 .stage{padding:26px 34px;background:
+  linear-gradient(90deg,transparent 0,transparent 27px,#c9705f 27px,#c9705f 28px,transparent 28px),
+  repeating-linear-gradient(#00000000 0 27px,#a8bfa0 27px 28px)}
+#d02 .head{display:flex;align-items:baseline;gap:18px;border-bottom:3px double #3a4a34;padding-bottom:8px;margin-left:14px}
+#d02 h1{font-size:24px;letter-spacing:.06em}
+#d02 .head small{color:#6a6f60}
+#d02 .head .no{margin-left:auto;font-variant-numeric:tabular-nums;color:#6a6f60}
+#d02 .sumbar{display:flex;gap:26px;margin:12px 0 4px 14px;font-size:13px;color:#4a4f44}
+#d02 .sumbar b{font-variant-numeric:tabular-nums;font-size:17px;color:#20241d}
+#d02 table{width:calc(100% - 14px);margin:8px 0 0 14px;border-collapse:collapse}
+#d02 th{font-size:12px;font-weight:400;letter-spacing:.2em;color:#6a6f60;border-bottom:1px solid #3a4a34;padding:4px 8px;text-align:left}
+#d02 td{padding:9px 8px;border-bottom:1px solid #cfc9b4;vertical-align:top}
+#d02 td.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+#d02 .must td{background:#f0e9d2;font-weight:700}
+#d02 .must td:first-child{box-shadow:inset 2px 0 0 #b03a2e}
+#d02 .cat{font-size:12px;color:#55604d;border:1px solid #b9b19a;border-radius:2px;padding:0 6px;white-space:nowrap}
+#d02 .star{color:#8a6d1f;letter-spacing:2px;white-space:nowrap}
+#d02 .memo{margin:16px 0 0 14px;display:grid;grid-template-columns:2fr 1fr;gap:20px}
+#d02 .memo .box{border:1px solid #3a4a34;padding:10px 12px}
+#d02 .memo .box h3{font-size:12px;letter-spacing:.2em;color:#6a6f60;font-weight:400;margin-bottom:6px}
+#d02 .memo li{list-style:none;border-bottom:1px dashed #cfc9b4;padding:4px 0;font-size:13px}
+#d02 .foot{margin:20px 0 0 14px;display:flex;justify-content:space-between;font-size:12px;color:#8a8470}
+</style>
+<div class="stage">
+  <div class="head"><h1>跨境支付情报 · 总账</h1><small>第 47 周</small><span class="no">凭证编号 PAY-2026-047</span></div>
+  <div class="sumbar"><span>借方入库 <b>250</b> 笔</span><span>贷方合并 <b>237</b> 笔</span><span>筛出过账 <b>13</b> 笔</span><span>未读结转 <b>5</b> 笔</span></div>
+  <table>
+    <tr><th style="width:64px">日期</th><th style="width:120px">分类科目</th><th>摘要</th><th style="width:80px">信源</th><th style="width:86px">重要度</th></tr>
+    <tr class="must"><td class="num">11-16</td><td><span class="cat">稳定币</span></td><td>美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露 —— 意见截止 12-15，转必读</td><td>PYMNTS</td><td class="star">★★★★★</td></tr>
+    <tr><td class="num">11-16</td><td><span class="cat">中国监管</span></td><td>央行、外汇局发布便利化新规，扩大本外币一体化资金池试点（实施 2027-01-01）</td><td>央行</td><td class="star">★★★★★</td></tr>
+    <tr><td class="num">11-16</td><td><span class="cat">海外准入</span></td><td>欧盟 PSD3/PSR 进入最终轮，PSP 跨境牌照条款仍有分歧</td><td>CI</td><td class="star">★★★★</td></tr>
+    <tr><td class="num">11-16</td><td><span class="cat">机构产品</span></td><td>Visa 收购稳定币结算基础设施初创，补齐跨境 B2B 支付版图</td><td>PYMNTS</td><td class="star">★★★★</td></tr>
+    <tr><td class="num">11-16</td><td><span class="cat">清算基建</span></td><td>CIPS 单月处理量创历史新高，直接参与者扩至 168 家</td><td>CI</td><td class="star">★★★</td></tr>
+  </table>
+  <div class="memo">
+    <div class="box"><h3>本周科目小结</h3><ul><li>稳定币与数字资产支付 —— 4 笔（↑2）</li><li>海外监管与市场准入 —— 3 笔（↑1）</li><li>中国跨境支付监管 —— 2 笔 · 卡组织 1 笔 · 清算 1 笔</li></ul></div>
+    <div class="box"><h3>审计注记</h3><ul><li>行情排除线：过滤价格播报 38 笔</li><li>复核：LLM 全量摘要，无人工改动</li></ul></div>
+  </div>
+  <div class="foot"><span>InfoRadar 资讯雷达 · 记账式情报台</span><span>粤ICP备2026157959号</span></div>
+</div>
+</section>
+
+<!-- ============ 03 报文流风 ============ -->
+<section class="pane" id="d03" data-name="报文流风" data-thesis="SWIFT 电文：情报按字段标签编组，机器可读即专业可读">
+<style>
+#d03{background:#e9edf0;color:#1d2733;font:13px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+#d03 .mono{font-family:Consolas,"Courier New",monospace}
+#d03 .stage{padding:24px 30px}
+#d03 .hdr{max-width:900px;margin:0 auto 16px;border:1.5px solid #2b4b5c;background:#f4f7f9}
+#d03 .hdr .row{display:flex;border-bottom:1px solid #c3cfd6}
+#d03 .hdr .row:last-child{border-bottom:0}
+#d03 .f{display:flex;flex:0 0 auto}
+#d03 .f i{font-style:normal;background:#2b4b5c;color:#fff;padding:5px 8px;font-family:Consolas,monospace;font-size:12px;min-width:56px;text-align:center}
+#d03 .f span{padding:5px 10px;font-family:Consolas,monospace;color:#31485a}
+#d03 .urg .f i{background:#a12622}
+#d03 .msg{max-width:900px;margin:0 auto 12px;border:1.5px solid #33586b;background:#fdfefe;box-shadow:2px 3px 0 rgba(43,75,92,.12)}
+#d03 .msg .bar{display:flex;gap:10px;align-items:center;background:#dfe8ec;padding:4px 10px;font-family:Consolas,monospace;font-size:12px;color:#2b4b5c}
+#d03 .msg .bar .prio{color:#a12622;font-weight:700}
+#d03 .msg .bar .cat{margin-left:auto;border:1px solid #7a95a3;padding:0 8px;border-radius:2px}
+#d03 .msg .body{padding:10px 12px}
+#d03 .msg h3{font-size:16px;font-weight:700;margin-bottom:3px}
+#d03 .msg p{color:#3b4a56;font-size:13px}
+#d03 .msg .tags{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+#d03 .msg .tags b{font-family:Consolas,monospace;font-weight:400;font-size:12px;background:#eef3f5;border:1px solid #c3cfd6;padding:1px 7px;color:#2b4b5c}
+#d03 .mustline{max-width:900px;margin:0 auto 14px;display:flex;gap:12px;align-items:center;border:1.5px solid #a12622;background:#fdf3f2;padding:8px 12px}
+#d03 .mustline .badge{background:#a12622;color:#fff;font-weight:700;padding:3px 10px;font-size:12px;flex:none}
+#d03 .mustline b{font-size:15px}
+#d03 .stats{max-width:900px;margin:0 auto 14px;display:flex;gap:0;border:1.5px solid #2b4b5c;background:#f4f7f9}
+#d03 .stats div{flex:1;padding:8px 14px;border-right:1px solid #c3cfd6}
+#d03 .stats div:last-child{border-right:0}
+#d03 .stats b{display:block;font-size:20px;font-family:Consolas,monospace}
+#d03 .stats span{font-size:11px;color:#5b6d7a}
+#d03 .foot{max-width:900px;margin:14px auto 0;display:flex;justify-content:space-between;font-size:12px;color:#7a8b97}
+</style>
+<div class="stage">
+  <div class="hdr mono">
+    <div class="row"><div class="f"><i>:20:</i><span>PAY-2026-047</span></div><div class="f"><i>:25:</i><span>INFORADAR · 跨境支付</span></div><div class="f" style="margin-left:auto"><i>:30:</i><span>2026-11-16 1642CST</span></div></div>
+    <div class="row urg"><div class="f"><i>:11A:</i><span>URGENT —— 今日必读 1 笔 · 筛出 13 笔</span></div></div>
+  </div>
+  <div class="stats"><div><b>250</b><span>今日入库</span></div><div><b>237</b><span>去重合并</span></div><div><b>13</b><span>筛出编组</span></div><div><b>2/2</b><span>信源在线</span></div></div>
+  <div class="mustline"><span class="badge">必读</span><b>美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露</b><span class="mono" style="color:#a12622">:57A: DUE 1229</span></div>
+  <div class="msg"><div class="bar mono"><span>MSG 1042</span><span class="prio">★5</span><span>10:18</span><span class="cat">中国跨境支付监管</span></div>
+    <div class="body"><h3>央行、外汇局发布跨境贸易投资便利化新规</h3><p>扩大本外币一体化资金池试点，放宽跨国公司跨境资金归集额度限制。</p>
+    <div class="tags"><b>:52A: 央行/外汇局</b><b>:31F: 实施 2027-01-01</b><b>:32B: 辖区 CN</b></div></div></div>
+  <div class="msg"><div class="bar mono"><span>MSG 1041</span><span class="prio">★4</span><span>13:05</span><span class="cat">海外监管与市场准入</span></div>
+    <div class="body"><h3>欧盟 PSD3/PSR 三方谈判进入最终轮</h3><p>PSP 跨境牌照互认条款仍有分歧，议会要求加强非银行机构准入。</p>
+    <div class="tags"><b>:52A: 欧盟理事会</b><b>:32B: 辖区 EU</b></div></div></div>
+  <div class="msg"><div class="bar mono"><span>MSG 1040</span><span class="prio">★4</span><span>09:47</span><span class="cat">支付机构与产品</span></div>
+    <div class="body"><h3>Visa 收购稳定币结算基础设施初创公司</h3><p>补齐跨境 B2B 支付版图，交易金额未披露。</p>
+    <div class="tags"><b>:52A: Visa</b><b>:32B: 辖区 US</b></div></div></div>
+  <div class="foot"><span>InfoRadar 资讯雷达 · 报文式情报终端</span><span>粤ICP备2026157959号</span></div>
+</div>
+</section>
+
+<!-- ============ 04 汇率牌价板风 ============ -->
+<section class="pane" id="d04" data-name="牌价板风" data-thesis="机场翻页牌：分类即航班口，筛出数即登机数，一眼扫全场">
+<style>
+#d04{background:#101010;color:#f5d67b;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+#d04 .stage{padding:22px 26px}
+#d04 .flap{background:#1a1a1a;border:1px solid #2e2e2e;border-radius:4px;position:relative;overflow:hidden}
+#d04 .flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#0009}
+#d04 .mast{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+#d04 .mast .letters{display:flex;gap:4px}
+#d04 .mast .letters .flap{width:34px;height:44px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#f5d67b}
+#d04 .mast .info{margin-left:auto;text-align:right;color:#8a8a8a;font-size:12px}
+#d04 .cats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:16px}
+#d04 .cats .flap{padding:10px 8px;text-align:center}
+#d04 .cats b{display:block;font-size:30px;font-variant-numeric:tabular-nums;color:#fff}
+#d04 .cats span{font-size:12px;color:#c9a557;display:block;margin-top:2px}
+#d04 .cats .hot b{color:#ff5c5c}
+#d04 .board{border:1px solid #2e2e2e;background:#161616}
+#d04 .board .brow{display:grid;grid-template-columns:70px 96px 1fr 88px 70px;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid #242424}
+#d04 .board .brow:last-child{border-bottom:0}
+#d04 .board .brow.must{background:#241616}
+#d04 .time{font-family:Consolas,monospace;color:#8a8a8a;font-variant-numeric:tabular-nums}
+#d04 .gate{font-family:Consolas,monospace;color:#c9a557;font-size:12px;text-align:center;border:1px solid #3d3222;padding:2px 0;border-radius:3px}
+#d04 .ti{color:#efe6cf;font-size:15px}
+#d04 .brow.must .ti{color:#ff8f7d;font-weight:700}
+#d04 .st{color:#f5d67b;letter-spacing:2px;text-align:right;font-size:13px}
+#d04 .src{color:#8a8a8a;font-size:12px;text-align:right}
+#d04 .tapes{display:flex;gap:8px;margin-top:14px}
+#d04 .tapes .flap{flex:1;padding:8px 12px;font-size:12px;color:#bdb38a;display:flex;justify-content:space-between}
+#d04 .tapes b{color:#f5d67b;font-variant-numeric:tabular-nums}
+#d04 .foot{margin-top:14px;display:flex;justify-content:space-between;color:#666;font-size:11px}
+</style>
+<div class="stage">
+  <div class="mast">
+    <div class="letters"><span class="flap">支</span><span class="flap">付</span><span class="flap">情</span><span class="flap">报</span><span class="flap">·</span><span class="flap">47</span></div>
+    <div style="font-size:20px;font-weight:800;letter-spacing:.1em">跨境支付 · 今日到发</div>
+    <div class="info">2026-11-16 周一 16:42<br>翻牌更新 · 每 30 分钟采集</div>
+  </div>
+  <div class="cats">
+    <div class="flap"><b>2</b><span>中国监管</span></div>
+    <div class="flap"><b>3</b><span>海外准入</span></div>
+    <div class="flap"><b>1</b><span>卡组织合规</span></div>
+    <div class="flap hot"><b>4</b><span>稳定币 ▲</span></div>
+    <div class="flap"><b>2</b><span>机构产品</span></div>
+    <div class="flap"><b>1</b><span>清算基建</span></div>
+  </div>
+  <div class="board">
+    <div class="brow must"><span class="time">14:32</span><span class="gate">必读</span><span class="ti">美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露</span><span class="st">★★★★★</span><span class="src">PYMNTS</span></div>
+    <div class="brow"><span class="time">10:18</span><span class="gate">中国监管</span><span class="ti">央行、外汇局发布便利化新规，扩大本外币一体化试点</span><span class="st">★★★★★</span><span class="src">央行</span></div>
+    <div class="brow"><span class="time">13:05</span><span class="gate">海外准入</span><span class="ti">欧盟 PSD3/PSR 进入最终轮，牌照条款仍有分歧</span><span class="st">★★★★</span><span class="src">CI</span></div>
+    <div class="brow"><span class="time">09:47</span><span class="gate">机构产品</span><span class="ti">Visa 收购稳定币结算基础设施初创</span><span class="st">★★★★</span><span class="src">PYMNTS</span></div>
+    <div class="brow"><span class="time">09:02</span><span class="gate">清算基建</span><span class="ti">CIPS 单月处理量创新高，参与者扩至 168 家</span><span class="st">★★★</span><span class="src">CI</span></div>
+  </div>
+  <div class="tapes">
+    <div class="flap"><span>今日入库</span><b>250</b></div><div class="flap"><span>去重合并</span><b>237</b></div>
+    <div class="flap"><span>筛出</span><b>13</b></div><div class="flap"><span>未读</span><b>5</b></div>
+    <div class="flap"><span>行情线排除</span><b>38</b></div><div class="flap"><span>信源在线</span><b>2/2</b></div>
+  </div>
+  <div class="foot"><span>InfoRadar 资讯雷达</span><span>粤ICP备2026157959号</span></div>
+</div>
+</section>
+
+<!-- ============ 05 监管公报风 ============ -->
+<section class="pane" id="d05" data-name="监管公报风" data-thesis="红头公报：权威感来自版式的克制，重点条目加框宣读">
+<style>
+#d05{background:#fffdf8;color:#1c1c1c;font:15px/1.9 "SimSun","Songti SC",Georgia,serif}
+#d05 .stage{max-width:980px;margin:0 auto;padding:34px 44px}
+#d05 .issue{text-align:center;font-size:13px;color:#555}
+#d05 h1{text-align:center;color:#b01f24;font-size:30px;font-weight:700;letter-spacing:.14em;margin:8px 0 2px;font-family:"SimSun",serif}
+#d05 .no{text-align:center;font-size:13px;margin-bottom:10px}
+#d05 .rule{border:0;border-top:2.5px solid #b01f24;margin:6px 0 4px}
+#d05 .rule.thin{border-top-width:1px;margin-top:2px}
+#d05 .meta{display:flex;justify-content:space-between;font-size:13px;color:#555;padding:6px 2px 10px}
+#d05 .box{border:2.5px solid #b01f24;padding:14px 20px;margin:10px 0 16px;position:relative}
+#d05 .box h2{font-size:12px;color:#b01f24;letter-spacing:.5em;margin-bottom:6px;font-weight:400}
+#d05 .box p{font-weight:700;font-size:16.5px}
+#d05 .box small{display:block;margin-top:4px;color:#555;font-weight:400;font-size:13px}
+#d05 .item{padding:12px 2px;border-bottom:1px dashed #c8c2b2;text-indent:2em}
+#d05 .item:last-of-type{border-bottom:0}
+#d05 .item .t{font-weight:700}
+#d05 .item .anno{color:#b01f24;font-weight:700}
+#d05 .item .attr{display:block;text-indent:0;font-size:12.5px;color:#777;margin-top:2px}
+#d05 .cols{column-count:2;column-gap:36px;column-rule:1px solid #ddd6c6;margin-top:4px}
+#d05 .stamp{position:absolute;right:18px;top:12px;width:66px;height:66px;border:2.5px solid rgba(176,31,36,.75);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(176,31,36,.8);font-size:13px;transform:rotate(-12deg);font-weight:700;letter-spacing:.1em}
+#d05 .foot{margin-top:22px;padding-top:10px;border-top:1.5px solid #1c1c1c;display:flex;justify-content:space-between;font-size:12.5px;color:#555}
+</style>
+<div class="stage">
+  <p class="issue">InfoRadar 资讯雷达 · 人工智能编辑部</p>
+  <h1>跨境支付情报公报</h1>
+  <p class="no">支付情报〔2026〕第 47 期 · 2026 年 11 月 16 日 星期一</p>
+  <hr class="rule"><hr class="rule thin">
+  <div class="meta"><span>本期筛出 13 条 · 均经全量摘要与分级</span><span>行情播报类 38 条已按排除线剔除</span></div>
+  <div class="box"><div class="stamp">必读</div><h2>本 期 要 闻</h2>
+    <p>美参议院银行委员会就 GENIUS 稳定币法案举行听证，修正案聚焦储备资产披露与月度审计频率。</p>
+    <small>—— 稳定币与数字资产支付 ★★★★★ · PYMNTS · 公众意见截止 12 月 15 日</small>
+  </div>
+  <div class="cols">
+    <div class="item"><span class="t">一、央行、外汇局联合发布跨境贸易投资便利化新规。</span>扩大本外币一体化资金池试点，放宽跨国公司跨境资金归集额度限制，自 2027 年 1 月 1 日起施行。<span class="attr">｜中国跨境支付监管 ★★★★★ · 信源：央行</span></div>
+    <div class="item"><span class="t">二、欧盟 PSD3/PSR 三方谈判进入最终轮。</span>PSP 跨境牌照互认条款仍存分歧，欧洲议会要求为非银行机构预留准入通道。<span class="attr">｜海外监管与市场准入 ★★★★ · 信源：Crowdfund Insider</span></div>
+    <div class="item"><span class="t">三、Visa 宣布收购稳定币结算基础设施初创公司。</span>交易金额未披露，系卡组织补齐跨境 B2B 支付版图的关键落子。<span class="attr">｜支付机构与产品 ★★★★ · 信源：PYMNTS</span></div>
+    <div class="item"><span class="t">四、CIPS 单月处理金额创历史新高。</span>人民币跨境支付系统直接参与者扩至 168 家，覆盖全球 190 余个国家和地区。<span class="attr">｜清算与基础设施 ★★★ · 信源：Crowdfund Insider</span></div>
+    <div class="item"><span class="t anno">五、（截止提醒）香港稳定币发行人监管指引公开征求意见将于 12 月 15 日截止。</span>拟发行人须留意牌照申请材料窗口。<span class="attr">｜海外监管与市场准入 · 剩 29 天</span></div>
+  </div>
+  <div class="foot"><span>InfoRadar 资讯雷达 · 每日一期</span><span>粤ICP备2026157959号</span></div>
+</div>
+</section>
+<!-- ============ 06 金融晨报风 ============ -->
+<section class="pane" id="d06" data-name="金融晨报风" data-thesis="华尔街日报式头版：编辑替你排好轻重，头条即必读">
+<style>
+#d06{background:#fff;color:#111;font:14px/1.7 Georgia,"Times New Roman","SimSun",serif}
+#d06 .stage{max-width:1060px;margin:0 auto;padding:26px 40px}
+#d06 .masthead{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2.5px solid #111;padding-bottom:6px}
+#d06 .masthead h1{font-size:34px;letter-spacing:.02em;font-weight:700}
+#d06 .masthead .ed{font-size:12px;color:#555;text-align:right}
+#d06 .dateline{display:flex;justify-content:space-between;font-size:12px;color:#555;border-bottom:1px solid #111;padding:4px 0}
+#d06 .layout{display:grid;grid-template-columns:1.7fr 1px 1fr;gap:22px;margin-top:16px}
+#d06 .vline{background:#ddd}
+#d06 .lead h2{font-size:29px;line-height:1.25;font-weight:700;letter-spacing:.01em}
+#d06 .lead .sub{font-size:16px;font-style:italic;color:#333;margin:8px 0 10px}
+#d06 .lead p{text-indent:2em}
+#d06 .lead .byline{font-size:12px;color:#777;letter-spacing:.06em;margin-bottom:8px}
+#d06 .story{border-top:1px solid #111;padding-top:10px;margin-top:12px}
+#d06 .story:first-child{border-top:0;margin-top:0;padding-top:0}
+#d06 .story h3{font-size:17px;font-weight:700;line-height:1.35}
+#d06 .story p{font-size:13.5px;color:#222;text-indent:2em}
+#d06 .story .meta{font-size:11.5px;color:#777;margin-top:3px}
+#d06 .must h2{font-size:13px;letter-spacing:.28em;border-bottom:2.5px solid #111;padding-bottom:5px;font-weight:700}
+#d06 .must ol{list-style:none}
+#d06 .must li{padding:9px 0;border-bottom:1px dotted #bbb}
+#d06 .must b{display:block;font-size:14.5px;line-height:1.45}
+#d06 .must span{font-size:11.5px;color:#777}
+#d06 .must .star{color:#8a6d1f;letter-spacing:2px;font-size:12px}
+#d06 .sect{margin-top:12px;border:1.5px solid #111;padding:8px 12px}
+#d06 .sect h4{font-size:12px;letter-spacing:.24em;font-weight:700}
+#d06 .sect ul{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 18px;font-size:12.5px;list-style:none}
+#d06 .sect li b{display:inline;font-size:12.5px;color:#111}
+#d06 .foot{margin-top:18px;border-top:2.5px solid #111;padding-top:8px;display:flex;justify-content:space-between;font-size:12px;color:#555}
+</style>
+<div class="stage">
+  <div class="masthead"><h1>跨境支付晨报</h1><div class="ed">THE CROSS-BORDER<br>MORNING BRIEF</div></div>
+  <div class="dateline"><span>2026 年 11 月 16 日 星期一 · 第 47 期</span><span>今日筛出 13 条 · AI 编辑部</span></div>
+  <div class="layout">
+    <div class="lead">
+      <h2>美参议院就 GENIUS 稳定币法案举行听证，修正案聚焦储备资产披露</h2>
+      <p class="sub">储备透明度与月度审计频率成为两党交锋焦点；香港指引意见征询同日进入最后一个月窗口</p>
+      <p class="byline">由 InfoRadar 自 PYMNTS 报道编译 · 稳定币与数字资产支付</p>
+      <p>听证会围绕稳定币发行人的储备资产构成展开：修正案要求发行方按月披露储备明细并接受第三方审计，反对声音集中在中小发行人的合规成本。市场人士认为，若条款落地，跨境结算场景的稳定币采用将加速向头部集中。</p>
+      <div class="story"><h3>央行、外汇局发布跨境贸易投资便利化新规</h3><p>扩大本外币一体化资金池试点，放宽跨国公司跨境资金归集额度限制，2027 年 1 月 1 日施行。</p><p class="meta">中国跨境支付监管 ★★★★★ · 信源：央行</p></div>
+      <div class="story"><h3>Visa 收购稳定币结算基础设施初创公司</h3><p>交易金额未披露，卡组织补齐跨境 B2B 支付版图的关键落子。</p><p class="meta">支付机构与产品 ★★★★ · 信源：PYMNTS</p></div>
+    </div>
+    <div class="vline"></div>
+    <div class="must">
+      <h2>今 日 必 读</h2>
+      <ol>
+        <li><b>GENIUS 法案听证：储备资产披露修正案进入表决程序</b><span class="star">★★★★★</span><span>PYMNTS · 14:32 · 意见截止 12-15</span></li>
+        <li><b>央行、外汇局便利化新规发布</b><span class="star">★★★★★</span><span>央行 · 10:18 · 2027 年施行</span></li>
+        <li><b>欧盟 PSD3/PSR 谈判进入最终轮</b><span class="star">★★★★</span><span>Crowdfund Insider · 13:05</span></li>
+        <li><b>CIPS 单月处理量创新高</b><span class="star">★★★</span><span>Crowdfund Insider · 09:02</span></li>
+      </ol>
+      <div class="sect"><h4>分 类 速 览</h4>
+        <ul><li>中国监管 <b>2</b></li><li>海外准入 <b>3</b></li><li>卡组织合规 <b>1</b></li><li>稳定币 <b>4</b> ▲</li><li>机构产品 <b>2</b></li><li>清算基建 <b>1</b></li></ul>
+        <p style="font-size:11.5px;color:#777;margin-top:4px">今日入库 250 · 去重合并 237 · 行情线剔除 38</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>InfoRadar 资讯雷达 · 摘要+链接，深读回原文</span><span>粤ICP备2026157959号</span></div>
+</div>
+</section>
+
+<!-- ============ 07 三文鱼财经风 ============ -->
+<section class="pane" id="d07" data-name="三文鱼财经风" data-thesis="FT 鲑鱼纸：财经读者的肌肉记忆，社论腔调里藏硬数据">
+<style>
+#d07{background:#fff1e5;color:#33302e;font:14px/1.7 Georgia,"Times New Roman","SimSun",serif}
+#d07 .stage{max-width:1040px;margin:0 auto;padding:24px 38px}
+#d07 .topbar{display:flex;gap:0;border-bottom:2.5px solid #33302e;font-size:12px}
+#d07 .topbar span{padding:5px 12px;border-right:1px solid #ccc1b4}
+#d07 .topbar span:first-child{padding-left:0;font-weight:700;color:#942f45}
+#d07 .topbar .date{margin-left:auto;border:0;padding-right:0;color:#7a6f66}
+#d07 h1{font-size:38px;font-weight:700;line-height:1.15;margin:18px 0 6px;letter-spacing:.005em}
+#d07 .standfirst{font-size:16.5px;font-style:italic;color:#5b534d;margin-bottom:12px;max-width:62ch}
+#d07 .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-top:2.5px solid #33302e}
+#d07 .col{padding:12px 18px 6px 0;border-right:1px solid #e3d5c8}
+#d07 .col:last-child{border-right:0;padding-right:0}
+#d07 .col h3{font-size:16px;font-weight:700;line-height:1.35;margin-bottom:5px}
+#d07 .col p{font-size:13px;color:#48403a;text-indent:2em}
+#d07 .col .meta{font-size:11.5px;color:#942f45;margin-top:4px}
+#d07 .rail{background:#f8e3d3;margin:14px 0;padding:12px 16px}
+#d07 .rail h4{font-size:12px;letter-spacing:.3em;color:#942f45;font-weight:700;margin-bottom:8px}
+#d07 .rail ol{list-style:none}
+#d07 .rail li{padding:7px 0;border-top:1px solid #e3cdb9;font-size:13.5px}
+#d07 .rail b{display:block}
+#d07 .rail span{font-size:11.5px;color:#8a7d72}
+#d07 .foot{margin-top:16px;border-top:2.5px solid #33302e;padding-top:8px;display:flex;justify-content:space-between;font-size:12px;color:#8a7d72}
+</style>
+<div class="stage">
+  <div class="topbar"><span>跨境支付</span><span>稳定币</span><span>监管</span><span>清算</span><span>机构</span><span class="date">2026 年 11 月 16 日 · 星期一 · 第 47 期</span></div>
+  <h1>GENIUS 听证聚焦储备披露，稳定币监管进入深水区</h1>
+  <p class="standfirst">参议院银行委员会的修正案将月度审计写入条款；同日，香港金管局指引意见征询进入最后一个月，亚欧两条监管线罕见地在同一周提速。</p>
+  <div class="cols">
+    <div class="col"><h3>央行、外汇局发布便利化新规</h3><p>本外币一体化资金池试点扩围，跨国公司跨境资金归集额度限制放宽，新规自 2027 年 1 月 1 日施行。</p><p class="meta">中国跨境支付监管 ★★★★★ · 央行</p></div>
+    <div class="col"><h3>欧盟 PSD3/PSR 进入最终轮谈判</h3><p>跨境牌照互认条款仍存分歧，非银行支付机构的准入通道成为最后的博弈点。</p><p class="meta">海外监管与市场准入 ★★★★ · CI</p></div>
+    <div class="col"><h3>Visa 收购稳定币结算初创</h3><p>金额未披露。卡组织以并购补齐跨境 B2B 结算基础设施，行业垂直整合加速。</p><p class="meta">支付机构与产品 ★★★★ · PYMNTS</p></div>
+  </div>
+  <div class="rail"><h4>雷 达 必 读</h4>
+    <ol>
+      <li><b>GENIUS 法案听证：储备披露修正案进入表决程序</b><span>★★★★★ · PYMNTS · 意见截止 12-15</span></li>
+      <li><b>央行、外汇局便利化新规：2027 年施行</b><span>★★★★★ · 央行</span></li>
+      <li><b>香港稳定币指引：意见征询 12-15 截止（剩 29 天）</b><span>★★★★ · 拟发行人关注牌照材料窗口</span></li>
+    </ol>
+  </div>
+  <p style="font-size:12.5px;color:#8a7d72">今日入库 250 · 去重合并 237 · 筛出 13 · 分类速览：中国监管 2 / 海外准入 3 / 卡组织 1 / 稳定币 4▲ / 机构产品 2 / 清算基建 1</p>
+  <div class="foot"><span>InfoRadar 资讯雷达 · FINANCIAL BRIEFING</span><span>粤ICP备2026157959号</span></div>
+</div>
+</section>
+
+<!-- ============ 08 快讯电稿风 ============ -->
+<section class="pane" id="d08" data-name="快讯电稿风" data-thesis="通讯社电稿：时间戳就是排序，急稿红标，读完即走">
+<style>
+#d08{background:#fafaf7;color:#1a1a1a;font:14px/1.7 "Segoe UI","Microsoft YaHei",sans-serif}
+#d08 .stage{max-width:900px;margin:0 auto;padding:24px 34px}
+#d08 .tape{display:flex;gap:28px;background:#1a1a1a;color:#e8e8e8;font:12px Consolas,monospace;padding:7px 14px;overflow:hidden;white-space:nowrap}
+#d08 .tape .u{color:#ff5c5c;font-weight:700}
+#d08 .head{display:flex;align-items:baseline;gap:16px;padding:16px 0 10px;border-bottom:2.5px solid #1a1a1a}
+#d08 .head h1{font-size:30px;font-weight:900;letter-spacing:.04em}
+#d08 .head .en{font-size:13px;letter-spacing:.3em;color:#666}
+#d08 .head .clock{margin-left:auto;font:13px Consolas,monospace;color:#666}
+#d08 .slug{display:flex;gap:10px;align-items:center;padding:10px 0 4px}
+#d08 .slug .s{background:#b01f24;color:#fff;font-weight:800;font-size:12px;padding:2px 10px;letter-spacing:.2em}
+#d08 .slug span{font-size:12.5px;color:#666}
+#d08 .flash{list-style:none}
+#d08 .flash li{display:grid;grid-template-columns:86px 1fr;gap:14px;padding:13px 4px;border-bottom:1px solid #e4e2da}
+#d08 .flash .ts{font:13px Consolas,monospace;color:#777;padding-top:2px}
+#d08 .flash h3{font-size:16.5px;font-weight:800;line-height:1.4}
+#d08 .flash p{font-size:13.5px;color:#333;margin-top:3px;max-width:74ch}
+#d08 .flash .tags{margin-top:5px;display:flex;gap:8px;flex-wrap:wrap}
+#d08 .flash .tags i{font-style:normal;font-size:11.5px;color:#666;border:1px solid #d8d5cb;padding:0 7px}
+#d08 .flash .tags i.red{color:#b01f24;border-color:#b01f24;font-weight:700}
+#d08 .flash.urgent{background:#fdf4f3;outline:1.5px solid #b01f24;padding-left:10px;padding-right:10px}
+#d08 .flash.urgent .ts{color:#b01f24;font-weight:700}
+#d08 .statline{display:flex;gap:22px;font-size:12.5px;color:#666;padding:10px 2px 0}
+#d08 .statline b{color:#1a1a1a;font-variant-numeric:tabular-nums}
+#d08 .foot{margin-top:16px;display:flex;justify-content:space-between;font-size:12px;color:#888}
+</style>
+<div class="stage">
+  <div class="tape"><span class="u">急稿</span><span>GENIUS 听证 14:32 进入储备条款辩论</span><span>央行新规 10:18 全文已入库</span><span>PSD3 最终轮 13:05</span><span>CIPS 数据 09:02</span><span>下一采集 17:12</span></div>
+  <div class="head"><h1>资讯雷达电讯</h1><span class="en">RADAR WIRE · 跨境支付</span><span class="clock">2026-11-16 16:42 GMT+8</span></div>
+  <div class="slug"><span class="s">今日必读</span><span>筛出 13 条 · 本轮更新 16:42 · 未读 5</span></div>
+  <ul class="flash">
+    <li class="urgent"><span class="ts">14:32:07</span><div><h3>美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露</h3><p>月度审计与储备构成披露成为辩论核心；条款若落地，跨境结算场景采用将向头部发行人集中。</p>
+      <div class="tags"><i class="red">必读</i><i>稳定币与数字资产支付</i><i>★★★★★</i><i>PYMNTS</i><i>意见截止 12-15</i></div></div></li>
+    <li><span class="ts">13:05:41</span><div><h3>欧盟 PSD3/PSR 三方谈判进入最终轮</h3><p>PSP 跨境牌照互认条款仍存分歧，非银行机构准入通道成博弈点。</p>
+      <div class="tags"><i>海外监管与市场准入</i><i>★★★★</i><i>Crowdfund Insider</i></div></div></li>
+    <li><span class="ts">10:18:22</span><div><h3>央行、外汇局发布跨境贸易投资便利化新规</h3><p>本外币一体化资金池试点扩围，2027-01-01 施行。</p>
+      <div class="tags"><i>中国跨境支付监管</i><i>★★★★★</i><i>央行</i></div></div></li>
+    <li><span class="ts">09:47:10</span><div><h3>Visa 收购稳定币结算基础设施初创公司</h3><p>金额未披露，补齐跨境 B2B 支付版图。</p>
+      <div class="tags"><i>支付机构与产品</i><i>★★★★</i><i>PYMNTS</i></div></div></li>
+    <li><span class="ts">09:02:55</span><div><h3>CIPS 单月处理金额创历史新高</h3><p>直接参与者扩至 168 家。</p>
+      <div class="tags"><i>清算与基础设施</i><i>★★★</i><i>Crowdfund Insider</i></div></div></li>
+  </ul>
+  <div class="statline"><span>今日入库 <b>250</b></span><span>去重合并 <b>237</b></span><span>筛出 <b>13</b></span><span>行情线剔除 <b>38</b></span><span>信源 <b>2/2</b></span></div>
+  <div class="foot"><span>InfoRadar 资讯雷达 · 通讯社式快讯流</span><span>粤ICP备2026157959号</span></div>
+</div>
+</section>
+
+<!-- ============ 09 交易大厅风 ============ -->
+<section class="pane" id="d09" data-name="交易大厅风" data-thesis="交易厅行情墙：分类是热力墙，条目是大屏榜，升温一眼可见">
+<style>
+#d09{background:#0e1216;color:#dfe6ec;font:13px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+#d09 .stage{padding:20px 24px}
+#d09 .top{display:flex;align-items:center;gap:14px;border-bottom:1px solid #232c34;padding-bottom:10px}
+#d09 .top h1{font-size:22px;font-weight:800;letter-spacing:.05em}
+#d09 .top .live{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#39d98a}
+#d09 .top .live i{width:8px;height:8px;border-radius:50%;background:#39d98a}
+#d09 .top .clock{margin-left:auto;font:13px Consolas,monospace;color:#77828c}
+#d09 .wall{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}
+#d09 .tile{padding:12px 12px 10px;border:1px solid #232c34;background:#141a20;position:relative}
+#d09 .tile b{font-size:34px;font-variant-numeric:tabular-nums;color:#fff;line-height:1}
+#d09 .tile span{display:block;font-size:12px;color:#8a95a0;margin-top:4px}
+#d09 .tile .d{position:absolute;top:10px;right:10px;font:11px Consolas,monospace}
+#d09 .tile.hot{background:#2a1a18;border-color:#5a2e28}
+#d09 .tile.hot b{color:#ff6b52}
+#d09 .tile.hot .d{color:#ff6b52}
+#d09 .cols{display:grid;grid-template-columns:1fr 300px;gap:14px}
+#d09 .board{border:1px solid #232c34;background:#141a20}
+#d09 .board h2, #d09 .side h2{font-size:12px;letter-spacing:.16em;color:#77828c;padding:8px 12px;border-bottom:1px solid #232c34;font-weight:600}
+#d09 .row{display:grid;grid-template-columns:64px 1fr 74px 58px;gap:10px;padding:10px 12px;border-bottom:1px solid #1a2128;align-items:center}
+#d09 .row:hover{background:#181f26}
+#d09 .row .t{font:12px Consolas,monospace;color:#77828c}
+#d09 .row h3{font-size:14.5px;font-weight:700;color:#e8eef4}
+#d09 .row .cat{font-size:11.5px;color:#5fa8d3}
+#d09 .row .st{color:#f0b429;letter-spacing:1.5px;font-size:12.5px;text-align:right}
+#d09 .row.must{background:#241514}
+#d09 .row.must h3{color:#ff8f7d}
+#d09 .side{border:1px solid #232c34;background:#141a20}
+#d09 .side .big{display:flex;gap:10px;align-items:baseline;padding:12px}
+#d09 .side .big b{font-size:44px;color:#fff;font-variant-numeric:tabular-nums;line-height:1}
+#d09 .side .big span{font-size:12px;color:#8a95a0}
+#d09 .bars{display:flex;align-items:flex-end;gap:5px;height:64px;padding:0 12px 12px}
+#d09 .bars i{flex:1;background:#2b4a63}
+#d09 .bars i:last-child{background:#f0b429}
+#d09 .side .wl{list-style:none}
+#d09 .side .wl li{display:flex;justify-content:space-between;padding:7px 12px;border-top:1px solid #1a2128;font-size:13px}
+#d09 .side .wl .up{color:#39d98a}
+#d09 .foot{margin-top:14px;display:flex;gap:20px;font-size:11.5px;color:#5b6670;border-top:1px solid #232c34;padding-top:8px}
+</style>
+<div class="stage">
+  <div class="top"><h1>跨境支付 · 交易大厅</h1><span class="live"><i></i>REALTIME FEED</span><span>热度衰减 36H · 热度=信源权重×重要度×时间衰减</span><span class="clock">2026-11-16 16:42</span></div>
+  <div class="wall">
+    <div class="tile"><b>2</b><span>中国监管</span></div>
+    <div class="tile"><b>3</b><span>海外准入</span><i class="d">+1</i></div>
+    <div class="tile"><b>1</b><span>卡组织合规</span></div>
+    <div class="tile hot"><b>4</b><span>稳定币</span><i class="d">+2</i></div>
+    <div class="tile"><b>2</b><span>机构产品</span></div>
+    <div class="tile"><b>1</b><span>清算基建</span></div>
+  </div>
+  <div class="cols">
+    <div class="board"><h2>今日榜单 · 热度序</h2>
+      <div class="row must"><span class="t">14:32</span><div><h3>美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露</h3><span class="cat">稳定币 · PYMNTS · 截止 12-15</span></div><span class="st">★★★★★</span><span></span></div>
+      <div class="row"><span class="t">10:18</span><div><h3>央行、外汇局发布便利化新规，扩大一体化试点</h3><span class="cat">中国监管 · 央行 · 2027-01-01 施行</span></div><span class="st">★★★★★</span><span></span></div>
+      <div class="row"><span class="t">13:05</span><div><h3>欧盟 PSD3/PSR 进入最终轮，牌照条款存分歧</h3><span class="cat">海外准入 · CI</span></div><span class="st">★★★★</span><span></span></div>
+      <div class="row"><span class="t">09:47</span><div><h3>Visa 收购稳定币结算基础设施初创</h3><span class="cat">机构产品 · PYMNTS</span></div><span class="st">★★★★</span><span></span></div>
+    </div>
+    <div class="side">
+      <h2>今日筛出 / 七日走势</h2>
+      <div class="big"><b>13</b><span>今日筛出<br>昨日 9 · 周均 11</span></div>
+      <div class="bars"><i style="height:40%"></i><i style="height:55%"></i><i style="height:35%"></i><i style="height:70%"></i><i style="height:50%"></i><i style="height:62%"></i><i style="height:100%"></i></div>
+      <h2>主体追踪</h2>
+      <ul class="wl"><li><span>HKMA</span><span class="up">▲ 2 条</span></li><li><span>Visa</span><span class="up">▲ 1 条</span></li><li><span>欧盟委员会</span><span class="up">▲ 1 条</span></li><li><span>CIPS</span><span>— 持平</span></li></ul>
+    </div>
+  </div>
+  <div class="foot"><span>今日入库 250 · 去重合并 237 · 行情线剔除 38</span><span>InfoRadar 资讯雷达</span><span style="margin-left:auto">粤ICP备2026157959号</span></div>
+</div>
+</section>
+
+<!-- ============ 10 银行月结单风 ============ -->
+<section class="pane" id="d10" data-name="银行月结单风" data-thesis="对账单：把每日情报当流水记，期初期末一目了然">
+<style>
+#d10{background:#eef1f4;color:#222;font:13.5px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+#d10 .stage{max-width:920px;margin:0 auto;padding:26px 36px}
+#d10 .sheet{background:#fff;border:1px solid #c9d2da;box-shadow:0 6px 24px rgba(30,50,70,.08)}
+#d10 .band{background:#1f3a5c;color:#fff;padding:18px 26px;display:flex;align-items:baseline;gap:18px}
+#d10 .band h1{font-size:21px;letter-spacing:.06em;font-weight:700}
+#d10 .band small{opacity:.75}
+#d10 .band .acct{margin-left:auto;text-align:right;font:12px Consolas,monospace}
+#d10 .info{display:flex;gap:26px;padding:12px 26px;border-bottom:1.5px solid #1f3a5c;font-size:12.5px;color:#555}
+#d10 .info b{color:#222}
+#d10 .bal{display:flex;gap:30px;padding:14px 26px;background:#f6f8fa;border-bottom:1px solid #dde4ea}
+#d10 .bal div{flex:1}
+#d10 .bal span{display:block;font-size:11.5px;color:#777;letter-spacing:.05em}
+#d10 .bal b{font-size:22px;font-variant-numeric:tabular-nums;color:#1f3a5c}
+#d10 table{width:100%;border-collapse:collapse;font-size:13px}
+#d10 th{font-size:11px;letter-spacing:.14em;color:#77828c;text-align:left;padding:8px 12px;border-bottom:1.5px solid #1f3a5c;font-weight:600;background:#fff}
+#d10 td{padding:9px 12px;border-bottom:1px solid #edf1f4;vertical-align:top}
+#d10 td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-family:Consolas,monospace}
+#d10 .must td{background:#fdf6ec}
+#d10 .must .flag{color:#a1622a;font-weight:700;font-size:11px;border:1px solid #a1622a;padding:0 6px}
+#d10 .cat{font-size:11.5px;color:#4a6b8a}
+#d10 .stamp{display:inline-block;transform:rotate(-6deg);border:2px solid #2e7d4f;color:#2e7d4f;font-weight:800;padding:2px 10px;font-size:13px;border-radius:4px}
+#d10 .micr{margin-top:14px;border:1px dashed #b8c3cd;padding:8px 14px;font:15px "Courier New",monospace;letter-spacing:.28em;color:#1f3a5c;background:#fff}
+#d10 .foot{margin-top:14px;display:flex;justify-content:space-between;font-size:12px;color:#77828c}
+</style>
+<div class="stage">
+  <div class="sheet">
+    <div class="band"><h1>资讯雷达 · 跨境支付账户</h1><small>CROSS-BORDER INTELLIGENCE STATEMENT</small><div class="acct">账号 ACCT-PAY-2026<br>币种 CNY · 摘要制</div></div>
+    <div class="info"><span>对账周期：<b>2026-11-10 至 2026-11-16</b></span><span>账户名：<b>InfoRadar 资讯雷达</b></span><span>状态：<b>正常 · 信源 2/2 在线</b></span></div>
+    <div class="bal"><div><span>本期入库</span><b>1,642</b></div><div><span>去重合并</span><b>1,551</b></div><div><span>本期筛出</span><b>68</b></div><div><span>今日筛出</span><b>13</b></div><div><span>未读结余</span><b>5</b></div></div>
+    <table>
+      <tr><th style="width:88px">日期</th><th style="width:64px">摘要</th><th>交易内容（标题）</th><th style="width:110px">分类</th><th style="width:70px">重要度</th><th style="width:76px">余额*</th></tr>
+      <tr class="must"><td class="num">11-16</td><td><span class="flag">必读</span></td><td>美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露（意见截止 12-15）</td><td class="cat">稳定币</td><td class="num">★★★★★</td><td class="num">13</td></tr>
+      <tr><td class="num">11-16</td><td>入账</td><td>央行、外汇局发布便利化新规，扩大本外币一体化资金池试点</td><td class="cat">中国监管</td><td class="num">★★★★★</td><td class="num">12</td></tr>
+      <tr><td class="num">11-16</td><td>入账</td><td>欧盟 PSD3/PSR 三方谈判进入最终轮</td><td class="cat">海外准入</td><td class="num">★★★★</td><td class="num">11</td></tr>
+      <tr><td class="num">11-16</td><td>入账</td><td>Visa 收购稳定币结算基础设施初创公司</td><td class="cat">机构产品</td><td class="num">★★★★</td><td class="num">10</td></tr>
+      <tr><td class="num">11-16</td><td>入账</td><td>CIPS 单月处理金额创历史新高，参与者扩至 168 家</td><td class="cat">清算基建</td><td class="num">★★★</td><td class="num">9</td></tr>
+      <tr><td class="num">11-15</td><td>入账</td><td>新加坡金管局对本地收单机构开出 AML 罚单</td><td class="cat">海外准入</td><td class="num">★★★</td><td class="num">8</td></tr>
+    </table>
+    <div style="padding:10px 26px;display:flex;align-items:center;gap:14px"><span class="stamp">AI 已核对</span><span style="font-size:12px;color:#77828c">* 余额 = 当日剩余未读筛出条目 · 行情类播报 38 笔按排除线自动冲正</span></div>
+    <div class="micr">⑆0472⑆ 1331⑆ 1611⑆ PAY2026⑆ INFORADAR⑆ 047⑆</div>
+  </div>
+  <div class="foot"><span>InfoRadar 资讯雷达 · 本对账单由 AI 自动生成</span><span>粤ICP备2026157959号</span></div>
+</div>
+</section>
+<!-- ============ 11 汇票凭证风 ============ -->
+<section class="pane" id="d11" data-name="汇票凭证风" data-thesis="票据凭证：情报即有价凭证，筛选量即票面金额，庄重防伪">
+<style>
+#d11{background:#f3ecdb;color:#26221a;font:14px/1.8 Georgia,"SimSun","Songti SC",serif}
+#d11 .stage{max-width:960px;margin:0 auto;padding:30px 30px}
+#d11 .note{position:relative;background:#faf5e6;border:2px solid #6b5d3f;padding:6px;box-shadow:0 10px 30px rgba(80,64,30,.18)}
+#d11 .inner{border:1.5px solid #6b5d3f;padding:26px 34px;position:relative}
+#d11 .inner::before{content:"";position:absolute;inset:5px;border:1px solid #b3a582;pointer-events:none}
+#d11 h1{text-align:center;font-size:30px;letter-spacing:.3em;font-weight:700;margin-bottom:2px}
+#d11 .en{text-align:center;font-size:11px;letter-spacing:.34em;color:#8a7c5c;margin-bottom:14px}
+#d11 .fields{display:grid;grid-template-columns:1fr 1fr;gap:4px 34px;font-size:13.5px;margin-bottom:12px}
+#d11 .fields span{color:#6d60455c}
+#d11 .amount{display:flex;align-items:baseline;gap:16px;border-top:1.5px solid #6b5d3f;border-bottom:1.5px solid #6b5d3f;padding:10px 2px;margin:8px 0 14px}
+#d11 .amount b{font-size:25px;letter-spacing:.08em}
+#d11 .amount .cap{font-size:17px}
+#d11 .rows{list-style:none}
+#d11 .rows li{display:grid;grid-template-columns:56px 1fr 66px 62px;gap:10px;padding:9px 2px;border-bottom:1px dashed #c9bb96;font-size:13.5px;align-items:baseline}
+#d11 .rows li:first-child{background:#f2e8cd;font-weight:700}
+#d11 .rows .no{font-variant-numeric:tabular-nums;color:#6d6045}
+#d11 .rows .st{color:#8a6d1f;letter-spacing:1.5px;font-size:12.5px;text-align:right}
+#d11 .rows .src{text-align:right;font-size:12px;color:#8a7c5c}
+#d11 .memo{margin-top:14px;display:flex;gap:24px;align-items:center;font-size:13px}
+#d11 .seal{width:84px;height:84px;border:3px solid rgba(176,31,36,.7);border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;transform:rotate(10deg);color:rgba(176,31,36,.75);font-weight:700;font-size:13px;text-align:center;line-height:1.4}
+#d11 .duty{width:52px;height:62px;background:repeating-linear-gradient(45deg,#b01f24 0 3px,#8d181d 3px 6px);flex:none;position:relative}
+#d11 .duty span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;writing-mode:vertical-rl;letter-spacing:.2em}
+#d11 .sign{margin-left:auto;text-align:center;font-size:12px;color:#6d6045}
+#d11 .sign i{display:block;font-family:"Segoe Script","KaiTi",cursive;font-size:22px;color:#3a3028;font-style:normal;border-bottom:1px solid #6b5d3f;padding:0 26px 2px;margin-bottom:3px}
+#d11 .foot{margin-top:14px;display:flex;justify-content:space-between;font-size:11.5px;color:#8a7c5c}
+</style>
+<div class="stage">
+  <div class="note"><div class="inner">
+    <h1>跨境支付情报票</h1>
+    <p class="en">BILL OF INTELLIGENCE · EXCHANGE</p>
+    <div class="fields">
+      <div><span>出票日期：</span>2026 年 11 月 16 日</div><div><span>票号：</span>PAY-2026-047</div>
+      <div><span>付款人：</span>InfoRadar 采集引擎</div><div><span>收款人：</span>跨境支付版块读者</div>
+    </div>
+    <div class="amount"><span>凭票筛出</span><b class="cap">拾叁条整</b><span style="margin-left:auto;font-variant-numeric:tabular-nums">（¥ 13 条 · 今日入库 250 · 合并 237）</span></div>
+    <ul class="rows">
+      <li><span class="no">№1</span><span>美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露 —— 见票即读，意见截止 12-15</span><span class="st">★★★★★</span><span class="src">PYMNTS</span></li>
+      <li><span class="no">№2</span><span>央行、外汇局发布跨境贸易投资便利化新规</span><span class="st">★★★★★</span><span class="src">央行</span></li>
+      <li><span class="no">№3</span><span>欧盟 PSD3/PSR 三方谈判进入最终轮</span><span class="st">★★★★</span><span class="src">CI</span></li>
+      <li><span class="no">№4</span><span>Visa 收购稳定币结算基础设施初创公司</span><span class="st">★★★★</span><span class="src">PYMNTS</span></li>
+      <li><span class="no">№5</span><span>CIPS 单月处理金额创历史新高</span><span class="st">★★★</span><span class="src">CI</span></li>
+    </ul>
+    <div class="memo">
+      <div class="duty"><span>印花税票</span></div>
+      <div class="seal">凭票即读<br>雷达专用章</div>
+      <div class="sign">复核<i>AI 全量摘要</i>出票<i>资讯雷达</i></div>
+    </div>
+  </div></div>
+  <div class="foot"><span>InfoRadar 资讯雷达 · 票据式情报凭证</span><span>粤ICP备2026157959号</span></div>
+</div>
+</section>
+
+<!-- ============ 12 报关单证风 ============ -->
+<section class="pane" id="d12" data-name="报关单证风" data-thesis="报关单：情报是进口货物，AI 是海关，放行即筛出">
+<style>
+#d12{background:#f2f6f1;color:#1c2b20;font:13px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+#d12 .stage{max-width:1000px;margin:0 auto;padding:26px 32px}
+#d12 form{background:#fff;border:2px solid #2c4a38;box-shadow:0 8px 26px rgba(30,60,40,.1)}
+#d12 .cap{background:#2c4a38;color:#fff;padding:10px 18px;display:flex;gap:14px;align-items:baseline}
+#d12 .cap h1{font-size:19px;letter-spacing:.18em;font-weight:700}
+#d12 .cap span{font-size:11px;opacity:.8;letter-spacing:.1em}
+#d12 .cap .no{margin-left:auto;font:13px Consolas,monospace}
+#d12 .grid{display:grid;grid-template-columns:repeat(4,1fr)}
+#d12 .cell{border-right:1px solid #9db3a5;border-bottom:1px solid #9db3a5;padding:7px 10px}
+#d12 .cell:nth-child(4n){border-right:0}
+#d12 .cell label{display:block;font-size:10px;color:#5b7263;letter-spacing:.08em}
+#d12 .cell b{font-size:13.5px;font-weight:600}
+#d12 .cell b.mono{font-family:Consolas,monospace}
+#d12 .itemhead{display:flex;background:#e4ede6;padding:8px 12px;font-size:11px;letter-spacing:.12em;color:#2c4a38;border-top:1.5px solid #2c4a38;border-bottom:1px solid #9db3a5;font-weight:700}
+#d12 .item{display:grid;grid-template-columns:30px 74px 1fr 110px 60px 66px 54px;gap:8px;align-items:center;padding:9px 12px;border-bottom:1px solid #d8e2da;font-size:13px}
+#d12 .item:last-child{border-bottom:0}
+#d12 .cb{width:15px;height:15px;border:1.6px solid #2c4a38;display:inline-block;position:relative}
+#d12 .cb.on::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#2c4a38;font-weight:900}
+#d12 .code{font:12px Consolas,monospace;color:#3d6b50}
+#d12 .item h3{font-size:14px;font-weight:600}
+#d12 .item .st{color:#8a6d1f;letter-spacing:1px;font-size:12px}
+#d12 .item .src{font-size:12px;color:#5b7263}
+#d12 .item.must{background:#eef4ea}
+#d12 .item.must h3{font-weight:800}
+#d12 .total{display:flex;gap:0;border-top:1.5px solid #2c4a38}
+#d12 .total div{flex:1;padding:9px 12px;border-right:1px solid #9db3a5;font-size:12px;color:#3a5244}
+#d12 .total div:last-child{border-right:0}
+#d12 .total b{display:block;font-size:17px;color:#1c2b20;font-variant-numeric:tabular-nums}
+#d12 .decl{display:flex;align-items:center;gap:16px;padding:12px 18px;font-size:12px;color:#3a5244}
+#d12 .pass{border:2.5px solid #b01f24;color:#b01f24;font-weight:800;transform:rotate(-5deg);padding:3px 12px;font-size:14px;border-radius:6px;letter-spacing:.12em}
+#d12 .foot{margin-top:12px;display:flex;justify-content:space-between;font-size:11.5px;color:#6b8273}
+</style>
+<div class="stage">
+  <form>
+    <div class="cap"><h1>跨境支付情报进口报关单</h1><span>INFORMATION IMPORT DECLARATION</span><span class="no">单号 2026-PAY-0047</span></div>
+    <div class="grid">
+      <div class="cell"><label>申报单位</label><b>InfoRadar 资讯雷达</b></div>
+      <div class="cell"><label>贸易方式</label><b>RSS 直采进口</b></div>
+      <div class="cell"><label>申报日期</label><b class="mono">2026-11-16 16:42</b></div>
+      <div class="cell"><label>征税比例</label><b>行情线剔除 38 票</b></div>
+      <div class="cell"><label>进口口岸</label><b>PYMNTS / Crowdfund Insider</b></div>
+      <div class="cell"><label>证放行式</label><b>LLM 全量审单</b></div>
+      <div class="cell"><label>本期税号</label><b class="mono">第 47 期</b></div>
+      <div class="cell"><label>毛重/净重</label><b>入库 250 / 筛出 13</b></div>
+    </div>
+    <div class="itemhead"><span style="width:30px">核</span><span style="width:74px">商品编号</span><span>品名 · 规格型号</span><span style="width:110px">归类（税则）</span><span style="width:60px">重要度</span><span style="width:66px">原产国</span><span style="width:54px">信源</span></div>
+    <div class="item must"><span class="cb on"></span><span class="code">CP-04.11</span><h3>美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露</h3><span class="code">稳定币与数字资产支付</span><span class="st">★★★★★</span><span class="src">US</span><span class="src">PYMNTS</span></div>
+    <div class="item"><span class="cb on"></span><span class="code">CP-01.08</span><h3>央行、外汇局发布跨境贸易投资便利化新规</h3><span class="code">中国跨境支付监管</span><span class="st">★★★★★</span><span class="src">CN</span><span class="src">央行</span></div>
+    <div class="item"><span class="cb on"></span><span class="code">CP-02.15</span><h3>欧盟 PSD3/PSR 三方谈判进入最终轮</h3><span class="code">海外监管与市场准入</span><span class="st">★★★★</span><span class="src">EU</span><span class="src">CI</span></div>
+    <div class="item"><span class="cb on"></span><span class="code">CP-05.02</span><h3>Visa 收购稳定币结算基础设施初创公司</h3><span class="code">支付机构与产品</span><span class="st">★★★★</span><span class="src">US</span><span class="src">PYMNTS</span></div>
+    <div class="item"><span class="cb"></span><span class="code">CP-06.01</span><h3>CIPS 单月处理金额创历史新高</h3><span class="code">清算与基础设施</span><span class="st">★★★</span><span class="src">INT</span><span class="src">CI</span></div>
+    <div class="total">
+      <div><b>13</b>本期放行（筛出）</div><div><b>237</b>拼箱并货（去重）</div><div><b>2/2</b>口岸在线（信源）</div><div><b>5</b>待提货（未读）</div><div><b>29 天</b>最急期限（12-15 截止）</div>
+    </div>
+    <div class="decl"><span class="pass">AI 审单放行</span><span>申报单位承诺：以上情报均经全量中文摘要与重要度分级，无价格播报混入。查验异常可回溯原文链接。</span></div>
+  </form>
+  <div class="foot"><span>InfoRadar 资讯雷达 · 单证式情报台</span><span>粤ICP备2026157959号</span></div>
+</div>
+</section>
+
+<!-- ============ 13 航运提单风 ============ -->
+<section class="pane" id="d13" data-name="航运提单风" data-thesis="货代提单：情报是到港货，标题是货名，必读是大宗货优先卸">
+<style>
+#d13{background:#f5f2ea;color:#2d2a22;font:13.5px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+#d13 .stage{max-width:1000px;margin:0 auto;padding:26px 30px}
+#d13 .bl{background:#fffdf7;border:1.5px solid #8a8368;padding:0;box-shadow:0 8px 24px rgba(90,80,50,.12)}
+#d13 .bhead{display:flex;gap:14px;border-bottom:1.5px solid #8a8368;padding:14px 20px 10px;align-items:flex-end}
+#d13 .bhead .co{font-size:21px;font-weight:800;letter-spacing:.14em}
+#d13 .bhead .co small{display:block;font-size:10px;letter-spacing:.3em;color:#8a8368;font-weight:400}
+#d13 .bhead .title{font-size:15px;font-weight:700;letter-spacing:.1em;margin-left:8px;padding-bottom:2px}
+#d13 .bhead .bno{margin-left:auto;text-align:right;font:12px Consolas,monospace;color:#6d6752}
+#d13 .fields{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #c8c1a4}
+#d13 .fields div{padding:8px 18px;border-right:1px solid #c8c1a4}
+#d13 .fields div:nth-child(3n){border-right:0}
+#d13 .fields label{display:block;font-size:10px;letter-spacing:.14em;color:#8a8368}
+#d13 .fields b{font-size:13px}
+#d13 .fields b.mono{font-family:Consolas,monospace;letter-spacing:.06em}
+#d13 table{width:100%;border-collapse:collapse}
+#d13 th{font-size:10.5px;letter-spacing:.12em;color:#6d6752;text-align:left;padding:7px 18px;border-bottom:1.5px solid #8a8368;background:#f3efe0;font-weight:700}
+#d13 td{padding:9px 18px;border-bottom:1px solid #e7e1cc;vertical-align:top;font-size:13px}
+#d13 .cntr{font:12px Consolas,monospace;white-space:nowrap;color:#5a543e;letter-spacing:.04em}
+#d13 td h3{font-size:14px;font-weight:700;letter-spacing:.01em}
+#d13 .bulk h3::after{content:"大宗优先卸";font-size:10px;color:#b01f24;border:1px solid #b01f24;padding:0 6px;margin-left:8px;vertical-align:2px;letter-spacing:.08em}
+#d13 .st{color:#8a6d1f;letter-spacing:1.5px;font-size:12px;white-space:nowrap}
+#d13 .hold{display:flex;gap:0;border-top:1.5px solid #8a8368}
+#d13 .hold div{flex:1;padding:9px 18px;border-right:1px solid #c8c1a4;font-size:11px;color:#6d6752}
+#d13 .hold div:last-child{border-right:0}
+#d13 .hold b{display:block;font-size:16px;color:#2d2a22;font-variant-numeric:tabular-nums}
+#d13 .signrow{display:flex;padding:12px 18px 16px;gap:30px;font-size:11px;color:#6d6752}
+#d13 .signrow i{font-style:normal;display:block;border-bottom:1px solid #8a8368;margin-bottom:4px;padding:0 60px 6px}
+#d13 .foot{margin-top:12px;display:flex;justify-content:space-between;font-size:11.5px;color:#8a8368}
+</style>
+<div class="stage">
+  <div class="bl">
+    <div class="bhead"><div class="co">RADAR LINE<small>INFORADAR SHIPPING</small></div><div class="title">情报舱单 · B/L</div><div class="bno">B/L NO. RD-PAY-047<br>船名：RSS 采集轮 · 航次 V.2026-47</div></div>
+    <div class="fields">
+      <div><label>发货人 SHIPPER</label><b>PYMNTS / Crowdfund Insider</b></div>
+      <div><label>收货人 CONSIGNEE</label><b>跨境支付版块 · 每日读者</b></div>
+      <div><label>装/卸港 PORT</label><b>装港：源站 · 卸港：雷达仓</b></div>
+    </div>
+    <table>
+      <tr><th style="width:150px">集装箱号</th><th>货名 DESCRIPTION OF GOODS</th><th style="width:130px">货类</th><th style="width:78px">等级</th><th style="width:70px">件数</th></tr>
+      <tr class="bulk"><td class="cntr">MAEU 4271956</td><td><h3>美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露</h3>意见征询 12-15 截止，随附温控（时效敏感）</td><td>稳定币</td><td class="st">★★★★★</td><td class="cntr">1</td></tr>
+      <tr><td class="cntr">CIPS 0016833</td><td><h3>央行、外汇局发布跨境贸易投资便利化新规</h3>2027-01-01 启运，普货</td><td>中国监管</td><td class="st">★★★★★</td><td class="cntr">1</td></tr>
+      <tr><td class="cntr">EUDC 3308841</td><td><h3>欧盟 PSD3/PSR 三方谈判进入最终轮</h3>牌照互认条款仍在理货</td><td>海外准入</td><td class="st">★★★★</td><td class="cntr">1</td></tr>
+      <tr><td class="cntr">VIS4 7712003</td><td><h3>Visa 收购稳定币结算基础设施初创公司</h3>危险品申报：无（金额未披露）</td><td>机构产品</td><td class="st">★★★★</td><td class="cntr">1</td></tr>
+      <tr><td class="cntr">SWFT 9910457</td><td><h3>CIPS 单月处理金额创历史新高</h3>直接参与者 168 家，舱位扩容</td><td>清算基建</td><td class="st">★★★</td><td class="cntr">1</td></tr>
+    </table>
+    <div class="hold">
+      <div><b>250</b>本航次收货（入库）</div><div><b>237</b>拼箱并柜（去重）</div><div><b>13</b>放行提货（筛出）</div><div><b>38</b>退关（行情线剔除）</div><div><b>12-15</b>最急 free time</div>
+    </div>
+    <div class="signrow"><span><i></i>船长签发 AI 摘要</span><span><i></i>理货员 LLM 分级</span><span style="margin-left:auto"><i></i>提单日期 2026-11-16</span></div>
+  </div>
+  <div class="foot"><span>InfoRadar 资讯雷达 · 货代式情报舱单</span><span>粤ICP备2026157959号</span></div>
+</div>
+</section>
+
+<!-- ============ 14 卡面权益风 ============ -->
+<section class="pane" id="d14" data-name="卡面权益风" data-thesis="信用卡面：版块即一张卡，权益即情报模块，塑料质感自带金融属性">
+<style>
+#d14{background:radial-gradient(1200px 600px at 20% -10%,#1c3050 0%,#0d1526 55%,#0a0f1c 100%);color:#e8edf5;font:13.5px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+#d14 .stage{padding:28px 34px}
+#d14 .layout{display:grid;grid-template-columns:400px 1fr;gap:30px;align-items:start}
+#d14 .card{aspect-ratio:1.586;border-radius:20px;position:relative;padding:24px 26px;color:#f5f0e4;
+  background:linear-gradient(135deg,#23324e 0%,#3b2f55 46%,#5c3a4e 100%);box-shadow:0 24px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.25);
+  display:flex;flex-direction:column}
+#d14 .card .top{display:flex;align-items:flex-start;gap:12px}
+#d14 .card .brand{font-size:15px;font-weight:800;letter-spacing:.14em;font-style:italic}
+#d14 .card .brand small{display:block;font-size:9.5px;letter-spacing:.3em;opacity:.7;font-style:normal;font-weight:400}
+#d14 .waves{margin-left:auto;display:flex;gap:4px;align-items:center}
+#d14 .waves i{width:12px;height:12px;border:2px solid #f0c674;border-radius:50%;opacity:0}
+#d14 .waves i:nth-child(1){opacity:.9}#d14 .waves i:nth-child(2){opacity:.55}#d14 .waves i:nth-child(3){opacity:.3}
+#d14 .chip{width:44px;height:33px;border-radius:7px;background:linear-gradient(140deg,#f5d989,#c9a557 55%,#a8833d);position:relative;margin:20px 0 4px}
+#d14 .chip::after{content:"";position:absolute;inset:6px 5px;border:1.2px solid rgba(90,66,20,.5);border-radius:4px}
+#d14 .card .num{font:24px/1.2 Consolas,monospace;letter-spacing:.14em;text-shadow:0 1px 1px rgba(0,0,0,.5);margin:14px 0 4px}
+#d14 .card .emb{font-size:11px;letter-spacing:.18em;opacity:.85;text-shadow:0 1px 1px rgba(0,0,0,.5)}
+#d14 .card .bottom{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between}
+#d14 .card .valid{font-size:11px;opacity:.8;text-shadow:0 1px 1px rgba(0,0,0,.5)}
+#d14 .card .netlogo{display:flex;gap:6px}
+#d14 .card .netlogo i{width:30px;height:30px;border-radius:50%;border:2.5px solid #f0c674;display:inline-block}
+#d14 .card .netlogo i:last-child{margin-left:-16px;border-color:#e8edf5}
+#d14 .benefits{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+#d14 .ben{border:1px solid rgba(232,237,245,.16);border-radius:12px;padding:12px 14px;background:rgba(232,237,245,.05)}
+#d14 .ben h4{font-size:11px;letter-spacing:.2em;color:#9fb0c8;font-weight:600}
+#d14 .ben b{display:block;font-size:19px;margin-top:3px;color:#fff}
+#d14 .ben b em{font-style:normal;color:#f0c674}
+#d14 .txns{border:1px solid rgba(232,237,245,.16);border-radius:14px;overflow:hidden;background:rgba(13,21,38,.5)}
+#d14 .txns h3{font-size:12px;letter-spacing:.2em;color:#9fb0c8;padding:10px 16px;border-bottom:1px solid rgba(232,237,245,.12);font-weight:600}
+#d14 .txn{display:grid;grid-template-columns:1fr 120px 60px 66px;gap:10px;padding:11px 16px;border-bottom:1px solid rgba(232,237,245,.08);align-items:center}
+#d14 .txn:last-child{border-bottom:0}
+#d14 .txn h4{font-size:14px;font-weight:600;color:#f2f5fa}
+#d14 .txn .mcc{font-size:11.5px;color:#8fa1ba}
+#d14 .txn .pts{font:12.5px Consolas,monospace;color:#f0c674;text-align:right}
+#d14 .txn .dt{font:11.5px Consolas,monospace;color:#8fa1ba;text-align:right}
+#d14 .txn.must{background:rgba(240,198,116,.1)}
+#d14 .txn.must h4::after{content:"权益焦点";font-size:10px;color:#0d1526;background:#f0c674;border-radius:3px;padding:1px 6px;margin-left:8px;vertical-align:2px;letter-spacing:.1em}
+#d14 .foot{margin-top:16px;display:flex;gap:20px;font-size:11.5px;color:#7688a1}
+</style>
+<div class="stage">
+  <div class="layout">
+    <div class="card">
+      <div class="top"><div class="brand">InfoRadar<small>CROSS-BORDER PAYMENTS</small></div><div class="waves"><i></i><i></i><i></i></div></div>
+      <div class="chip"></div>
+      <div class="num">4716 2026 1116 0013</div>
+      <div class="emb">持卡人 CARDHOLDER · 资讯雷达读者</div>
+      <div class="bottom"><div class="valid">有效期 VALID THRU · 第 47 期<br>热度衰减 36H</div><div class="netlogo"><i></i><i></i></div></div>
+    </div>
+    <div>
+      <div class="benefits">
+        <div class="ben"><h4>今日筛出</h4><b><em>13</em> 条</b></div>
+        <div class="ben"><h4>去重合并</h4><b>237 条</b></div>
+        <div class="ben"><h4>未读权益</h4><b>5 条待享</b></div>
+        <div class="ben"><h4>最急截止</h4><b><em>29</em> 天 · 12-15</b></div>
+      </div>
+      <div class="txns"><h3>今日交易明细 · TRANSACTIONS</h3>
+        <div class="txn must"><div><h4>美参议院就 GENIUS 法案举行听证，储备披露成焦点</h4><span class="mcc">稳定币与数字资产支付 · 意见截止 12-15</span></div><span class="dt">14:32</span><span class="pts">★★★★★</span><span class="dt">PYMNTS</span></div>
+        <div class="txn"><div><h4>央行、外汇局发布跨境贸易投资便利化新规</h4><span class="mcc">中国跨境支付监管 · 2027-01-01 施行</span></div><span class="dt">10:18</span><span class="pts">★★★★★</span><span class="dt">央行</span></div>
+        <div class="txn"><div><h4>欧盟 PSD3/PSR 三方谈判进入最终轮</h4><span class="mcc">海外监管与市场准入</span></div><span class="dt">13:05</span><span class="pts">★★★★</span><span class="dt">CI</span></div>
+        <div class="txn"><div><h4>Visa 收购稳定币结算基础设施初创公司</h4><span class="mcc">支付机构与产品</span></div><span class="dt">09:47</span><span class="pts">★★★★</span><span class="dt">PYMNTS</span></div>
+        <div class="txn"><div><h4>CIPS 单月处理金额创历史新高</h4><span class="mcc">清算与基础设施 · 参与者 168 家</span></div><span class="dt">09:02</span><span class="pts">★★★</span><span class="dt">CI</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>今日入库 250 · 行情线剔除 38 · 信源 2/2 在线</span><span>InfoRadar 资讯雷达</span><span style="margin-left:auto">粤ICP备2026157959号</span></div>
+</div>
+</section>
+
+<!-- ============ 15 链上结算风 ============ -->
+<section class="pane" id="d15" data-name="链上结算风" data-thesis="区块浏览器：情报是链上交易，必读进最新区块，可验证可追溯">
+<style>
+#d15{background:#0d1024;color:#c9d2f0;font:13px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+#d15 .mono{font-family:Consolas,"Courier New",monospace}
+#d15 .stage{padding:22px 28px}
+#d15 .top{display:flex;align-items:center;gap:16px;border-bottom:1px solid #232a4d;padding-bottom:12px}
+#d15 .top .logo{display:flex;gap:5px}
+#d15 .top .logo i{width:13px;height:13px;border-radius:3px;transform:rotate(45deg)}
+#d15 .top .logo i:nth-child(1){background:#7c8cf8}#d15 .top .logo i:nth-child(2){background:#4c5bd4;margin-top:5px}
+#d15 .top h1{font-size:20px;font-weight:800;letter-spacing:.04em}
+#d15 .top .search{margin-left:auto;border:1px solid #2e3663;border-radius:8px;padding:6px 14px;color:#5b66a0;font-size:12.5px;min-width:280px;background:#11152e}
+#d15 .chain{display:flex;gap:0;margin:14px 0;align-items:stretch}
+#d15 .block{flex:1;border:1px solid #2e3663;border-radius:10px;margin-right:10px;padding:10px 12px;background:#121737;position:relative}
+#d15 .block:last-child{margin-right:0;border-color:#7c8cf8;background:#1a2047}
+#d15 .block .bh{font-size:10.5px;color:#5b66a0;letter-spacing:.1em}
+#d15 .block b{display:block;font-size:15px;color:#e6ebff;margin:2px 0}
+#d15 .block .bd{font-size:11.5px;color:#8a94c6}
+#d15 .block .link{position:absolute;right:-11px;top:50%;width:12px;height:2px;background:#2e3663;z-index:2}
+#d15 .cols{display:grid;grid-template-columns:1fr 280px;gap:14px}
+#d15 .list{border:1px solid #232a4d;border-radius:12px;overflow:hidden;background:#11152e}
+#d15 .list h2{font-size:12px;letter-spacing:.16em;color:#8a94c6;padding:10px 14px;border-bottom:1px solid #232a4d;font-weight:600}
+#d15 .tx{display:grid;grid-template-columns:150px 1fr 84px 74px;gap:12px;padding:11px 14px;border-bottom:1px solid #1a2044;align-items:center}
+#d15 .tx:last-child{border-bottom:0}
+#d15 .tx:hover{background:#161c3f}
+#d15 .hash{color:#7c8cf8}
+#d15 .hash small{display:block;color:#5b66a0;font-size:10.5px}
+#d15 .tx h3{font-size:14px;color:#e6ebff;font-weight:600}
+#d15 .tx .route{font-size:11.5px;color:#8a94c6}
+#d15 .tx .route b{color:#aeb9ea;font-weight:600}
+#d15 .tx .conf{text-align:right;font-size:11.5px;color:#8a94c6}
+#d15 .tx .conf em{font-style:normal;color:#39d98a;display:block}
+#d15 .badge{display:inline-block;font-size:10.5px;border-radius:4px;padding:1px 7px}
+#d15 .b-ok{background:#12331f;color:#39d98a}
+#d15 .b-read{background:#262a4a;color:#8a94c6}
+#d15 .b-must{background:#3d1f2b;color:#ff8fa3}
+#d15 .tx.must{background:#1d1430}
+#d15 .side{display:flex;flex-direction:column;gap:12px}
+#d15 .panel{border:1px solid #232a4d;border-radius:12px;background:#11152e;padding:12px 14px}
+#d15 .panel h2{font-size:11px;letter-spacing:.18em;color:#8a94c6;margin-bottom:8px;font-weight:600}
+#d15 .kv{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #1e2649;font-size:12.5px}
+#d15 .kv:last-child{border-bottom:0}
+#d15 .kv b{color:#e6ebff;font-variant-numeric:tabular-nums}
+#d15 .foot{margin-top:14px;display:flex;gap:20px;font-size:11.5px;color:#5b66a0}
+</style>
+<div class="stage">
+  <div class="top"><div class="logo"><i></i><i></i></div><h1>InfoRadar Scan · 跨境支付</h1><span class="mono" style="color:#5b66a0;font-size:12px">区块高度 2026-11-16 · 链：雷达情报链</span><span class="search">⌕ 搜索交易 / 主体 / 分类（待接入）</span></div>
+  <div class="chain mono">
+    <div class="block"><span class="bh">区块 #20261113</span><b>筛出 9 条</b><span class="bd">信源 2 · 合并 241</span><span class="link"></span></div>
+    <div class="block"><span class="bh">区块 #20261114</span><b>筛出 11 条</b><span class="bd">信源 2 · 合并 233</span><span class="link"></span></div>
+    <div class="block"><span class="bh">区块 #20261115</span><b>筛出 9 条</b><span class="bd">信源 2 · 合并 228</span><span class="link"></span></div>
+    <div class="block"><span class="bh">最新区块 #20261116</span><b>筛出 13 条 · 必读 1</b><span class="bd">入库 250 · 未读 5 · 待确认=热度衰减中</span></div>
+  </div>
+  <div class="cols">
+    <div class="list"><h2>最新交易 · 今日情报流</h2>
+      <div class="tx must"><span class="hash">0x7f3a…c41e<small>14:32 · 1 确认</small></span><div><h3>美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露</h3><span class="route">from <b>PYMNTS</b> → <b>稳定币与数字资产支付</b> · gas 热度 96 · 截止 12-15</span></div><span class="badge b-must">必读</span><span class="conf"><em>★★★★★</em>已上链</span></div>
+      <div class="tx"><span class="hash">0x21be…88d0<small>10:18 · 1 确认</small></span><div><h3>央行、外汇局发布跨境贸易投资便利化新规</h3><span class="route">from <b>央行</b> → <b>中国跨境支付监管</b> · gas 热度 92 · 生效 2027-01-01</span></div><span class="badge b-ok">★★★★★</span><span class="conf">已确认</span></div>
+      <div class="tx"><span class="hash">0x9d04…71af<small>13:05 · 1 确认</small></span><div><h3>欧盟 PSD3/PSR 三方谈判进入最终轮</h3><span class="route">from <b>Crowdfund Insider</b> → <b>海外监管与市场准入</b> · gas 热度 74</span></div><span class="badge b-ok">★★★★</span><span class="conf">已确认</span></div>
+      <div class="tx"><span class="hash">0x4c66…02b9<small>09:47 · 1 确认</small></span><div><h3>Visa 收购稳定币结算基础设施初创公司</h3><span class="route">from <b>PYMNTS</b> → <b>支付机构与产品</b> · gas 热度 71</span></div><span class="badge b-ok">★★★★</span><span class="conf">已确认</span></div>
+      <div class="tx"><span class="hash">0xa190…f5c3<small>09:02 · 1 确认</small></span><div><h3>CIPS 单月处理金额创历史新高</h3><span class="route">from <b>Crowdfund Insider</b> → <b>清算与基础设施</b> · gas 热度 58</span></div><span class="badge b-read">已读</span><span class="conf">★★★</span></div>
+    </div>
+    <div class="side">
+      <div class="panel"><h2>链上统计</h2>
+        <div class="kv"><span>今日交易（筛出）</span><b>13</b></div><div class="kv"><span>去重合并</span><b>237</b></div>
+        <div class="kv"><span>行情线剔除</span><b>38</b></div><div class="kv"><span>未读（待确认）</span><b>5</b></div>
+        <div class="kv"><span>信源节点在线</span><b>2/2</b></div>
+      </div>
+      <div class="panel"><h2>合约持仓 · 主体追踪</h2>
+        <div class="kv"><span>HKMA</span><b>▲ 2</b></div><div class="kv"><span>Visa</span><b>▲ 1</b></div>
+        <div class="kv"><span>欧盟委员会</span><b>▲ 1</b></div><div class="kv"><span>CIPS</span><b>—</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>InfoRadar 资讯雷达 · 浏览器式情报链</span><span>粤ICP备2026157959号</span><span style="margin-left:auto">RSS 采集 · 每 30 分钟出块</span></div>
+</div>
+</section>
+<!-- ============ 16 清算网络图风 ============ -->
+<section class="pane" id="d16" data-name="清算网络图风" data-thesis="地铁路线图：清算网络是线路，辖区是站点，情报是班次">
+<style>
+#d16{background:#f7f8f6;color:#1f2a24;font:13.5px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+#d16 .stage{padding:24px 30px}
+#d16 .top{display:flex;align-items:baseline;gap:16px;border-bottom:2.5px solid #1f2a24;padding-bottom:10px}
+#d16 h1{font-size:24px;font-weight:800;letter-spacing:.04em}
+#d16 .legend{margin-left:auto;display:flex;gap:16px;font-size:12px;color:#4a5a52}
+#d16 .legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:3px;margin-right:5px}
+#d16 .map{border:1.5px solid #1f2a24;border-radius:10px;background:#fff;margin:16px 0 14px;position:relative;overflow:hidden}
+#d16 svg{display:block}
+#d16 .stName{font-size:11.5px;fill:#3a4a42}
+#d16 .stName.en{fill:#8a9a92;font-size:9px;letter-spacing:.08em}
+#d16 .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#d16 .linebox{border:1.5px solid #1f2a24;border-radius:10px;background:#fff;overflow:hidden}
+#d16 .linebox h2{font-size:12px;letter-spacing:.16em;padding:9px 14px;border-bottom:1.5px solid #1f2a24;font-weight:700;display:flex;align-items:center;gap:8px}
+#d16 .linebox h2 i{width:26px;height:5px;border-radius:3px}
+#d16 .dep{display:grid;grid-template-columns:44px 1fr 60px 58px;gap:10px;padding:9px 14px;border-bottom:1px solid #e5e9e6;align-items:center;font-size:13px}
+#d16 .dep:last-child{border-bottom:0}
+#d16 .dep .tm{font:12px Consolas,monospace;color:#6a7a72}
+#d16 .dep h3{font-size:13.5px;font-weight:600}
+#d16 .dep .st{color:#8a6d1f;letter-spacing:1px;font-size:12px;text-align:right}
+#d16 .dep.hot{background:#fdf6ec}
+#d16 .dep.hot h3{font-weight:800}
+#d16 .dep.hot h3::after{content:"快车";font-size:10px;color:#b01f24;border:1px solid #b01f24;border-radius:3px;padding:0 5px;margin-left:8px;vertical-align:2px}
+#d16 .foot{margin-top:14px;display:flex;gap:20px;font-size:11.5px;color:#6a7a72}
+</style>
+<div class="stage">
+  <div class="top"><h1>跨境支付 · 清算网络图</h1><span style="font-size:12px;color:#6a7a72">第 47 期 · 班次=今日情报 · 换乘大站=必读</span>
+    <div class="legend"><span><i style="background:#d84b3f"></i>CIPS/人行线</span><span><i style="background:#2f6fb5"></i>SWIFT/卡组织线</span><span><i style="background:#7a4fb5"></i>mBridge/稳定币线</span><span><i style="background:#c98a1f"></i>监管线</span></div></div>
+  <div class="map">
+    <svg viewBox="0 0 1000 330" width="100%" height="330">
+      <g stroke="#e9ece8" stroke-width="1"><path d="M0 82 H1000"/><path d="M0 165 H1000"/><path d="M0 248 H1000"/><path d="M150 0 V330"/><path d="M420 0 V330"/><path d="M700 0 V330"/><path d="M880 0 V330"/></g>
+      <g fill="none" stroke-width="5" stroke-linecap="round">
+        <path stroke="#d84b3f" d="M60 300 C 220 300 260 110 430 110 S 640 230 830 230"/>
+        <path stroke="#2f6fb5" d="M60 130 C 260 130 300 250 470 250 S 760 60 940 60"/>
+        <path stroke="#7a4fb5" d="M210 300 C 380 220 480 40 700 40 S 880 170 950 170"/>
+        <path stroke="#c98a1f" d="M90 40 C 300 200 520 300 900 300"/>
+      </g>
+      <g>
+        <circle cx="60" cy="300" r="7" fill="#fff" stroke="#d84b3f" stroke-width="4"/><text class="stName" x="52" y="325">上海/CIPS</text>
+        <circle cx="210" cy="272" r="7" fill="#fff" stroke="#d84b3f" stroke-width="4"/><text class="stName" x="196" y="255">北京/央行</text>
+        <circle cx="430" cy="110" r="7" fill="#fff" stroke="#2f6fb5" stroke-width="4"/><text class="stName" x="418" y="95">SWIFT</text>
+        <circle cx="700" cy="40" r="7" fill="#fff" stroke="#7a4fb5" stroke-width="4"/><text class="stName" x="688" y="28">mBridge</text>
+        <circle cx="470" cy="250" r="7" fill="#fff" stroke="#2f6fb5" stroke-width="4"/><text class="stName" x="458" y="272">布鲁塞尔/PSD3</text>
+        <circle cx="830" cy="230" r="7" fill="#fff" stroke="#d84b3f" stroke-width="4"/><text class="stName" x="818" y="252">香港/HKMA</text>
+        <circle cx="940" cy="60" r="7" fill="#fff" stroke="#2f6fb5" stroke-width="4"/><text class="stName" x="928" y="48">纽约/Visa</text>
+        <circle cx="620" cy="143" r="11" fill="#fff" stroke="#1f2a24" stroke-width="4"/><text class="stName" x="606" y="128" font-weight="700">华盛顿时点</text><text class="stName en" x="598" y="170">GENIUS HEARING · 必读</text>
+      </g>
+      <g font-size="10.5" fill="#8a9a92"><text x="640" y="320">线路按清算/监管体系归类 · 站点=本期活跃辖区与机构</text></g>
+    </svg>
+  </div>
+  <div class="cols">
+    <div class="linebox"><h2><i style="background:#7a4fb5"></i>稳定币线 · 4 班（↑2）</h2>
+      <div class="dep hot"><span class="tm">14:32</span><h3>GENIUS 听证：储备资产披露修正案（华盛顿时点）</h3><span class="st">★★★★★</span><span class="tm">PYMNTS</span></div>
+      <div class="dep"><span class="tm">09:47</span><h3>Visa 收购稳定币结算基础设施初创</h3><span class="st">★★★★</span><span class="tm">PYMNTS</span></div>
+    </div>
+    <div class="linebox"><h2><i style="background:#d84b3f"></i>监管/清算线 · 6 班</h2>
+      <div class="dep"><span class="tm">10:18</span><h3>央行、外汇局发布便利化新规（2027 施行）</h3><span class="st">★★★★★</span><span class="tm">央行</span></div>
+      <div class="dep"><span class="tm">13:05</span><h3>欧盟 PSD3/PSR 进入最终轮（布鲁塞尔）</h3><span class="st">★★★★</span><span class="tm">CI</span></div>
+      <div class="dep"><span class="tm">09:02</span><h3>CIPS 单月处理量创新高 · 168 家直参</h3><span class="st">★★★</span><span class="tm">CI</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>今日入库 250 · 去重合并 237 · 筛出 13 · 行情线剔除 38</span><span>InfoRadar 资讯雷达</span><span style="margin-left:auto">粤ICP备2026157959号</span></div>
+</div>
+</section>
+
+<!-- ============ 17 运营控制塔风 ============ -->
+<section class="pane" id="d17" data-name="运营控制塔风" data-thesis="机场控制塔：信源是跑道，情报是航班，雷达屏上看升温">
+<style>
+#d17{background:#0b100e;color:#c8d6cc;font:13px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+#d17 .stage{padding:22px 28px}
+#d17 .top{display:flex;align-items:center;gap:18px;border-bottom:1px solid #1e2b25;padding-bottom:12px}
+#d17 h1{font-size:21px;font-weight:800;letter-spacing:.08em}
+#d17 .lights{display:flex;gap:10px}
+#d17 .light{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#7d8f83;border:1px solid #24332c;border-radius:99px;padding:3px 11px}
+#d17 .light i{width:8px;height:8px;border-radius:50%}
+#d17 .ok i{background:#39d98a;box-shadow:0 0 6px #39d98a}
+#d17 .warnl i{background:#c9a557}
+#d17 .off i{background:#4c5a52}
+#d17 .clock{margin-left:auto;font:13px Consolas,monospace;color:#7d8f83}
+#d17 .grid{display:grid;grid-template-columns:340px 1fr 300px;gap:16px;margin-top:16px}
+#d17 .panel{border:1px solid #1e2b25;border-radius:10px;background:#0e1512}
+#d17 .panel h2{font-size:11.5px;letter-spacing:.18em;color:#7d8f83;padding:9px 13px;border-bottom:1px solid #1e2b25;font-weight:600}
+#d17 .radar{padding:8px;display:flex;justify-content:center}
+#d17 .blip-note{font-size:11px;color:#7d8f83;text-align:center;padding-bottom:10px}
+#d17 .ops{list-style:none}
+#d17 .ops li{padding:8px 13px;border-bottom:1px solid #141d18;font-size:12.5px}
+#d17 .ops .tm{font:11.5px Consolas,monospace;color:#5f6f65;margin-right:8px}
+#d17 .ops .lv{font-size:10.5px;border-radius:3px;padding:0 6px;margin-left:6px}
+#d17 .lv.hi{background:#3d1f1f;color:#ff8f7d}
+#d17 .lv.md{background:#33290f;color:#e6c35c}
+#d17 .flights{list-style:none}
+#d17 .fl{display:grid;grid-template-columns:70px 1fr 84px;gap:10px;padding:11px 13px;border-bottom:1px solid #141d18;align-items:center}
+#d17 .fl:last-child{border-bottom:0}
+#d17 .fl:hover{background:#111a15}
+#d17 .callsign{font:11.5px Consolas,monospace;color:#5fa8d3}
+#d17 .callsign b{display:block;color:#8fa3f5;font-size:13px}
+#d17 .fl h3{font-size:14.5px;color:#e2ece5;font-weight:600}
+#d17 .fl .cat{font-size:11.5px;color:#7d8f83}
+#d17 .fl .act{text-align:right;font-size:11.5px;color:#7d8f83}
+#d17 .fl .act em{font-style:normal;color:#39d98a}
+#d17 .fl.must{background:#1a1210;outline:1px solid #5a2e28}
+#d17 .fl.must h3{color:#ff8f7d;font-weight:700}
+#d17 .kv{display:flex;justify-content:space-between;padding:6px 13px;border-bottom:1px dashed #141d18;font-size:12.5px}
+#d17 .kv b{color:#e2ece5;font-variant-numeric:tabular-nums}
+#d17 .foot{margin-top:14px;display:flex;gap:20px;font-size:11.5px;color:#5f6f65;border-top:1px solid #1e2b25;padding-top:8px}
+</style>
+<div class="stage">
+  <div class="top"><h1>PAY 控制塔</h1>
+    <div class="lights">
+      <span class="light ok"><i></i>RSS 采集 · 2/2</span>
+      <span class="light off"><i></i>搜索 · 待接入</span>
+      <span class="light ok"><i></i>LLM 摘要</span>
+      <span class="light warnl"><i></i>截止临近 · 12-15</span>
+    </div><span class="clock">2026-11-16 16:42 · 下一采集 17:12</span></div>
+  <div class="grid">
+    <div class="panel">
+      <h2>雷达屏 · 今日接触</h2>
+      <div class="radar">
+        <svg viewBox="0 0 300 300" width="300" height="300">
+          <g fill="none" stroke="#1e2b25"><circle cx="150" cy="150" r="140"/><circle cx="150" cy="150" r="100"/><circle cx="150" cy="150" r="60"/><circle cx="150" cy="150" r="20"/></g>
+          <path d="M150 150 L150 10 A140 140 0 0 1 262 92 Z" fill="#39d98a14"/>
+          <g stroke="#1e2b25"><path d="M150 10 V290"/><path d="M10 150 H290"/></g>
+          <circle cx="222" cy="92" r="6" fill="#ff6b52"/><circle cx="98" cy="196" r="5" fill="#39d98a"/>
+          <circle cx="196" cy="204" r="4" fill="#39d98a"/><circle cx="120" cy="84" r="4" fill="#39d98a"/>
+          <circle cx="238" cy="176" r="4" fill="#39d98a"/><circle cx="166" cy="46" r="3.5" fill="#39d98a"/>
+          <text x="232" y="82" fill="#ff8f7d" font-size="11">必读 1</text>
+          <text x="230" y="97" fill="#7d8f83" font-size="9">GENIUS 听证</text>
+          <text x="164" y="152" fill="#7d8f83" font-size="9.5">中心=今日筛出 13</text>
+        </svg>
+      </div>
+      <p class="blip-note">光点=今日筛出条目 · 红色=必读 · 半径=热度衰减剩余</p>
+      <ul class="ops">
+        <li><span class="tm">14:32</span>GENIUS 听证入库<span class="lv hi">必读</span></li>
+        <li><span class="tm">10:18</span>央行新规入库 · 打标 2027 施行</li>
+        <li><span class="tm">09:40</span>行情线拦截 38 条价格播报</li>
+        <li><span class="tm">06:00</span>日报生成 · 已推送</li>
+      </ul>
+    </div>
+    <div class="panel"><h2>航班情报 · 今日列表</h2>
+      <ul class="flights">
+        <li class="fl must"><span class="callsign"><b>PAY1042</b>14:32 起飞</span><div><h3>美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露</h3><span class="cat">稳定币与数字资产支付 · PYMNTS · 意见截止 12-15</span></div><span class="act"><em>★★★★★</em><br>未读</span></li>
+        <li class="fl"><span class="callsign"><b>PAY1041</b>10:18 起飞</span><div><h3>央行、外汇局发布跨境贸易投资便利化新规</h3><span class="cat">中国跨境支付监管 · 央行 · 2027-01-01 施行</span></div><span class="act">★★★★★<br>未读</span></li>
+        <li class="fl"><span class="callsign"><b>PAY1040</b>13:05 起飞</span><div><h3>欧盟 PSD3/PSR 三方谈判进入最终轮</h3><span class="cat">海外监管与市场准入 · CI</span></div><span class="act">★★★★<br>未读</span></li>
+        <li class="fl"><span class="callsign"><b>PAY1039</b>09:47 起飞</span><div><h3>Visa 收购稳定币结算基础设施初创公司</h3><span class="cat">支付机构与产品 · PYMNTS</span></div><span class="act">★★★★<br>已读</span></li>
+        <li class="fl"><span class="callsign"><b>PAY1038</b>09:02 起飞</span><div><h3>CIPS 单月处理金额创历史新高</h3><span class="cat">清算与基础设施 · CI</span></div><span class="act">★★★<br>已读</span></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>塔台数据</h2>
+      <div class="kv"><span>今日入库</span><b>250</b></div><div class="kv"><span>去重合并</span><b>237</b></div>
+      <div class="kv"><span>今日筛出</span><b>13</b></div><div class="kv"><span>未读</span><b>5</b></div>
+      <div class="kv"><span>最急截止</span><b>12-15 · 29 天</b></div><div class="kv"><span>辖区分布</span><b>US3 EU2 CN2 INT2</b></div>
+      <h2 style="margin-top:8px">主体航迹</h2>
+      <div class="kv"><span>HKMA</span><b>▲ 2 条</b></div><div class="kv"><span>Visa</span><b>▲ 1 条</b></div><div class="kv"><span>欧盟委员会</span><b>▲ 1 条</b></div>
+    </div>
+  </div>
+  <div class="foot"><span>InfoRadar 资讯雷达 · 控制塔式情报台</span><span>粤ICP备2026157959号</span></div>
+</div>
+</section>
+
+<!-- ============ 18 专业看板风 ============ -->
+<section class="pane" id="d18" data-name="专业看板风 · 功能全开 · 明暗" data-thesis="克制的企业级看板：模块化 Bento，专业感来自秩序而非装饰">
+<style>
+#d18{--bg:#f4f6f9;--panel:#fff;--border:#e0e5ec;--seg-border:#d8dee8;--hair:#eef1f5;--ink:#1f2733;--sub:#7c8798;--sub2:#5b6878;--faint:#9aa4b2;--brand:#2456e6;--on-ink:#fff;--up:#0e8a5f;--warn:#b54708;--star:#8a6d1f;--track:#edf1f6;--hot:#f6f9ff;--bar-soft:rgba(36,86,230,.45);
+  background:var(--bg);color:var(--ink);font:13.5px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;transition:background-color .25s,color .25s}
+#d18.dark{--bg:#0d1117;--panel:#151b26;--border:#242c3b;--seg-border:#2a3344;--hair:#1f2634;--ink:#e4eaf4;--sub:#8a95a6;--sub2:#a8b2c5;--faint:#7c8aa0;--brand:#5b8cff;--on-ink:#0b1220;--up:#3ddc97;--warn:#f0b35c;--star:#d9b54a;--track:#232b3a;--hot:rgba(91,140,255,.10);--bar-soft:rgba(91,140,255,.35)}
+#d18 .stage{padding:24px 30px}
+#d18 .top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+#d18 .top .mark{width:30px;height:30px;border-radius:8px;background:var(--brand);display:flex;align-items:center;justify-content:center;color:var(--on-ink);font-weight:800;font-size:15px}
+#d18 h1{font-size:20px;font-weight:800}
+#d18 .top .seg{margin-left:auto;display:flex;border:1px solid var(--seg-border);border-radius:9px;overflow:hidden;font-size:12.5px}
+#d18 .top .seg.notheme{margin-left:0}
+#d18 .top .seg span{padding:6px 14px;color:var(--sub2);cursor:pointer}
+#d18 .top .seg span.on{background:var(--brand);color:var(--on-ink);font-weight:700}
+#d18 .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+#d18 .bento{border:1px solid var(--border);background:var(--panel);border-radius:12px;padding:14px 16px;transition:background-color .25s,border-color .25s}
+#d18 .h{font-size:11.5px;letter-spacing:.14em;color:var(--sub);font-weight:600;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+#d18 .h .more{margin-left:auto;font-size:11px;color:var(--brand);font-weight:600}
+#d18 .k4{grid-column:span 3}
+#d18 .k4 b{font-size:28px;font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:-.01em}
+#d18 .k4 span{display:block;font-size:12px;color:var(--sub)}
+#d18 .k4 .delta{font-size:12px;font-weight:700}
+#d18 .up{color:var(--up)}
+#d18 .must{grid-column:span 5;border-color:var(--brand)}
+#d18 .must .m-title{font-size:16.5px;font-weight:800;line-height:1.4}
+#d18 .must .m-meta{margin-top:6px;font-size:12.5px;color:var(--sub2)}
+#d18 .must .m-meta b{color:var(--warn)}
+#d18 .cats{grid-column:span 7}
+#d18 .cats .row{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:13px}
+#d18 .cats .row i{width:9px;height:9px;border-radius:3px;flex:none}
+#d18 .cats .row .bar{flex:1;height:7px;border-radius:4px;background:var(--track);overflow:hidden}
+#d18 .cats .row .bar b{display:block;height:100%;border-radius:4px;background:var(--brand)}
+#d18 .cats .row .n{width:26px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+#d18 .cats .row .d{width:34px;text-align:right;font-size:11.5px;color:var(--up)}
+#d18 .feed{grid-column:span 8}
+#d18 .rowi{display:grid;grid-template-columns:1fr 110px 66px 52px;gap:10px;padding:10px 2px;border-bottom:1px solid var(--hair);align-items:center}
+#d18 .rowi:last-child{border-bottom:0}
+#d18 .rowi h3{font-size:14.5px;font-weight:700}
+#d18 .rowi .meta{font-size:12px;color:var(--sub)}
+#d18 .rowi .st{color:var(--star);letter-spacing:1.5px;font-size:12.5px}
+#d18 .rowi .act{text-align:right;font-size:11.5px;color:var(--brand);font-weight:600}
+#d18 .rowi.hot{background:var(--hot);border-radius:8px;padding-left:8px;padding-right:8px}
+#d18 .rail{grid-column:span 4}
+#d18 .rail .it{padding:8px 0;border-bottom:1px solid var(--hair);font-size:13px;display:flex;gap:8px;justify-content:space-between}
+#d18 .rail .it b{text-align:right}
+#d18 .rail .it .warn{color:var(--warn);font-weight:700}
+#d18 .foot{margin-top:14px;display:flex;gap:20px;font-size:11.5px;color:var(--faint)}
+</style>
+<div class="stage">
+  <div class="top"><div class="mark">R</div><h1>跨境支付 · 情报看板</h1><span style="font-size:12px;color:var(--sub)">2026-11-16 周一</span>
+    <div class="seg"><span class="on">近 24 小时</span><span>近 3 天</span><span>全部</span></div>
+    <div class="seg notheme"><span id="d18l" class="on">亮色</span><span id="d18d">暗色</span></div></div>
+  <div class="grid">
+    <div class="bento k4"><div class="h">今日入库</div><b>250</b><span>信源 2/2 在线</span></div>
+    <div class="bento k4"><div class="h">去重合并</div><b>237</b><span>标题判重收敛</span></div>
+    <div class="bento k4"><div class="h">筛出</div><b>13</b><span class="delta up">▲ 较昨日 +4 · 已读 8/13</span><div style="height:6px;border-radius:4px;background:var(--track);margin-top:7px;overflow:hidden"><span style="display:block;width:61.5%;height:100%;background:var(--brand)"></span></div></div>
+    <div class="bento k4"><div class="h">未读</div><b>5</b><span>含必读 1 条</span></div>
+    <div class="bento must"><div class="h">今日必读</div>
+      <div class="m-title">美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露与月度审计频率</div>
+      <div class="m-meta">稳定币与数字资产支付 ★★★★★ · PYMNTS · 14:32 · <b>意见截止 12-15（剩 29 天）</b></div></div>
+    <div class="bento cats"><div class="h">分类构成 · 今日 13 条<span class="more">分类筛选 →</span></div>
+      <div class="row"><i style="background:#c9a557"></i><span style="width:100px">中国监管</span><span class="bar"><b style="width:50%"></b></span><span class="n">2</span><span class="d"></span></div>
+      <div class="row"><i style="background:#5fa8d3"></i><span style="width:100px">海外准入</span><span class="bar"><b style="width:75%"></b></span><span class="n">3</span><span class="d up">+1</span></div>
+      <div class="row"><i style="background:#8a7c9c"></i><span style="width:100px">卡组织合规</span><span class="bar"><b style="width:25%"></b></span><span class="n">1</span><span class="d"></span></div>
+      <div class="row"><i style="background:#d84b3f"></i><span style="width:100px">稳定币</span><span class="bar"><b style="width:100%"></b></span><span class="n">4</span><span class="d up">+2</span></div>
+      <div class="row"><i style="background:#0e8a5f"></i><span style="width:100px">机构产品</span><span class="bar"><b style="width:50%"></b></span><span class="n">2</span><span class="d"></span></div>
+      <div class="row"><i style="background:#7c8798"></i><span style="width:100px">清算基建</span><span class="bar"><b style="width:25%"></b></span><span class="n">1</span><span class="d"></span></div>
+    </div>
+    <div class="bento" style="grid-column:span 4"><div class="h">七日走势 · 筛出</div>
+      <div style="display:flex;align-items:flex-end;gap:6px;height:58px">
+        <span style="flex:1;height:38%;background:var(--bar-soft);border-radius:3px 3px 0 0"></span><span style="flex:1;height:47%;background:var(--bar-soft);border-radius:3px 3px 0 0"></span><span style="flex:1;height:38%;background:var(--bar-soft);border-radius:3px 3px 0 0"></span><span style="flex:1;height:51%;background:var(--bar-soft);border-radius:3px 3px 0 0"></span><span style="flex:1;height:43%;background:var(--bar-soft);border-radius:3px 3px 0 0"></span><span style="flex:1;height:38%;background:var(--bar-soft);border-radius:3px 3px 0 0"></span><span style="flex:1;height:100%;background:var(--brand);border-radius:3px 3px 0 0"></span>
+      </div>
+      <div style="display:flex;gap:6px;font-size:10px;color:var(--faint);margin-top:3px"><span style="flex:1;text-align:center">一</span><span style="flex:1;text-align:center">二</span><span style="flex:1;text-align:center">三</span><span style="flex:1;text-align:center">四</span><span style="flex:1;text-align:center">五</span><span style="flex:1;text-align:center">六</span><span style="flex:1;text-align:center;font-weight:700;color:var(--brand)">今</span></div>
+      <p style="font-size:12px;color:var(--sub);margin-top:6px">入库 232 → 250 · 筛出周均 11，今 13</p>
+    </div>
+    <div class="bento" style="grid-column:span 4"><div class="h">信源健康</div>
+      <div style="display:flex;flex-direction:column;gap:2px;font-size:13px">
+        <span style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--hair)"><span><i style="color:var(--up)">●</i> PYMNTS</span><b>正常 · 32/32</b></span>
+        <span style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--hair)"><span><i style="color:var(--up)">●</i> Crowdfund Insider</span><b>正常 · 28/28</b></span>
+        <span style="display:flex;justify-content:space-between;padding:5px 0;color:var(--faint)"><span><i>✕</i> CoinDesk</span><b>云端被墙禁用</b></span>
+      </div>
+    </div>
+    <div class="bento" style="grid-column:span 4"><div class="h">日期与日报</div>
+      <div style="display:flex;flex-direction:column;gap:2px;font-size:13px">
+        <span style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--hair)"><span>香港稳定币指引 · 意见截止</span><b class="warn" style="color:var(--warn)">12-15 · 29 天</b></span>
+        <span style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--hair)"><span>央行便利化新规 · 实施</span><b style="color:var(--up)">2027-01-01 · 46 天</b></span>
+        <span style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--hair)"><span>日报回看 · 第 46 期（昨天）</span><b style="color:var(--brand)">查看 →</b></span>
+        <span style="display:flex;justify-content:space-between;padding:5px 0"><span>往期日报 · 第 45 期</span><b style="color:var(--brand)">查看 →</b></span>
+      </div>
+    </div>
+    <div class="bento feed"><div class="h">信息流 · 热度序<span class="more">全部 13 条 →</span></div>
+      <div class="rowi hot"><div><h3>美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露</h3><div class="meta">稳定币 · PYMNTS · 14:32 · 截止 12-15</div></div><span class="st">★★★★★</span><span></span><span class="act">必读</span></div>
+      <div class="rowi"><div><h3>央行、外汇局发布跨境贸易投资便利化新规</h3><div class="meta">中国监管 · 央行 · 10:18 · 2027-01-01 施行</div></div><span class="st">★★★★★</span><span></span><span class="act">原文 ↗</span></div>
+      <div class="rowi"><div><h3>欧盟 PSD3/PSR 三方谈判进入最终轮</h3><div class="meta">海外准入 · Crowdfund Insider · 13:05</div></div><span class="st">★★★★</span><span></span><span class="act">原文 ↗</span></div>
+      <div class="rowi"><div><h3>Visa 收购稳定币结算基础设施初创公司</h3><div class="meta">机构产品 · PYMNTS · 09:47</div></div><span class="st">★★★★</span><span></span><span class="act">原文 ↗</span></div>
+      <div class="rowi"><div><h3>CIPS 单月处理金额创历史新高，参与者扩至 168 家</h3><div class="meta">清算基建 · Crowdfund Insider · 09:02</div></div><span class="st">★★★</span><span></span><span class="act">原文 ↗</span></div>
+    </div>
+    <div class="bento rail">
+      <div class="h">截止日历</div>
+      <div class="it"><span>香港稳定币指引意见</span><b class="warn">12-15 · 29 天</b></div>
+      <div class="it"><span>PSD3 三方谈判窗口</span><b class="warn">12-04 · 18 天</b></div>
+      <div class="h" style="margin-top:10px">主体追踪</div>
+      <div class="it"><span>HKMA</span><b>▲ 2 条</b></div><div class="it"><span>Visa</span><b>▲ 1 条</b></div><div class="it"><span>CIPS</span><b>— 持平</b></div>
+      <div class="h" style="margin-top:10px">行情排除线</div>
+      <p style="font-size:12.5px;color:#5b6878">今日拦截价格播报 38 条，只收事实与变化。</p>
+    </div>
+  </div>
+  <div class="foot"><span>InfoRadar 资讯雷达 · 摘要+链接，深读回原文</span><span>粤ICP备2026157959号</span></div>
+</div>
+</section>
+
+<!-- ============ 19 卷宗档案风 ============ -->
+<section class="pane" id="d19" data-name="卷宗档案风" data-thesis="案卷卷宗：每个主体一份卷，红笔圈重点，归档即知识">
+<style>
+#d19{background:#efe6d2;color:#3a3226;font:13.5px/1.75 "Segoe UI","Microsoft YaHei",sans-serif}
+#d19 .stage{padding:28px 34px;display:flex;gap:22px;align-items:flex-start}
+#d19 .folder{flex:1;background:#e8dcc0;border-radius:8px 22px 8px 8px;box-shadow:0 14px 34px rgba(90,74,40,.25);padding:0 0 14px;position:relative;max-width:760px}
+#d19 .tab{position:absolute;top:-30px;left:34px;background:#e8dcc0;border-radius:10px 10px 0 0;padding:8px 26px 4px;font-weight:700;letter-spacing:.12em;font-size:13px}
+#d19 .fno{padding:26px 26px 8px;font:12px Consolas,monospace;color:#8a7c5c;display:flex;justify-content:space-between}
+#d19 .folder h1{margin:0 26px 6px;font-size:24px;font-weight:800;letter-spacing:.06em}
+#d19 .folder .sub{margin:0 26px 14px;font-size:12.5px;color:#8a7c5c;border-bottom:2px solid #b3a582;padding-bottom:8px}
+#d19 .doc{margin:0 26px;background:#fbf7ec;box-shadow:0 3px 10px rgba(90,74,40,.15);padding:13px 17px;margin-bottom:11px;position:relative}
+#d19 .doc:last-child{margin-bottom:0}
+#d19 .clip{position:absolute;top:-9px;right:20px;width:16px;height:30px;border:2.5px solid #9aa0a8;border-radius:8px 8px 3px 3px;background:none}
+#d19 .clip::after{content:"";position:absolute;left:4px;right:4px;top:6px;bottom:3px;border:1.5px solid #9aa0a8;border-radius:5px 5px 2px 2px;border-bottom:0}
+#d19 .doc .m{font:11.5px Consolas,monospace;color:#8a7c5c;margin-bottom:3px}
+#d19 .doc h3{font-size:15.5px;font-weight:700;line-height:1.45}
+#d19 .doc p{font-size:12.5px;color:#5c523e;margin-top:3px;font-family:Georgia,"SimSun",serif}
+#d19 .doc.key h3{display:inline;background:transparent}
+#d19 .redcircle{display:inline;position:relative;padding:2px 7px}
+#d19 .redcircle::after{content:"";position:absolute;inset:-4px -9px;border:2.5px solid rgba(176,31,36,.65);border-radius:50% 45%;transform:rotate(-3deg)}
+#d19 .note{font-family:"KaiTi","Segoe Script",cursive;color:#b01f24;font-size:13px}
+#d19 .side{flex:0 0 300px;display:flex;flex-direction:column;gap:16px}
+#d19 .index{background:#fbf7ec;box-shadow:0 3px 10px rgba(90,74,40,.15);padding:15px 17px;transform:rotate(1.4deg)}
+#d19 .index h2{font-size:13px;letter-spacing:.3em;font-weight:700;border-bottom:1.5px dashed #b3a582;padding-bottom:6px;margin-bottom:8px}
+#d19 .index li{list-style:none;font-size:13px;padding:4.5px 0;border-bottom:1px dotted #d8cdb2;display:flex;justify-content:space-between}
+#d19 .index li b{font-variant-numeric:tabular-nums}
+#d19 .polaroid{background:#fbf7ec;box-shadow:0 3px 10px rgba(90,74,40,.15);padding:12px 12px 10px;transform:rotate(-2deg)}
+#d19 .polaroid .ph{background:repeating-linear-gradient(45deg,#e5dcc6 0 10px,#eee5cf 10px 20px);height:88px;display:flex;align-items:center;justify-content:center;font:12px Consolas,monospace;color:#8a7c5c}
+#d19 .polaroid p{font-family:"KaiTi",cursive;font-size:13px;text-align:center;margin-top:7px;color:#5c523e}
+#d19 .foot{font-size:11.5px;color:#8a7c5c;display:flex;justify-content:space-between;margin-top:4px}
+</style>
+<div class="stage">
+  <div class="folder">
+    <div class="tab">跨境支付 · 2026 年第 47 卷</div>
+    <div class="fno"><span>卷宗号 ARC-PAY-2026-047</span><span>立卷 2026-11-16 · 密级：内部</span></div>
+    <h1>本周支付情报案卷</h1>
+    <p class="sub">入库 250 件 · 并卷 237 件 · 立卷 13 件 · 退回（行情线）38 件 · 经办：AI 摘要员</p>
+    <div class="doc key"><span class="clip"></span>
+      <div class="m">件 001 · 14:32 入卷 · PYMNTS 呈送</div>
+      <h3><span class="redcircle">美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露</span></h3>
+      <p>月度审计与储备构成披露成为辩论核心。附注：<span class="note">意见截止 12-15，拟发行人窗口！</span></p>
+      <div class="m" style="margin-top:4px">归类：稳定币与数字资产支付 · 评定 ★★★★★ · 批示：必读</div>
+    </div>
+    <div class="doc"><span class="clip"></span>
+      <div class="m">件 002 · 10:18 入卷 · 央行呈送</div>
+      <h3>央行、外汇局发布跨境贸易投资便利化新规</h3>
+      <p>本外币一体化资金池试点扩围，2027-01-01 施行。附注：<span class="note">跨年生效，另立跟踪页</span></p>
+      <div class="m" style="margin-top:4px">归类：中国跨境支付监管 · 评定 ★★★★★</div>
+    </div>
+    <div class="doc"><span class="clip"></span>
+      <div class="m">件 003 · 13:05 入卷 · Crowdfund Insider 呈送</div>
+      <h3>欧盟 PSD3/PSR 三方谈判进入最终轮</h3>
+      <p>跨境牌照互认条款仍存分歧，非银行机构准入成博弈点。</p>
+      <div class="m" style="margin-top:4px">归类：海外监管与市场准入 · 评定 ★★★★</div>
+    </div>
+    <div class="doc"><span class="clip"></span>
+      <div class="m">件 004 · 09:47 入卷 · PYMNTS 呈送</div>
+      <h3>Visa 收购稳定币结算基础设施初创公司</h3>
+      <p>金额未披露，补齐跨境 B2B 支付版图。</p>
+      <div class="m" style="margin-top:4px">归类：支付机构与产品 · 评定 ★★★★</div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="index"><h2>卷 内 目 录</h2>
+      <ul><li><span>稳定币与数字资产支付</span><b>4 件 ↑</b></li><li><span>海外监管与市场准入</span><b>3 件 ↑</b></li>
+      <li><span>中国跨境支付监管</span><b>2 件</b></li><li><span>支付机构与产品</span><b>2 件</b></li>
+      <li><span>卡组织与银行合规</span><b>1 件</b></li><li><span>清算与基础设施</span><b>1 件</b></li></ul>
+    </div>
+    <div class="polaroid">
+      <div class="ph">证据袋 · 原文链接 13 条</div>
+      <p>深读回原文，尊重版权</p>
+    </div>
+    <div class="foot"><span>InfoRadar 资讯雷达</span><span>粤ICP备2026157959号</span></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ 20 电传打字风 ============ -->
+<section class="pane" id="d20" data-name="电传打字风" data-thesis="TELEX 电传：字字算钱时代的克制，大写电文自带庄重">
+<style>
+#d20{background:#f0ede2;color:#26231c;font:13.5px/1.8 Consolas,"Courier New",monospace}
+#d20 .stage{max-width:860px;margin:0 auto;padding:26px 34px}
+#d20 .tape{position:relative;border:1px solid #26231c;background:#faf8f0;padding:24px 30px}
+#d20 .tape::before,#d20 .tape::after{content:"";position:absolute;top:6px;bottom:6px;width:26px;background-image:radial-gradient(#c5bfa8 2.6px,transparent 3px);background-size:13px 22px;background-position:center}
+#d20 .tape::before{left:2px}#d20 .tape::after{right:2px}
+#d20 .hdr{display:flex;justify-content:space-between;border-bottom:2.5px double #26231c;padding-bottom:8px;margin-bottom:12px;font-weight:700}
+#d20 .hdr .en{letter-spacing:.3em}
+#d20 .msg{margin-bottom:16px}
+#d20 .msg .line{display:flex;gap:0;margin-bottom:1px}
+#d20 .msg .ln{width:34px;color:#8a8471;flex:none}
+#d20 .msg .urgent{background:#26231c;color:#f0ede2;padding:1px 8px;font-weight:700}
+#d20 .msg h3{font-size:15.5px;font-weight:700;letter-spacing:.02em;display:inline}
+#d20 .msg .tags{margin-top:3px;color:#6a6552;font-size:12px;letter-spacing:.05em}
+#d20 .end{color:#8a8471;letter-spacing:.4em;text-align:center;margin:10px 0 0}
+#d20 .foot{display:flex;justify-content:space-between;margin-top:14px;font-size:11.5px;color:#8a8471}
+</style>
+<div class="stage">
+  <div class="tape">
+    <div class="hdr"><span class="en">RADAR TELEX · PAYMENT DESK</span><span>2026-11-16 1642 CST</span><span>N47</span></div>
+    <div class="msg">
+      <div class="line"><span class="ln">001</span><span><span class="urgent">URGENT</span> 美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露与月度审计频率。意见征询 12 月 15 日截止。</span></div>
+      <div class="tags">CAT 稳定币与数字资产支付 · STAR 5 · SRC PYMNTS · MUST READ YES</div>
+    </div>
+    <div class="msg">
+      <div class="line"><span class="ln">002</span><span><h3>央行、外汇局发布跨境贸易投资便利化新规</h3>，本外币一体化资金池试点扩围，2027 年 1 月 1 日施行。</span></div>
+      <div class="tags">CAT 中国跨境支付监管 · STAR 5 · SRC 央行 · EFFECTIVE 20270101</div>
+    </div>
+    <div class="msg">
+      <div class="line"><span class="ln">003</span><span><h3>欧盟 PSD3 与 PSR 三方谈判进入最终轮</h3>，跨境牌照互认条款仍存分歧。</span></div>
+      <div class="tags">CAT 海外监管与市场准入 · STAR 4 · SRC CROWDFUND INSIDER</div>
+    </div>
+    <div class="msg">
+      <div class="line"><span class="ln">004</span><span><h3>Visa 收购稳定币结算基础设施初创公司</h3>，交易金额未披露。</span></div>
+      <div class="tags">CAT 支付机构与产品 · STAR 4 · SRC PYMNTS</div>
+    </div>
+    <div class="msg">
+      <div class="line"><span class="ln">005</span><span><h3>CIPS 单月处理金额创历史新高</h3>，直接参与者扩至 168 家。</span></div>
+      <div class="tags">CAT 清算与基础设施 · STAR 3 · SRC CROWDFUND INSIDER</div>
+    </div>
+    <p class="end">+ + + 今日入库 250 · 并卷 237 · 立卷 13 · 退回行情线 38 + + +</p>
+  </div>
+  <div class="foot"><span>InfoRadar 资讯雷达 · 电传式情报台</span><span>粤ICP备2026157959号</span></div>
+</div>
+</section>
+<!-- ============ 21 瑞士网格风 ============ -->
+<section class="pane" id="d21" data-name="瑞士网格风" data-thesis="国际主义风格：网格即秩序，红黑双色，无衬线大写即是权威">
+<style>
+#d21{background:#fff;color:#111;font:13.5px/1.6 "Helvetica Neue",Arial,"Microsoft YaHei",sans-serif}
+#d21 .stage{padding:0}
+#d21 .grid{display:grid;grid-template-columns:repeat(12,1fr);border-top:3px solid #111}
+#d21 .cell{border-right:1px solid #111;border-bottom:1px solid #111;padding:18px 20px;min-height:70px}
+#d21 .c12{grid-column:span 12;display:flex;align-items:baseline;gap:22px;padding:26px 20px 22px;border-right:0}
+#d21 h1{font-size:44px;font-weight:800;letter-spacing:-.015em;line-height:1}
+#d21 .c12 .meta{margin-left:auto;text-align:right;font-size:12px;color:#111;letter-spacing:.04em}
+#d21 .c12 .meta b{display:block;font-size:15px}
+#d21 .sp3{grid-column:span 3}
+#d21 .sp4{grid-column:span 4}
+#d21 .sp6{grid-column:span 6}
+#d21 .sp9{grid-column:span 9}
+#d21 .num{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.02em}
+#d21 .num.red{color:#e30613}
+#d21 .lbl{font-size:11px;letter-spacing:.22em;margin-top:8px;font-weight:700}
+#d21 .rule-red{background:#e30613;color:#fff}
+#d21 .rule-red .num,#d21 .rule-red .lbl{color:#fff}
+#d21 .rule-dark{background:#111;color:#fff}
+#d21 .rule-dark .num,#d21 .rule-dark .lbl{color:#fff}
+#d21 .item{padding:15px 20px;border-bottom:1px solid #111}
+#d21 .item:last-child{border-bottom:0}
+#d21 .item .row{display:flex;gap:14px;align-items:baseline}
+#d21 .item .idx{font-size:11px;font-weight:700;color:#e30613;letter-spacing:.1em;flex:none}
+#d21 .item h3{font-size:16.5px;font-weight:700;letter-spacing:-.005em;line-height:1.35}
+#d21 .item .meta{font-size:11.5px;color:#444;margin-top:4px;letter-spacing:.05em}
+#d21 .item .meta i{font-style:normal;color:#e30613}
+#d21 .item.mus{background:#f4f4f4}
+#d21 .cats{display:flex;flex-wrap:wrap;gap:0}
+#d21 .cats span{border:1px solid #111;border-left:0;padding:6px 13px;font-size:12px;font-weight:700;letter-spacing:.06em}
+#d21 .cats span:first-child{border-left:1px solid #111}
+#d21 .cats b{color:#e30613}
+#d21 .foot{display:flex;justify-content:space-between;padding:12px 20px;font-size:11px;letter-spacing:.08em}
+</style>
+<div class="stage">
+  <div class="grid">
+    <div class="cell c12"><h1>跨境支付</h1><span style="font-size:13px;letter-spacing:.28em;font-weight:700">INFORADAR · SECTION 47</span>
+      <div class="meta"><b>2026-11-16 MON</b>RSS FEED 2/2 · HEAT 36H</div></div>
+    <div class="cell sp3 rule-red"><div class="num">13</div><div class="lbl">今日筛出 FILTERED</div></div>
+    <div class="cell sp3"><div class="num">250</div><div class="lbl">入库 CAPTURED</div></div>
+    <div class="cell sp3"><div class="num">237</div><div class="lbl">去重 MERGED</div></div>
+    <div class="cell sp3 rule-dark"><div class="num">29</div><div class="lbl">最急截止天数 DAYS</div></div>
+    <div class="cell sp9" style="padding:0">
+      <div class="item mus"><div class="row"><span class="idx">001 MUST</span><h3>美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露</h3></div><div class="meta">稳定币与数字资产支付 · ★★★★★ · PYMNTS · 14:32 · <i>意见截止 12-15</i></div></div>
+      <div class="item"><div class="row"><span class="idx">002</span><h3>央行、外汇局发布跨境贸易投资便利化新规</h3></div><div class="meta">中国跨境支付监管 · ★★★★★ · 央行 · 10:18 · <i>2027-01-01 施行</i></div></div>
+      <div class="item"><div class="row"><span class="idx">003</span><h3>欧盟 PSD3/PSR 三方谈判进入最终轮</h3></div><div class="meta">海外监管与市场准入 · ★★★★ · CROWDFUND INSIDER · 13:05</div></div>
+      <div class="item"><div class="row"><span class="idx">004</span><h3>Visa 收购稳定币结算基础设施初创公司</h3></div><div class="meta">支付机构与产品 · ★★★★ · PYMNTS · 09:47</div></div>
+      <div class="item"><div class="row"><span class="idx">005</span><h3>CIPS 单月处理金额创历史新高</h3></div><div class="meta">清算与基础设施 · ★★★ · CROWDFUND INSIDER · 09:02</div></div>
+    </div>
+    <div class="cell sp3" style="display:flex;flex-direction:column;gap:14px">
+      <div><div class="lbl" style="margin:0 0 8px">分类构成</div>
+        <div class="cats"><span>中国监管 <b>2</b></span><span>海外准入 <b>3</b></span><span>卡组织 <b>1</b></span><span>稳定币 <b>4</b></span><span>机构 <b>2</b></span><span>清算 <b>1</b></span></div>
+      </div>
+      <div><div class="lbl" style="margin:0 0 8px">主体追踪</div>
+        <div class="cats"><span>HKMA <b>▲2</b></span><span>VISA <b>▲1</b></span><span>EU <b>▲1</b></span><span>CIPS <b>—</b></span></div>
+      </div>
+      <div><div class="lbl" style="margin:0 0 8px">行情排除线</div><p style="font-size:12.5px">拦截价格播报 38 条，只收事实与变化。</p></div>
+    </div>
+    <div class="cell c12" style="border-right:0;padding-top:10px;padding-bottom:12px">
+      <div class="foot" style="padding:0"><span>INFORADAR 资讯雷达 · SIGNAL FIRST</span><span>粤ICP备2026157959号</span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ 22 蓝图工程风 ============ -->
+<section class="pane" id="d22" data-name="蓝图工程风" data-thesis="工程蓝图：把支付版块当图纸交付，模块是设备，条目是安装说明">
+<style>
+#d22{background:#153a6b;color:#e7f0fb;font:13px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+#d22 .bg{background-image:linear-gradient(rgba(231,240,251,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(231,240,251,.14) 1px,transparent 1px);background-size:26px 26px}
+#d22 .stage{padding:24px 30px;min-height:calc(100vh - 54px);display:flex;flex-direction:column}
+#d22 .tb{display:flex;align-items:baseline;gap:18px;border:1.6px solid #e7f0fb;padding:10px 16px;margin-bottom:16px}
+#d22 h1{font-size:21px;font-weight:800;letter-spacing:.16em}
+#d22 .tb .sub{font-size:12px;opacity:.75;letter-spacing:.1em}
+#d22 .tb .rev{margin-left:auto;font:12px Consolas,monospace;opacity:.85}
+#d22 .sheet{flex:1;border:1.6px solid #e7f0fb;display:grid;grid-template-columns:250px 1fr 270px}
+#d22 .col{border-right:1.6px solid #e7f0fb;padding:14px 16px}
+#d22 .col:last-child{border-right:0}
+#d22 h2{font-size:11.5px;letter-spacing:.24em;font-weight:700;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #e7f0fb}
+#d22 .legend .it{margin-bottom:12px}
+#d22 .legend .it b{display:block;font-size:14px;letter-spacing:.06em}
+#d22 .legend .it span{font-size:11.5px;opacity:.75}
+#d22 .legend .sym{display:inline-block;width:13px;height:13px;border:1.6px solid #e7f0fb;margin-right:7px;vertical-align:-2px}
+#d22 .legend .sym.f{background:#e7f0fb}
+#d22 .legend .sym.r{border-color:#ff9d7d}
+#d22 .device{border:1.4px solid #e7f0fb;padding:10px 13px;margin-bottom:12px;position:relative}
+#d22 .device .tagno{position:absolute;top:-9px;left:10px;background:#153a6b;padding:0 7px;font:11px Consolas,monospace;letter-spacing:.1em}
+#d22 .device h3{font-size:14.5px;font-weight:700;line-height:1.4}
+#d22 .device p{font-size:12px;opacity:.8;margin-top:3px}
+#d22 .device .callouts{display:flex;gap:14px;margin-top:6px;font:11px Consolas,monospace;opacity:.85}
+#d22 .device.key{border-color:#ff9d7d}
+#d22 .device.key .tagno{color:#ff9d7d}
+#d22 .device.key h3::before{content:"◇ 关键设备";display:block;font-size:10.5px;color:#ff9d7d;letter-spacing:.2em;margin-bottom:2px}
+#d22 .dim{display:flex;align-items:center;gap:6px;font:11px Consolas,monospace;opacity:.8;margin:2px 0 10px}
+#d22 .dim::before,#d22 .dim::after{content:"";flex:1;border-top:1px solid #e7f0fb}
+#d22 .dim i{font-style:normal;border-left:1px solid #e7f0fb;border-right:1px solid #e7f0fb;padding:0 3px}
+#d22 .notes .kv{display:flex;justify-content:space-between;border-bottom:1px dashed rgba(231,240,251,.4);padding:6px 0;font-size:12.5px}
+#d22 .notes .kv b{font-variant-numeric:tabular-nums}
+#d22 .signbox{border:1.6px solid #e7f0fb;margin-top:auto}
+#d22 .signbox div{display:flex;border-bottom:1px solid #e7f0fb;font-size:11.5px}
+#d22 .signbox div:last-child{border-bottom:0}
+#d22 .signbox span{flex:1;padding:5px 9px;border-right:1px solid #e7f0fb;opacity:.75}
+#d22 .signbox b{flex:1.3;padding:5px 9px;font-weight:600}
+#d22 .foot{margin-top:14px;display:flex;gap:20px;font-size:11.5px;opacity:.75}
+</style>
+<div class="stage bg">
+  <div class="tb"><h1>跨境支付情报 · 总布置图</h1><span class="sub">GENERAL ARRANGEMENT · SHEET 47</span><span class="rev">比例 1:1 · 版次 REV.2026-11-16 · 状态：施工中</span></div>
+  <div class="sheet">
+    <div class="col legend">
+      <h2>图 例 LEGEND</h2>
+      <div class="it"><b><span class="sym"></span>常规设备</b><span>★3 级情报 · 常规巡检阅读</span></div>
+      <div class="it"><b><span class="sym f"></span>重点设备</b><span>★4 级情报 · 当日必读</span></div>
+      <div class="it"><b><span class="sym r"></span>关键设备</b><span>★5 级 / 带截止日期 · 优先处置</span></div>
+      <div class="dim">管廊：RSS × 2<i>3600s</i>节流</div>
+      <div class="it" style="margin-top:auto"><b>工况说明</b><span>入库 250 · 去重 237 · 筛出 13<br>行情线旁通阀常闭（剔除 38）</span></div>
+    </div>
+    <div class="col">
+      <h2>设 备 清 单 EQUIPMENT LIST · 今日 5 项（共 13）</h2>
+      <div class="device key"><span class="tagno">EQ-001</span>
+        <h3>美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露</h3>
+        <p>月度审计与储备构成披露成为辩论核心；跨境结算采用或向头部集中。</p>
+        <div class="callouts"><span>稳定币区</span><span>★5</span><span>SRC PYMNTS</span><span>DUE 12-15</span></div>
+      </div>
+      <div class="device"><span class="tagno">EQ-002</span>
+        <h3>央行、外汇局发布跨境贸易投资便利化新规</h3>
+        <p>一体化资金池试点扩围，归集额度放宽。</p>
+        <div class="callouts"><span>中国监管区</span><span>★5</span><span>SRC 央行</span><span>EFF 2027-01-01</span></div>
+      </div>
+      <div class="device"><span class="tagno">EQ-003</span>
+        <h3>欧盟 PSD3/PSR 三方谈判进入最终轮</h3>
+        <p>牌照互认条款仍存分歧。</p>
+        <div class="callouts"><span>海外准入区</span><span>★4</span><span>SRC CI</span></div>
+      </div>
+      <div class="device"><span class="tagno">EQ-004</span>
+        <h3>Visa 收购稳定币结算基础设施初创公司</h3>
+        <p>金额未披露。</p>
+        <div class="callouts"><span>机构产品区</span><span>★4</span><span>SRC PYMNTS</span></div>
+      </div>
+      <div class="device"><span class="tagno">EQ-005</span>
+        <h3>CIPS 单月处理金额创历史新高</h3>
+        <p>直接参与者 168 家。</p>
+        <div class="callouts"><span>清算基建区</span><span>★3</span><span>SRC CI</span></div>
+      </div>
+    </div>
+    <div class="col notes">
+      <h2>技 术 附 注 NOTES</h2>
+      <div class="kv"><span>分类分区 A 中国监管</span><b>2 台</b></div><div class="kv"><span>分区 B 海外准入</span><b>3 台</b></div>
+      <div class="kv"><span>分区 C 卡组织</span><b>1 台</b></div><div class="kv"><span>分区 D 稳定币</span><b>4 台 ▲</b></div>
+      <div class="kv"><span>分区 E 机构产品</span><b>2 台</b></div><div class="kv"><span>分区 F 清算基建</span><b>1 台</b></div>
+      <div class="kv"><span>最急检修期</span><b>12-15（29 天）</b></div>
+      <div class="signbox">
+        <div><span>绘制 DRAWN</span><b>AI 摘要引擎</b></div>
+        <div><span>校核 CHECKED</span><b>LLM 分级</b></div>
+        <div><span>审定 APPROVED</span><b>资讯雷达</b></div>
+        <div><span>图号 DWG NO.</span><b>PAY-2026-047</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>InfoRadar 资讯雷达 · 图纸式情报交付</span><span>粤ICP备2026157959号</span></div>
+</div>
+</section>
+
+<!-- ============ 23 墨水屏风 ============ -->
+<section class="pane" id="d23" data-name="墨水屏风" data-thesis="电子纸阅读器：省电慢刷新的专注，灰阶里只有内容之争">
+<style>
+#d23{background:#e4e4df;color:#2b2b28;font:15px/1.85 Georgia,"SimSun",serif}
+#d23 .stage{max-width:820px;margin:0 auto;padding:26px 30px}
+#d23 .frame{border:2px solid #b8b8b0;border-radius:14px;background:#efefe9;box-shadow:0 10px 30px rgba(60,60,50,.18);padding:0 0 16px}
+#d23 .status{display:flex;align-items:center;gap:10px;font:11px "Courier New",monospace;color:#6a6a60;padding:10px 20px;border-bottom:1px solid #d8d8d0}
+#d23 .status .batt{width:26px;height:12px;border:1.6px solid #6a6a60;border-radius:2px;position:relative}
+#d23 .status .batt::after{content:"";position:absolute;inset:2px 8px 2px 2px;background:#6a6a60}
+#d23 .status .batt::before{content:"";position:absolute;right:-4px;top:3px;width:2.5px;height:6px;background:#6a6a60}
+#d23 .status .wave{letter-spacing:.2em}
+#d23 .body{padding:20px 30px 8px}
+#d23 h1{font-size:23px;font-weight:700;letter-spacing:.04em;border-bottom:2.5px solid #2b2b28;padding-bottom:10px;margin-bottom:4px}
+#d23 .loc{font:11px "Courier New",monospace;color:#6a6a60;display:flex;gap:18px;padding:6px 0 12px}
+#d23 .must{border:2.5px solid #2b2b28;padding:12px 16px;margin:6px 0 14px}
+#d23 .must h2{font-size:16.5px;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+#d23 .must p{font-size:13.5px;color:#4a4a44;margin-top:5px}
+#d23 .must .m{font:11.5px "Courier New",monospace;color:#6a6a60;margin-top:6px}
+#d23 .entry{padding:11px 2px;border-bottom:1px dotted #b8b8b0}
+#d23 .entry:last-of-type{border-bottom:0}
+#d23 .entry h3{font-size:16px;font-weight:700}
+#d23 .entry .meta{font:11.5px "Courier New",monospace;color:#6a6a60;margin-top:3px}
+#d23 .entry p{font-size:13.5px;color:#3c3c36;margin-top:4px;text-indent:2em}
+#d23 .ghost{position:relative;background:#f4f4ee;margin:10px 0;padding:10px 14px;font-size:12px;color:#8a8a7e}
+#d23 .ghost::after{content:"刷新残影区 · 上一次全刷 16:42";font-family:"Courier New",monospace;font-size:11px}
+#d23 .pager{display:flex;justify-content:space-between;align-items:center;font:12px "Courier New",monospace;color:#6a6a60;padding:8px 20px 0;border-top:1px solid #d8d8d0;margin-top:10px}
+#d23 .pager .keys span{display:inline-block;border:1.5px solid #b8b8b0;border-radius:5px;padding:2px 9px;margin-left:6px}
+#d23 .foot{margin-top:12px;display:flex;justify-content:space-between;font-size:11.5px;color:#8a8a7e}
+</style>
+<div class="stage">
+  <div class="frame">
+    <div class="status"><span class="batt"></span><span class="wave">▂▄▆</span><span>InfoRadar · 跨境支付</span><span style="margin-left:auto">2026-11-16 16:42 · 第 47 期</span></div>
+    <div class="body">
+      <h1>跨境支付 · 今日要目</h1>
+      <div class="loc"><span>入库 250</span><span>合并 237</span><span>筛出 13</span><span>未读 5</span><span>分类：稳定币 4↑ 中国监管 2 海外准入 3 卡组织 1 机构 2 清算 1</span></div>
+      <div class="must"><h2>美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露</h2>
+        <p>月度审计与储备构成披露成为辩论核心；意见征询 12 月 15 日截止。</p>
+        <p class="m">★★★★★ · PYMNTS · 14:32 · 截止倒计时 29 天</p></div>
+      <div class="entry"><h3>央行、外汇局发布跨境贸易投资便利化新规</h3><p>本外币一体化资金池试点扩围，2027 年 1 月 1 日施行。</p><p class="meta">中国跨境支付监管 · ★★★★★ · 央行 · 10:18</p></div>
+      <div class="entry"><h3>欧盟 PSD3/PSR 三方谈判进入最终轮</h3><p>牌照互认条款仍存分歧，非银行机构准入成博弈点。</p><p class="meta">海外监管与市场准入 · ★★★★ · CI · 13:05</p></div>
+      <div class="entry"><h3>Visa 收购稳定币结算基础设施初创公司</h3><p>金额未披露。</p><p class="meta">支付机构与产品 · ★★★★ · PYMNTS · 09:47</p></div>
+      <div class="entry"><h3>CIPS 单月处理金额创历史新高</h3><p>直接参与者扩至 168 家。</p><p class="meta">清算与基础设施 · ★★★ · CI · 09:02</p></div>
+      <div class="ghost"></div>
+    </div>
+    <div class="pager"><span>今日要目 · 1/3 页</span><span class="keys"><span>上一页</span><span>目录</span></span><span>下一页 →</span></div>
+  </div>
+  <div class="foot"><span>InfoRadar 资讯雷达 · 电子纸式阅读</span><span>粤ICP备2026157959号</span></div>
+</div>
+</section>
+
+<!-- ============ 24 剪报情报风 ============ -->
+<section class="pane" id="d24" data-name="剪报情报风" data-thesis="剪贴簿：AI 剪报你批注，重点用红笔圈，纸感带来收集欲">
+<style>
+#d24{background:#f7f3e8;color:#33301f;font:13.5px/1.7 "Segoe UI","Microsoft YaHei",sans-serif}
+#d24 .stage{padding:26px 32px;background-image:radial-gradient(#e8e2d0 1px,transparent 1.4px);background-size:22px 22px}
+#d24 .head{display:flex;align-items:baseline;gap:16px;margin-bottom:18px}
+#d24 h1{font-family:Georgia,"SimSun",serif;font-size:26px;font-weight:700}
+#d24 .head span{font-size:12.5px;color:#8a8471}
+#d24 .board{display:grid;grid-template-columns:1fr 1fr 300px;gap:18px;align-items:start}
+#d24 .clip{background:#fff;box-shadow:0 6px 18px rgba(90,80,50,.22);padding:16px 18px;position:relative}
+#d24 .clip .cut{position:absolute;top:-4px;height:8px;width:26px;background:#f7f3e8;transform:rotate(4deg);box-shadow:inset 0 2px 3px rgba(90,80,50,.25)}
+#d24 .tape{position:absolute;top:-12px;left:50%;width:92px;height:26px;background:rgba(233,214,140,.55);transform:translateX(-50%) rotate(-3deg);box-shadow:0 1px 3px rgba(90,80,50,.18)}
+#d24 .clip .src{font:11.5px "Courier New",monospace;color:#8a8471;border-bottom:1px dashed #c9c2ad;padding-bottom:5px;margin-bottom:7px}
+#d24 .clip h3{font-family:Georgia,"SimSun",serif;font-size:16.5px;font-weight:700;line-height:1.5}
+#d24 .clip p{font-size:13px;color:#55503c;margin-top:5px;font-family:Georgia,"SimSun",serif}
+#d24 .clip .anno{font-family:"KaiTi","Segoe Script",cursive;color:#b01f24;font-size:14.5px;margin-top:7px;display:block}
+#d24 .clip.key h3{display:inline}
+#d24 .redun{display:inline;position:relative;padding:0 5px}
+#d24 .redun::after{content:"";position:absolute;inset:-5px -10px;border:2.5px solid rgba(176,31,36,.6);border-radius:50% 46%;transform:rotate(-4deg)}
+#d24 .col1{display:flex;flex-direction:column;gap:20px}
+#d24 .stickynote{background:#fdf3a8;box-shadow:0 5px 14px rgba(90,80,50,.25);padding:14px 16px;transform:rotate(1.6deg);font-family:"KaiTi",cursive;font-size:14px;line-height:1.8}
+#d24 .stickynote b{display:block;font-size:15px;margin-bottom:4px}
+#d24 .indexcard{background:#fff;box-shadow:0 6px 18px rgba(90,80,50,.22);padding:14px 16px;transform:rotate(-1.2deg);background-image:repeating-linear-gradient(transparent 0 27px,#dce8f5 27px 28px)}
+#d24 .indexcard h2{font-size:13px;letter-spacing:.24em;color:#55648a;font-weight:700;margin-bottom:6px}
+#d24 .indexcard li{list-style:none;font-size:13px;padding:3px 0;display:flex;justify-content:space-between}
+#d24 .foot{margin-top:20px;display:flex;justify-content:space-between;font-size:11.5px;color:#8a8471}
+</style>
+<div class="stage">
+  <div class="head"><h1>跨境支付 · 情报剪贴簿</h1><span>第 47 页 · 2026-11-16 · 剪报人：AI · 批注：读者</span></div>
+  <div class="board">
+    <div class="col1">
+      <div class="clip key"><span class="tape"></span>
+        <div class="src">剪自 PYMNTS · 14:32 · ★★★★★ · 稳定币与数字资产支付</div>
+        <h3><span class="redun">美参议院就 GENIUS 法案举行听证</span>，修正案聚焦储备资产披露与月度审计频率</h3>
+        <p>月度审计与储备构成披露成为辩论核心，跨境结算采用或向头部集中。</p>
+        <span class="anno">✎ 意见 12-15 截止，盯 HKMA 同步动作！</span>
+      </div>
+      <div class="clip"><span class="tape" style="left:30%"></span>
+        <div class="src">剪自 央行 · 10:18 · ★★★★★ · 中国跨境支付监管</div>
+        <h3>央行、外汇局发布跨境贸易投资便利化新规</h3>
+        <p>本外币一体化资金池试点扩围，2027-01-01 施行。</p>
+        <span class="anno">✎ 跨年生效，年底前再读一遍</span>
+      </div>
+      <div class="clip"><span class="cut" style="left:18px"></span>
+        <div class="src">剪自 Crowdfund Insider · 13:05 · ★★★★ · 海外监管与市场准入</div>
+        <h3>欧盟 PSD3/PSR 三方谈判进入最终轮</h3>
+        <p>牌照互认条款仍存分歧，非银行机构准入成博弈点。</p>
+      </div>
+    </div>
+    <div class="col1">
+      <div class="clip"><span class="cut" style="left:60%"></span>
+        <div class="src">剪自 PYMNTS · 09:47 · ★★★★ · 支付机构与产品</div>
+        <h3>Visa 收购稳定币结算基础设施初创公司</h3>
+        <p>金额未披露，补齐跨境 B2B 支付版图。</p>
+        <span class="anno">✎ 和 Mastercard 上月的动作连起来看</span>
+      </div>
+      <div class="clip"><span class="cut" style="left:30%"></span>
+        <div class="src">剪自 Crowdfund Insider · 09:02 · ★★★ · 清算与基础设施</div>
+        <h3>CIPS 单月处理金额创历史新高</h3>
+        <p>直接参与者扩至 168 家。</p>
+      </div>
+      <div class="clip"><span class="cut" style="left:75%"></span>
+        <div class="src">剪自 Crowdfund Insider · 11-15 · ★★★ · 海外监管与市场准入</div>
+        <h3>新加坡金管局对本地收单机构开出 AML 罚单</h3>
+        <p>尽调缺陷，罚款金额待原文。</p>
+      </div>
+    </div>
+    <div class="col1" style="gap:18px">
+      <div class="stickynote"><b>今日贴簿</b>入库 250 · 合并 237 · 贴簿 13 · 撤下行情播报 38<br>未读 5 条 · 最急截止 12-15（29 天）</div>
+      <div class="indexcard"><h2>索 引 卡</h2>
+        <ul><li><span>稳定币</span><b>4 条 ↑</b></li><li><span>海外准入</span><b>3 条 ↑</b></li><li><span>中国监管</span><b>2 条</b></li>
+        <li><span>机构产品</span><b>2 条</b></li><li><span>卡组织</span><b>1 条</b></li><li><span>清算基建</span><b>1 条</b></li></ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>InfoRadar 资讯雷达 · 剪报式情报簿</span><span>粤ICP备2026157959号</span></div>
+</div>
+</section>
+
+<!-- ============ 25 交易员笔记风 ============ -->
+<section class="pane" id="d25" data-name="交易员笔记风" data-thesis="交易员的黑皮工作簿：荧光笔划重点，行距里写判断">
+<style>
+#d25{background:#14161c;color:#d8dce4;font:14px/2 "Segoe UI","Microsoft YaHei",sans-serif}
+#d25 .stage{max-width:960px;margin:0 auto;padding:26px 34px;background-image:repeating-linear-gradient(transparent 0 33px,#22252e 33px 34px)}
+#d25 .head{display:flex;align-items:baseline;gap:16px;border-bottom:2px solid #3a3f4d;padding-bottom:10px;margin-bottom:14px;background:#14161c}
+#d25 h1{font-size:23px;font-weight:800;letter-spacing:.06em}
+#d25 .head span{font-size:12px;color:#6b7280}
+#d25 .head .mk{margin-left:auto;font:12px Consolas,monospace;color:#6b7280}
+#d25 .hl{background:linear-gradient(transparent 52%,rgba(255,214,64,.42) 52%,rgba(255,214,64,.42) 92%,transparent 92%)}
+#d25 .hl.p{background:linear-gradient(transparent 52%,rgba(255,120,171,.35) 52%,rgba(255,120,171,.35) 92%,transparent 92%)}
+#d25 .hl.g{background:linear-gradient(transparent 52%,rgba(80,230,160,.32) 52%,rgba(80,230,160,.32) 92%,transparent 92%)}
+#d25 .row{display:grid;grid-template-columns:100px 1fr 130px;gap:16px;align-items:baseline;padding:9px 0;border-bottom:1px solid #22252e;background:#14161c66}
+#d25 .tm{font:12.5px Consolas,monospace;color:#6b7280}
+#d25 .tm b{display:block;color:#9aa3b5;font-size:13px}
+#d25 h3{font-size:16px;font-weight:700;line-height:2}
+#d25 .pen{font-family:"KaiTi",cursive;color:#7ee0b0;font-size:14.5px;margin-left:10px}
+#d25 .side{font:12px Consolas,monospace;color:#9aa3b5;text-align:right}
+#d25 .side .warn{color:#ffd670}
+#d25 .watch{display:flex;gap:14px;margin:14px 0 6px;background:#181b23;border:1px solid #2a2e3a;padding:10px 16px}
+#d25 .watch span{font:13px Consolas,monospace;color:#9aa3b5}
+#d25 .watch b{color:#e8ecf4}
+#d25 .watch .u{color:#7ee0b0}
+#d25 .statline{font:12.5px Consolas,monospace;color:#6b7280;margin-top:10px}
+#d25 .foot{margin-top:16px;display:flex;justify-content:space-between;font-size:11.5px;color:#4c525f}
+</style>
+<div class="stage">
+  <div class="head"><h1>跨境支付 · 工作簿</h1><span>2026-11-16 · 第 47 交易日</span><span class="mk">热度半衰 36H · 入库 250 · 合并 237 · 筛出 13</span></div>
+  <div class="watch"><span>WATCH:</span><span><b>HKMA</b> <i class="u">▲2</i></span><span><b>VISA</b> <i class="u">▲1</i></span><span><b>EU</b> <i class="u">▲1</i></span><span><b>CIPS</b> —</span><span style="margin-left:auto;color:#ffd670">最急：12-15 稳定币意见截止（29d）</span></div>
+  <div class="row"><span class="tm"><b>14:32</b>稳定币 ★5</span>
+    <h3>美参议院就 GENIUS 法案举行听证，<span class="hl">修正案聚焦储备资产披露与月度审计</span><span class="pen">→ 头部发行人受益，盯 Circle 表态</span></h3>
+    <span class="side">PYMNTS<br><span class="warn">必读</span></span></div>
+  <div class="row"><span class="tm"><b>10:18</b>中国监管 ★5</span>
+    <h3>央行、外汇局发布便利化新规，<span class="hl g">资金池试点扩围</span><span class="pen">→ 中资出海资金归集成本↓</span></h3>
+    <span class="side">央行</span></div>
+  <div class="row"><span class="tm"><b>13:05</b>海外准入 ★4</span>
+    <h3>欧盟 PSD3/PSR 三方谈判进入最终轮，<span class="hl p">牌照互认条款仍存分歧</span></h3>
+    <span class="side">CI</span></div>
+  <div class="row"><span class="tm"><b>09:47</b>机构产品 ★4</span>
+    <h3>Visa 收购稳定币结算基础设施初创，补齐 B2B 版图<span class="pen">→ 与 MC 上月动作对表</span></h3>
+    <span class="side">PYMNTS</span></div>
+  <div class="row"><span class="tm"><b>09:02</b>清算基建 ★3</span>
+    <h3>CIPS 单月处理量创新高，直参 168 家</h3>
+    <span class="side">CI</span></div>
+  <p class="statline">分类: 中国监管2 海外准入3 卡组织1 稳定币4↑ 机构2 清算1 · 行情线剔除 38 · 未读 5</p>
+  <div class="foot"><span>InfoRadar 资讯雷达 · 工作簿式情报</span><span>粤ICP备2026157959号</span></div>
+</div>
+</section>
+
+<!-- ============ 26 玻璃拟态·Pro ============ -->
+<section class="pane" id="d26" data-name="玻璃拟态·Pro · 功能全开" data-thesis="现站世界升级版：保留玻璃基因，补支付专属信号模块，最稳的演进">
+<style>
+#d26{color:#22314a;font:13.5px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;background:linear-gradient(135deg,#dcecf3 0%,#e9eef7 40%,#e4e9f2 70%,#d8e6e8 100%)}
+#d26 .glass{background:rgba(255,255,255,.55);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.65);border-radius:16px;box-shadow:0 10px 34px rgba(31,45,80,.10)}
+#d26 .stage{padding:22px 30px}
+#d26 .top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+#d26 .logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#13a898,#0d7a8f);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+#d26 h1{font-size:20px;font-weight:800}
+#d26 .top .seg{margin-left:auto;display:flex;gap:2px;padding:3px;border-radius:12px}
+#d26 .top .seg span{padding:5px 14px;border-radius:9px;font-size:12.5px;color:#5b6b85}
+#d26 .top .seg span.on{background:#fff;color:#0f6d68;font-weight:700;box-shadow:0 2px 8px rgba(31,45,80,.10)}
+#d26 .grid{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:16px}
+#d26 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+#d26 .st{padding:12px 16px}
+#d26 .st b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;color:#16324f;line-height:1.1;display:block}
+#d26 .st span{font-size:12px;color:#5b6b85}
+#d26 .st.hot{border-color:rgba(19,168,152,.5)}
+#d26 .st.hot b{color:#0d8f84}
+#d26 .must{padding:14px 18px;margin-bottom:14px;border-color:rgba(19,168,152,.55);display:flex;gap:14px;align-items:flex-start}
+#d26 .must .chip{flex:none;background:#0d8f84;color:#fff;font-size:11.5px;font-weight:800;padding:3px 11px;border-radius:99px;letter-spacing:.1em}
+#d26 .must h2{font-size:17px;font-weight:800;line-height:1.5}
+#d26 .must .m{font-size:12.5px;color:#5b6b85;margin-top:4px}
+#d26 .must .m b{color:#b54708}
+#d26 .cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+#d26 .cats span{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.7);font-size:12.5px;color:#3c4c66}
+#d26 .cats span i{width:8px;height:8px;border-radius:50%}
+#d26 .cats span b{color:#16324f}
+#d26 .cats span.on{background:#fff;box-shadow:0 0 0 2px rgba(13,168,152,.35);font-weight:700;color:#16324f}
+#d26 .card{padding:14px 18px;margin-bottom:11px;transition:box-shadow .18s}
+#d26 .card:hover{box-shadow:0 14px 40px rgba(31,45,80,.16)}
+#d26 .card .m{display:flex;gap:10px;align-items:center;font-size:11.5px;color:#5b6b85;margin-bottom:5px}
+#d26 .card .m .c{background:rgba(255,255,255,.6);border-radius:99px;padding:1.5px 10px;font-weight:700;color:#22314a;display:inline-flex;align-items:center;gap:6px}
+#d26 .card .m .c i{width:7px;height:7px;border-radius:50%}
+#d26 .card .m .st-r{margin-left:auto;color:#c99a1f;letter-spacing:2px}
+#d26 .card h3{font-size:16px;font-weight:800;line-height:1.5}
+#d26 .card p{font-size:13px;color:#3c4c66;margin-top:3px}
+#d26 .card .eff{display:inline-block;font-size:11.5px;color:#b54708;background:rgba(255,152,84,.13);border-radius:7px;padding:1px 9px;margin-top:6px}
+#d26 .card.read{opacity:.55}
+#d26 .rail{display:flex;flex-direction:column;gap:14px}
+#d26 .rail .box{padding:14px 16px}
+#d26 .rail h2{font-size:12px;letter-spacing:.18em;color:#5b6b85;font-weight:700;margin-bottom:9px;display:flex;align-items:center;gap:8px}
+#d26 .rail h2 i{width:9px;height:9px;border-radius:3px}
+#d26 .rail .it{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px dashed rgba(31,45,80,.14);font-size:13px;color:#3c4c66}
+#d26 .rail .it:last-child{border-bottom:0}
+#d26 .rail .it b{color:#16324f}
+#d26 .rail .it .warn{color:#b54708;font-weight:700}
+#d26 .rail .dd{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px dashed rgba(31,45,80,.14)}
+#d26 .rail .dd:last-child{border-bottom:0}
+#d26 .rail .dd .d{width:46px;height:46px;border-radius:12px;background:rgba(213,69,56,.1);color:#c1342a;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;flex:none}
+#d26 .rail .dd .d b{font-size:17px;line-height:1}
+#d26 .rail .dd .d span{font-size:10px}
+#d26 .rail .dd p{font-size:12.5px;color:#3c4c66;line-height:1.45}
+#d26 .foot{margin-top:14px;display:flex;gap:20px;font-size:11.5px;color:#7285a0}
+</style>
+<div class="stage">
+  <div class="top"><div class="logo">R</div><h1>跨境支付</h1><span style="font-size:12px;color:#5b6b85">InfoRadar 资讯雷达 · 2026-11-16</span>
+    <div class="seg glass"><span class="on">近 24 小时</span><span>近 3 天</span><span>全部</span></div></div>
+  <div class="stats">
+    <div class="st glass"><b>250</b><span>今日入库</span></div>
+    <div class="st glass"><b>237</b><span>去重合并</span></div>
+    <div class="st glass hot"><b>13</b><span>筛出 · 已读 8/13</span><div style="height:5px;background:rgba(13,168,152,.16);border-radius:3px;margin-top:5px;overflow:hidden"><span style="display:block;width:61.5%;height:100%;background:#0d8f84;border-radius:3px"></span></div></div>
+    <div class="st glass"><b>2/2</b><span>信源在线 · 搜索待接入</span></div>
+  </div>
+  <div class="must glass"><span class="chip">今日必读</span>
+    <div><h2>美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露与月度审计频率</h2>
+    <p class="m">稳定币与数字资产支付 · ★★★★★ · PYMNTS · 14:32 · <b>意见截止 12-15（剩 29 天）</b></p></div></div>
+  <div class="cats">
+    <span class="on"><i style="background:#0d8f84"></i>全部 <b>13</b></span>
+    <span><i style="background:#c9a557"></i>中国监管 <b>2</b></span><span><i style="background:#5fa8d3"></i>海外准入 <b>3</b></span>
+    <span><i style="background:#8a7c9c"></i>卡组织 <b>1</b></span><span><i style="background:#d84b3f"></i>稳定币 <b>4</b>↑</span>
+    <span><i style="background:#0e8a5f"></i>机构产品 <b>2</b></span><span><i style="background:#7c8798"></i>清算基建 <b>1</b></span>
+  </div>
+  <div class="cats" style="margin-bottom:14px">
+    <span style="background:none;border:0;padding-left:0;color:#5b6b85;font-weight:600">辖区</span>
+    <span class="on"><i style="background:#5b6b85"></i>全部 <b>13</b></span><span><i style="background:#d84b3f"></i>US <b>3</b></span><span><i style="background:#5fa8d3"></i>EU <b>2</b></span>
+    <span><i style="background:#c9a557"></i>CN <b>2</b></span><span><i style="background:#8a7c9c"></i>国际组织 <b>2</b></span><span><i style="background:#9aa89b"></i>其他 <b>4</b></span>
+  </div>
+  <div class="grid">
+    <main>
+      <div class="card glass"><div class="m"><span class="c"><i style="background:#d84b3f"></i>稳定币与数字资产支付</span><span>PYMNTS</span><span>14:32</span><span class="st-r">★★★★★</span></div>
+        <h3>美参议院就 GENIUS 法案举行听证，修正案聚焦储备资产披露</h3>
+        <p>月度审计与储备构成披露成为辩论核心；跨境结算采用或向头部集中。</p>
+        <span class="eff">意见截止 12-15 · 剩 29 天</span></div>
+      <div class="card glass"><div class="m"><span class="c"><i style="background:#c9a557"></i>中国跨境支付监管</span><span>央行</span><span>10:18</span><span class="st-r">★★★★★</span></div>
+        <h3>央行、外汇局发布跨境贸易投资便利化新规</h3>
+        <p>本外币一体化资金池试点扩围，跨国公司资金归集额度放宽。</p>
+        <span class="eff">实施日期 2027-01-01</span></div>
+      <div class="card glass"><div class="m"><span class="c"><i style="background:#5fa8d3"></i>海外监管与市场准入</span><span>Crowdfund Insider</span><span>13:05</span><span class="st-r">★★★★</span></div>
+        <h3>欧盟 PSD3/PSR 三方谈判进入最终轮</h3>
+        <p>牌照互认条款仍存分歧，非银行机构准入成博弈点。</p></div>
+      <div class="card glass"><div class="m"><span class="c"><i style="background:#0e8a5f"></i>支付机构与产品</span><span>PYMNTS</span><span>09:47</span><span class="st-r">★★★★</span></div>
+        <h3>Visa 收购稳定币结算基础设施初创公司</h3>
+        <p>金额未披露，补齐跨境 B2B 支付版图。</p></div>
+      <div class="card glass read"><div class="m"><span class="c"><i style="background:#7c8798"></i>清算与基础设施</span><span>Crowdfund Insider</span><span>09:02</span><span class="st-r">★★★</span></div>
+        <h3>CIPS 单月处理金额创历史新高，直接参与者扩至 168 家</h3>
+        <p>人民币跨境支付系统覆盖 190 余个国家和地区。</p></div>
+    </main>
+    <aside class="rail">
+      <div class="box glass"><h2><i style="background:#d5453a"></i>日期关注 · 截止 / 实施</h2>
+        <div class="dd"><span class="d"><b>29</b><span>天</span></span><p>香港稳定币发行人指引 · 意见征询<br><b style="font-size:12px">截止 12-15</b></p></div>
+        <div class="dd"><span class="d" style="background:rgba(255,170,64,.12);color:#a1622a"><b>18</b><span>天</span></span><p>欧盟 PSD3 三方谈判窗口 · 12-04</p></div>
+        <div class="dd"><span class="d" style="background:rgba(14,138,95,.1);color:#0e8a5f"><b>46</b><span>天</span></span><p>央行便利化新规 · 实施日期<br><b style="font-size:12px">2027-01-01 生效</b></p></div>
+      </div>
+      <div class="box glass"><h2><i style="background:#0d8f84"></i>主体追踪</h2>
+        <div class="it"><span>HKMA</span><b class="warn">▲ 2 条</b></div><div class="it"><span>Visa</span><b class="warn">▲ 1 条</b></div>
+        <div class="it"><span>欧盟委员会</span><b class="warn">▲ 1 条</b></div><div class="it"><span>CIPS</span><b>— 持平</b></div>
+      </div>
+      <div class="box glass"><h2><i style="background:#5fa8d3"></i>七日走势 · 筛出</h2>
+        <div style="display:flex;align-items:flex-end;gap:5px;height:52px;padding:0 2px">
+          <span style="flex:1;height:38%;background:rgba(36,86,230,.3);border-radius:3px 3px 0 0"></span><span style="flex:1;height:47%;background:rgba(36,86,230,.3);border-radius:3px 3px 0 0"></span><span style="flex:1;height:38%;background:rgba(36,86,230,.3);border-radius:3px 3px 0 0"></span><span style="flex:1;height:51%;background:rgba(36,86,230,.3);border-radius:3px 3px 0 0"></span><span style="flex:1;height:43%;background:rgba(36,86,230,.3);border-radius:3px 3px 0 0"></span><span style="flex:1;height:38%;background:rgba(36,86,230,.3);border-radius:3px 3px 0 0"></span><span style="flex:1;height:100%;background:#0d8f84;border-radius:3px 3px 0 0"></span>
+        </div>
+        <p style="font-size:12px;color:#5b6b85;margin-top:6px">入库 232 → 250 · 筛出周均 11，今 13</p>
+      </div>
+      <div class="box glass"><h2><i style="background:#0e8a5f"></i>信源健康</h2>
+        <div class="it"><span>● PYMNTS</span><b>正常 · 32/32</b></div>
+        <div class="it"><span>● Crowdfund Insider</span><b>正常 · 28/28</b></div>
+        <div class="it" style="color:#9aa89b"><span>✕ CoinDesk</span><b>云端被墙禁用</b></div>
+      </div>
+      <div class="box glass"><h2><i style="background:#8a7c9c"></i>日报回看</h2>
+        <div class="it"><span>第 46 期 · 昨天</span><b style="color:#0d8f84">查看 →</b></div>
+        <div class="it"><span>第 45 期 · 前天</span><b style="color:#0d8f84">查看 →</b></div>
+      </div>
+      <div class="box glass"><h2><i style="background:#c99a1f"></i>重要度分布 · 7 日</h2>
+        <div class="it"><span>★★★★★</span><b>2</b></div><div class="it"><span>★★★★</span><b>5</b></div>
+        <div class="it"><span>★★★</span><b>6</b></div><div class="it"><span>行情排除线</span><b>拦截 38 条</b></div>
+      </div>
+    </aside>
+  </div>
+  <div class="foot"><span>摘要+链接 · 深读回原文</span><span>粤ICP备2026157959号</span></div>
+</div>
+</section>
+</main>
+<div id="hint">← → 键切换 · 26 版效果图（合成演示数据）</div>
+<script>
+(function(){
+  var panes=[].slice.call(document.querySelectorAll(".pane"));
+  var i=0;
+  var elN=document.getElementById("dnum"),elName=document.getElementById("dname"),elT=document.getElementById("dthesis");
+  var drawer=document.getElementById("drawer"),list=document.getElementById("dlist");
+  panes.forEach(function(p,idx){
+    var b=document.createElement("button");
+    b.innerHTML='<i>'+String(idx+1).padStart(2,"0")+'</i>'+p.dataset.name;
+    b.onclick=function(){show(idx)};
+    list.appendChild(b);
+  });
+  function show(idx){
+    i=(idx+panes.length)%panes.length;
+    panes.forEach(function(p,k){p.classList.toggle("on",k===i)});
+    [].forEach.call(list.children,function(b,k){b.classList.toggle("on",k===i)});
+    elN.textContent=String(i+1).padStart(2,"0")+"/"+panes.length;
+    elName.textContent=panes[i].dataset.name;
+    elT.textContent=panes[i].dataset.thesis;
+    history.replaceState(null,"","#d"+String(i+1).padStart(2,"0"));
+    window.scrollTo(0,0);document.querySelector(".pane.on").scrollLeft=0;
+  }
+  document.getElementById("prev").onclick=function(){show(i-1)};
+  document.getElementById("next").onclick=function(){show(i+1)};
+  document.getElementById("gridbtn").onclick=function(){drawer.classList.toggle("open")};
+  document.addEventListener("keydown",function(e){
+    if(e.key==="ArrowLeft")show(i-1);
+    if(e.key==="ArrowRight")show(i+1);
+    if(e.key==="Escape")drawer.classList.remove("open");
+  });
+  var p18=document.getElementById('d18');
+  if(p18){var bl=document.getElementById('d18l'),bd=document.getElementById('d18d');
+    bl.onclick=function(){p18.classList.remove('dark');bl.classList.add('on');bd.classList.remove('on')};
+    bd.onclick=function(){p18.classList.add('dark');bd.classList.add('on');bl.classList.remove('on')};}
+  var m=location.hash.match(/^#d(\d{2})$/);
+  show(m?Math.min(Math.max(+m[1]-1,0),panes.length-1):0);
+  window.addEventListener("hashchange",function(){
+    var h=location.hash.match(/^#d(\d{2})$/);
+    if(h)show(Math.min(Math.max(+h[1]-1,0),panes.length-1));
+  });
+})();
+</script>
+</body>
+</html>
