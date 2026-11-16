@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "gitCommitHash": "529e65e3cb942d2bf4de423a34e53238f32a7be1",
-  "generatedAt": "2026-11-16T04:19:11.953Z",
+  "gitCommitHash": "48a9bfb142ace4fe00b8da2cd0dfabde2a1ea39b",
+  "generatedAt": "2026-11-16T04:37:54.090Z",
   "files": {
     ".claude/launch.json": {
       "filePath": ".claude/launch.json",
@@ -8846,7 +8846,7 @@
     },
     "frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx": {
       "filePath": "frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "contentHash": "1d5f6be0387d7a38cff767bf9cb200ee2ae362e021b1dac168b05ffbe2986e63",
+      "contentHash": "2f3bd7c5080beb06070b899803953abb6e485daec34ab591deb0b2ffec9d5e3f",
       "functions": [
         {
           "name": "p2",
@@ -8911,6 +8911,12 @@
           ]
         },
         {
+          "source": "node:fs",
+          "specifiers": [
+            "readFileSync"
+          ]
+        },
+        {
           "source": "react-router-dom",
           "specifiers": [
             "MemoryRouter"
@@ -8969,7 +8975,7 @@
         }
       ],
       "exports": [],
-      "totalLines": 492,
+      "totalLines": 510,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/geo/GeoRail.tsx": {
@@ -9247,7 +9253,7 @@
     },
     "frontend/src/features/feed/layouts/geo/shared.ts": {
       "filePath": "frontend/src/features/feed/layouts/geo/shared.ts",
-      "contentHash": "a3b9e8fbfebd4e263652dc6f80dc3cf64cd30eff93a49d4b63037a2acb828d05",
+      "contentHash": "2025ee55854ba4f3be9134353497cf366958f76619e4924e8f2d904f37a78eb7",
       "functions": [
         {
           "name": "whyLabel",
@@ -10136,12 +10142,12 @@
     },
     "frontend/src/index.css": {
       "filePath": "frontend/src/index.css",
-      "contentHash": "3e6219fc9abd1b1ce6056115ad7957beee8a1804b85a849cacd32727546dcd2b",
+      "contentHash": "c5e052276af1f4a70da8edcba40f4e3b45a63b203c010ea562b96c26254b24f0",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 263,
+      "totalLines": 275,
       "hasStructuralAnalysis": false
     },
     "frontend/src/lib/filters.test.ts": {
@@ -18371,12 +18377,12 @@
     },
     "doc/hotfix/hotfix-20261116-geo全部视图缺组.md": {
       "filePath": "doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
-      "contentHash": "85064452205348aaa821e867c3364b3cfa025fa9bd62a050901144815fe30ae2",
+      "contentHash": "e30dc97bc0772699ba6df16d409f42b893983d123233a40e98c793888a21bc8c",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 25,
+      "totalLines": 35,
       "hasStructuralAnalysis": false
     }
   }

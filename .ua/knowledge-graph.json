@@ -29,8 +29,8 @@
       "Docker",
       "Docker Compose"
     ],
-    "analyzedAt": "2026-11-16T04:19:11.837Z",
-    "gitCommitHash": "529e65e3cb942d2bf4de423a34e53238f32a7be1"
+    "analyzedAt": "2026-11-16T04:37:53.763Z",
+    "gitCommitHash": "48a9bfb142ace4fe00b8da2cd0dfabde2a1ea39b"
   },
   "nodes": [
     {
@@ -12588,74 +12588,6 @@
       "complexity": "simple"
     },
     {
-      "id": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "type": "file",
-      "name": "GeoActionLayout.test.tsx",
-      "filePath": "frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "summary": "geo 布局组件 GeoActionLayout 的 vitest 组件测试（TC-M4-02/03/04/05/06，mock apiFetch）：四个 describe 覆盖简报头与行动 tiles 骨架、倒计时取数与色档（hot/soon/calm）、region 组键筛选接线（组表前端双镜像锚）与 why 标签映射。",
-      "tags": [
-        "test",
-        "component-test",
-        "geo-layout",
-        "vitest",
-        "frontend"
-      ],
-      "complexity": "complex",
-      "languageNotes": "断言口径（坑 10）：跨元素文案用容器 textContent 聚合断言，role 只锚语义角色；日期工厂 day(n) 相对当下生成，保证色档断言不随运行日期漂移。"
-    },
-    {
-      "id": "function:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx:mk",
-      "type": "function",
-      "name": "mk",
-      "filePath": "frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "lineRange": [
-        25,
-        41
-      ],
-      "summary": "测试条目工厂：按 id 生成字段完整的 Item 对象，允许 extra/星标/已读等 Partial 覆盖，是全部测试数据（主列表/倒计时/必读/即将施行）的构造基座。",
-      "tags": [
-        "test-fixture",
-        "factory",
-        "utility"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "function:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx:mockApi",
-      "type": "function",
-      "name": "mockApi",
-      "filePath": "frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "lineRange": [
-        106,
-        135
-      ],
-      "summary": "按 URL 特征分发的 apiFetch mock：stats/overview/sources/counts 直供，items 按 order=deadline/effective_date、min_importance=5、region=AF/PAC 分流到对应数据集，未匹配 URL 抛错防漏。",
-      "tags": [
-        "test-fixture",
-        "mock",
-        "api",
-        "frontend"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "function:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx:renderGeo",
-      "type": "function",
-      "name": "renderGeo",
-      "filePath": "frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "lineRange": [
-        137,
-        146
-      ],
-      "summary": "渲染帮助函数：以 QueryClientProvider（retry:false）+ MemoryRouter 包裹 GeoActionLayout 渲染并先装好 mockApi。",
-      "tags": [
-        "test-fixture",
-        "render-helper",
-        "frontend"
-      ],
-      "complexity": "simple"
-    },
-    {
       "id": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
       "type": "file",
       "name": "RegionPanels.tsx",
@@ -13271,22 +13203,6 @@
       "languageNotes": "favicon 双 link 顺序有讲究：PNG 在前兜底（国产壳浏览器 SVG favicon 支持不稳），SVG 在后被新内核优先取用；ICP 页脚刻意留在静态壳，SPA 内部不重复渲染。"
     },
     {
-      "id": "file:frontend/src/index.css",
-      "type": "file",
-      "name": "index.css",
-      "filePath": "frontend/src/index.css",
-      "summary": "全站设计令牌层（Tailwind v4 @theme，方向 N 玻璃拟态）：明暗双主题语义色板、policy 六类色、geo 布局状态色与分组撞色（--geo-* 明暗双板）、自定义断点与变体（rail≥70rem、stack/desk 显式 max/min-width 860 口径）、glass/grad/grad-ink 基元、logo 渐变终点主题化、日报 markdown 排式、细滚动条与搜索展开动画。",
-      "tags": [
-        "design-tokens",
-        "theme",
-        "dark-mode",
-        "tailwind",
-        "styles"
-      ],
-      "complexity": "complex",
-      "languageNotes": "Tailwind v4 坑位集中地：--breakpoint-* 原生只生成 min-width（「窄屏收窄」会反向），stack 变体必须 @custom-variant 显式声明为 max-width；四角光晕挂 body::before 固定层而非 background-attachment:fixed（iOS Safari 不支持且滚动重绘卡顿）。"
-    },
-    {
       "id": "file:tests/test_ui_items_ext.py",
       "type": "file",
       "name": "test_ui_items_ext.py",
@@ -13471,21 +13387,6 @@
       "complexity": "simple"
     },
     {
-      "id": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
-      "type": "document",
-      "name": "hotfix-20261116-geo全部视图缺组.md",
-      "filePath": "doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
-      "summary": "geo「全部」视图低热度组（日韩·澳）面板缺失的 hotfix 复盘：根因是主列表单页取数（h=168、page_size=100、页码恒 1）热度序截断，JP/KR 条目落在第 2 页致 PAC 组 0 条、RegionPanels 不渲染空组，与 hotfix-20261030「中东 1 空态」同类（列表与 chips 计数数据完备性不一致）；修复仅前端——GeoActionLayout queryFn 按 total/page_size 补拉剩余页拼接（≤10 页封顶，代码内 ponytail 标注升级路径）。含回归测试 GeoActionLayout.test.tsx「全部模式补拉剩余页」、chips 自然日窗 vs 列表滚动窗口径备注，及上线记录（随 c38c9a8 上线，回退锚 710293b）。",
-      "tags": [
-        "documentation",
-        "hotfix",
-        "geo",
-        "pagination",
-        "bug-fix"
-      ],
-      "complexity": "simple"
-    },
-    {
       "id": "config:.claude/launch.json",
       "type": "config",
       "name": "launch.json",
@@ -13499,6 +13400,107 @@
         "tooling"
       ],
       "complexity": "simple"
+    },
+    {
+      "id": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "type": "file",
+      "name": "GeoActionLayout.test.tsx",
+      "filePath": "frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "summary": "M4 geo 布局组件测试套件(TC-M4-02/04/05),mock apiFetch 全接口,覆盖简报头/行动 tiles/辖区 chips/分组面板、倒计时取数与色档、region 筛选接线、why 标签映射。2026-11-16 新增两回归锚:全部模式补拉剩余页(第 2 页低热度组必须出面板)与撞色令牌镜像锚(fs 直读 index.css 校验明暗双主题 --geo-* 令牌齐全)。",
+      "tags": [
+        "test",
+        "vitest",
+        "geo-layout",
+        "regression-anchor",
+        "mock"
+      ],
+      "complexity": "complex",
+      "languageNotes": "三斜线 reference 引 node 类型使 fs 直读 index.css 可用(vitest 本配置下 css ?raw 恒空串);断言口径(坑 10):跨元素文案用容器 textContent,role 只锚语义角色;GEO_GROUPS 与 REGION_GROUPS 双镜像锚防分组口径漂移。"
+    },
+    {
+      "id": "function:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx:mk",
+      "type": "function",
+      "name": "mk",
+      "filePath": "frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "lineRange": [
+        27,
+        43
+      ],
+      "summary": "测试数据工厂:构造 policy Item 夹具,默认出海扶持类、importance 4、当刻发布时间,over 参数局部覆盖(starred/read_at/deadline/extra.region 等)供各用例定制。",
+      "tags": [
+        "test",
+        "factory",
+        "fixture",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx:mockApi",
+      "type": "function",
+      "name": "mockApi",
+      "filePath": "frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "lineRange": [
+        108,
+        137
+      ],
+      "summary": "按 URL 片段分发 mock 响应:覆盖 /me、/stats、/overview、/sources、/counts(unread=1 变体)、order=deadline、order=effective_date、min_importance=5 与 /items(region=AF 空集、region=PAC 返回 JP 条目),未命中 URL 一律 reject 报错。",
+      "tags": [
+        "test",
+        "mock",
+        "api-mock",
+        "vitest"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx:renderGeo",
+      "type": "function",
+      "name": "renderGeo",
+      "filePath": "frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "lineRange": [
+        139,
+        148
+      ],
+      "summary": "渲染辅助:先调 mockApi,再用 QueryClientProvider(retry:false)+MemoryRouter 包裹 GeoActionLayout(slug=policy)后 render。",
+      "tags": [
+        "test",
+        "render-helper",
+        "react-testing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
+      "type": "document",
+      "name": "hotfix-20261116-geo全部视图缺组.md",
+      "filePath": "doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
+      "summary": "2026-11-16 hotfix 记录:geo「全部」视图低热度组(日韩·澳)面板缺失,根因为主列表单页取数(h=168&page_size=100 页码恒 1)被热度序截断,修复为 GeoActionLayout 按 total/page_size 补拉剩余页(≤10 页封顶)并新增回归锚测试;同日追补 11-13 新组 PAC/SAS/EA/LAM/GLB 撞色令牌漏配(补配前 geoAccent 兜底灰、三面板同色)。附两段上线记录(随 c38c9a8 与 41a3226,回退锚 710293b)及 chips 自然日窗 vs 列表滚动窗口径备注。",
+      "tags": [
+        "documentation",
+        "hotfix",
+        "geo",
+        "frontend",
+        "postmortem"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:frontend/src/index.css",
+      "type": "file",
+      "name": "index.css",
+      "filePath": "frontend/src/index.css",
+      "summary": "全站设计令牌与基础样式表(Tailwind v4):M2 令牌体系——明暗双主题语义色(page/ink/sub/surface 等)、policy 六类 pcat 色、geo 状态色(倒计时色档/状态章/徽章)、geo 11 分组撞色令牌(2026-11-16 按 GEO_GROUPS 行序补配 11-13 新组 PAC/SAS/EA/LAM/GLB,暗板同步提亮)、四角光晕色;另含玻璃卡/品牌渐变/日报 markdown 排版/细滚动条/搜索展开动画等全局基元与 stack/desk 响应式变体。",
+      "tags": [
+        "design-tokens",
+        "theming",
+        "dark-mode",
+        "tailwind-v4",
+        "global-styles",
+        "tested"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Tailwind v4 口径:有 utility 消费的语义令牌入 @theme,pcat/geo 等仅 var() 引用的令牌直出 :root 免 tree-shake 悬念;暗色统一走 :root[data-theme=\"dark\"] 覆盖块而非逐点 dark: 类;stack/desk 用 @custom-variant 显式声明 max/min-width 断点(860px),不能依赖 --breakpoint-*(仅 min-width 语义)。"
     }
   ],
   "edges": [
@@ -21000,48 +21002,6 @@
       "weight": 0.8
     },
     {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx:mk",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx:mockApi",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx:renderGeo",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
-      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "type": "tested_by",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "type": "tested_by",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:frontend/src/lib/filters.ts",
-      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "type": "tested_by",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
       "source": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
       "target": "function:frontend/src/features/feed/layouts/geo/RegionPanels.tsx:PanelRow",
       "type": "contains",
@@ -21477,27 +21437,6 @@
     },
     {
       "source": "document:doc/hotfix/hotfix-20261113-极小修改.md",
-      "target": "document:doc/hotfix/hotfix-20261030-policy地区筛选.md",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
-      "target": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
-      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
       "target": "document:doc/hotfix/hotfix-20261030-policy地区筛选.md",
       "type": "related",
       "direction": "forward",
@@ -23071,38 +23010,6 @@
       "recoveredFromImportMap": true
     },
     {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "target": "file:frontend/src/api/types.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "target": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "target": "file:frontend/src/lib/filters.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
       "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
       "target": "file:frontend/src/api/client.ts",
       "type": "imports",
@@ -23225,14 +23132,6 @@
     {
       "source": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
       "target": "file:frontend/src/lib/format.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "target": "file:frontend/src/lib/filters.ts",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7,
@@ -23585,14 +23484,6 @@
     {
       "source": "file:frontend/src/lib/useFilters.ts",
       "target": "file:frontend/src/lib/filters.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/main.tsx",
-      "target": "file:frontend/src/index.css",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7,
@@ -24545,6 +24436,131 @@
     {
       "source": "file:tests/test_text_extract.py",
       "target": "file:apps/collector/text_extract.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx:mk",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx:mockApi",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx:renderGeo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
+      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:frontend/src/lib/filters.ts",
+      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
+      "target": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
+      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
+      "target": "file:frontend/src/index.css",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
+      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:frontend/src/index.css",
+      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:frontend/src/main.tsx",
+      "target": "file:frontend/src/index.css",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "target": "file:frontend/src/api/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "target": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "target": "file:frontend/src/lib/filters.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "file:frontend/src/lib/filters.ts",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7,
