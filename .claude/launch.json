@@ -12,6 +12,10 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--dir", "frontend", "exec", "vite", "../doc/prototypes", "--port", "4179", "--strictPort"],
       "port": 4179
+    },
+    {
+      "name": "kyin-prod",
+      "url": "https://kyin.site"
     }
   ]
 }

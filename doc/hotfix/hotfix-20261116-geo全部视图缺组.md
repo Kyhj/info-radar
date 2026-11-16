@@ -18,3 +18,7 @@
 ## 备注
 
 chips = 近 7 天**自然日**窗（region_stats，[今-6日 00:00, 明)）vs 列表 h=168**滚动**窗；列表窗下界恒 ≤ chips 窗下界（最多早 24h），故 chips 数到的条目必在列表窗内，但反之不成立：面板条数可能略多于 chip 数（prod 实况 PAC 面板 2 条 vs chip 1——JP 条落在滚动窗多出的尾巴里）。窗口口径系既定设计（hotfix-20261030「同窗」近似），非本次缺陷。
+
+## 上线记录（2026-11-16，随 c38c9a8）
+
+纯前端改动、后端零变更：archive（18.7MB，md5 `15055a89…`）+ dist（601KB，md5 `0ba8f018…`）scp 双端一致；解包照旧排除 `docker-compose.yml`/`override`；**未 restart 容器**（gateway Caddy 直读 `frontend-dist/` 挂载，dist 覆盖即生效；web/worker 代码无变化）。线上验证：healthz 200（/healthz/ 补斜杠 301 历来如此）、stats 200、index.html 引新包 `index-CuFKxv8Z.js` 且 200；新旧包 grep 对照 `Math.min(Math.ceil` 0→1、`flatMap` 2→3——补拉循环确在产物内。**回退锚 = `710293b`**（退法：重传 fd56005 期 dist `index-JP-ENjHq.js` 并还原 index.html，或 git archive 710293b 重打包）。
