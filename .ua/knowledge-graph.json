@@ -29,8 +29,8 @@
       "Docker",
       "Docker Compose"
     ],
-    "analyzedAt": "2026-11-16T04:58:12.965Z",
-    "gitCommitHash": "864eca58e4d3ec91554eab14b46c5cb35b325cd3"
+    "analyzedAt": "2026-11-16T14:44:02.689Z",
+    "gitCommitHash": "1d37b71623072c0168f54f4c42b8986616e32a59"
   },
   "nodes": [
     {
@@ -13504,6 +13504,37 @@
         "geo-布局"
       ],
       "complexity": "moderate"
+    },
+    {
+      "id": "file:doc/prototypes/效果图-跨境支付-26版.html",
+      "type": "file",
+      "name": "效果图-跨境支付-26版.html",
+      "filePath": "doc/prototypes/效果图-跨境支付-26版.html",
+      "summary": "跨境支付版块 26 个布局方向的单文件效果图切换器：每个方向一个 <section class=\"pane\">（d01 终端行情风至 d26 玻璃拟态Pro，以 data-name/data-thesis 承载方向名与设计论点），CSS 全内联，d18 专属明暗切换。页尾脚本提供方向抽屉、左右键与 #dNN 深链切换；owner 定稿 #d18 专业看板风（克制的企业级 Bento 看板）为 v2.5 payment 专属布局的视觉基准。",
+      "tags": [
+        "ui-mockup",
+        "原型图",
+        "设计基准",
+        "跨境支付",
+        "布局选型"
+      ],
+      "complexity": "complex",
+      "languageNotes": "零依赖单文件原型：26 个 pane 的元数据全放 data-* 属性，切换脚本用 history.replaceState 维护 #dNN 深链；选型定稿后整页作为设计凭证留档，其余 25 方向作布局库候选。"
+    },
+    {
+      "id": "document:doc/feature/feature-v2.5-payment-dashboard/版本计划.md",
+      "type": "document",
+      "name": "版本计划.md",
+      "filePath": "doc/feature/feature-v2.5-payment-dashboard/版本计划.md",
+      "summary": "v2.5「跨境支付·专业看板」版本计划：基于 26 版效果图定稿 d18，为 payment 版块落地布局库第二条 pro_dashboard 专属布局（KPI×4 / 今日必读 / 分类构成 / 七日走势 / 信源健康 / 行式信息流 / 截止日历），配套最小 API 增量（GET /api/ui/{slug}/trend 七日走势端点与 sources 信源健康扩展），挂接机制零新增、无 migration。含 grilling 定稿决策记录、d18 模块到端点的数据映射表、M1~M3 里程碑与风险清单。",
+      "tags": [
+        "版本计划",
+        "documentation",
+        "布局库",
+        "跨境支付",
+        "里程碑"
+      ],
+      "complexity": "moderate"
     }
   ],
   "edges": [
@@ -21362,6 +21393,251 @@
       "weight": 0.6
     },
     {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx:mk",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx:mockApi",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx:renderGeo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
+      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:frontend/src/lib/filters.ts",
+      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
+      "target": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
+      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
+      "target": "file:frontend/src/index.css",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
+      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:frontend/src/index.css",
+      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useMustRead",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:regionHint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useMustRead",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:regionHint",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useMustRead",
+      "target": "function:frontend/src/api/client.ts:apiFetch",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
+      "target": "function:frontend/src/api/client.ts:apiFetch",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:daysUntil",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:regionHint",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
+      "target": "function:frontend/src/features/feed/useItemActions.ts:useItemActions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:groupOf",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:geoAccent",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:whyLabel",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
+      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:mdDate",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
+      "target": "function:frontend/src/lib/format.ts:formatTime",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:doc/prototypes/效果图-跨境支付-26版.html",
+      "target": "document:doc/feature/feature-v2.5-payment-dashboard/版本计划.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/feature/feature-v2.5-payment-dashboard/版本计划.md",
+      "target": "file:frontend/src/features/feed/layouts/index.ts",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/feature/feature-v2.5-payment-dashboard/版本计划.md",
+      "target": "file:apps/api/api.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/feature/feature-v2.5-payment-dashboard/版本计划.md",
+      "target": "document:doc/feature/feature-v2.3-section-layout/版本计划.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/feature/feature-v2.5-payment-dashboard/版本计划.md",
+      "target": "file:doc/prototypes/效果图-跨境支付-26版.html",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
       "source": "file:apps/api/api.py",
       "target": "file:apps/catalog/__init__.py",
       "type": "imports",
@@ -22795,6 +23071,14 @@
     },
     {
       "source": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
+      "target": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
       "target": "file:frontend/src/features/feed/layouts/geo/HotStrip.tsx",
       "type": "imports",
       "direction": "forward",
@@ -22914,6 +23198,78 @@
       "recoveredFromImportMap": true
     },
     {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "target": "file:frontend/src/api/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "target": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
+      "target": "file:frontend/src/lib/filters.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "file:frontend/src/api/client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "file:frontend/src/api/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "file:frontend/src/features/feed/useItemActions.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
+      "target": "file:frontend/src/lib/format.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
       "source": "file:frontend/src/features/feed/layouts/geo/HotStrip.tsx",
       "target": "file:frontend/src/api/types.ts",
       "type": "imports",
@@ -22996,6 +23352,14 @@
     {
       "source": "file:frontend/src/features/feed/layouts/geo/RegionPanels.tsx",
       "target": "file:frontend/src/lib/format.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
+      "target": "file:frontend/src/lib/filters.ts",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7,
@@ -23348,6 +23712,14 @@
     {
       "source": "file:frontend/src/lib/useFilters.ts",
       "target": "file:frontend/src/lib/filters.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:frontend/src/main.tsx",
+      "target": "file:frontend/src/index.css",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7,
@@ -24304,312 +24676,6 @@
       "direction": "forward",
       "weight": 0.7,
       "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx:mk",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx:mockApi",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx:renderGeo",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
-      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "type": "tested_by",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "type": "tested_by",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:frontend/src/lib/filters.ts",
-      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "type": "tested_by",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
-      "target": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
-      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
-      "target": "file:frontend/src/index.css",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
-      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:frontend/src/index.css",
-      "target": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "type": "tested_by",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:frontend/src/main.tsx",
-      "target": "file:frontend/src/index.css",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "target": "file:frontend/src/lib/filters.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useMustRead",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:regionHint",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
-      "type": "contains",
-      "direction": "forward",
-      "weight": 1
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useMustRead",
-      "type": "exports",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
-      "type": "exports",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:regionHint",
-      "type": "exports",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
-      "type": "exports",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useMustRead",
-      "target": "function:frontend/src/api/client.ts:apiFetch",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
-      "target": "function:frontend/src/api/client.ts:apiFetch",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:useUpcomingEff",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:daysUntil",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:regionHint",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:extraStr",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
-      "target": "function:frontend/src/features/feed/useItemActions.ts:useItemActions",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:groupOf",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:geoAccent",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:whyLabel",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
-      "target": "function:frontend/src/features/feed/layouts/geo/shared.ts:mdDate",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "function:frontend/src/features/feed/layouts/geo/GeoRail.tsx:GeoRail",
-      "target": "function:frontend/src/lib/format.ts:formatTime",
-      "type": "calls",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
-      "target": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "target": "file:frontend/src/api/types.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "target": "file:frontend/src/features/feed/layouts/GeoActionLayout.tsx",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoActionLayout.test.tsx",
-      "target": "file:frontend/src/lib/filters.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "file:frontend/src/api/client.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "file:frontend/src/api/types.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "file:frontend/src/features/feed/layouts/geo/shared.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "file:frontend/src/features/feed/useItemActions.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:frontend/src/features/feed/layouts/geo/GeoRail.tsx",
-      "target": "file:frontend/src/lib/format.ts",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
     }
   ],
   "layers": [
@@ -25065,7 +25131,9 @@
         "document:PRODUCT.md",
         "file:doc/prototypes/logo-20.html",
         "document:doc/hotfix/hotfix-20261113-极小修改.md",
-        "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md"
+        "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
+        "file:doc/prototypes/效果图-跨境支付-26版.html",
+        "document:doc/feature/feature-v2.5-payment-dashboard/版本计划.md"
       ]
     }
   ],

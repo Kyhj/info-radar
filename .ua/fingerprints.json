@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "gitCommitHash": "864eca58e4d3ec91554eab14b46c5cb35b325cd3",
-  "generatedAt": "2026-11-16T04:58:13.242Z",
+  "gitCommitHash": "1d37b71623072c0168f54f4c42b8986616e32a59",
+  "generatedAt": "2026-11-16T14:44:03.117Z",
   "files": {
     ".claude/launch.json": {
       "filePath": ".claude/launch.json",
@@ -18385,6 +18385,26 @@
       "imports": [],
       "exports": [],
       "totalLines": 35,
+      "hasStructuralAnalysis": false
+    },
+    "doc/feature/feature-v2.5-payment-dashboard/版本计划.md": {
+      "filePath": "doc/feature/feature-v2.5-payment-dashboard/版本计划.md",
+      "contentHash": "f96e2ae152f7138c0011c11f0270324c153c6fb86999ca707136f32c7411db9f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 96,
+      "hasStructuralAnalysis": false
+    },
+    "doc/prototypes/效果图-跨境支付-26版.html": {
+      "filePath": "doc/prototypes/效果图-跨境支付-26版.html",
+      "contentHash": "940af63626008c46b9154ba254a4810e0b5a3c031e1118c62684dd8ad0c33db7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1856,
       "hasStructuralAnalysis": false
     }
   }
