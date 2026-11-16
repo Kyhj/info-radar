@@ -1,7 +1,9 @@
+/// <reference types="node" /> <!-- 撞色令牌锚直读 index.css 用 fs（tsconfig 未列 node 类型） -->
 /** M4 geo 布局组件（TC-M4-02/04/05；mock apiFetch）。分组/色档/why 标签口径 =
  *  细化 §1.6 + 定案 #2（7 分组，效果图 F 旧「日韩/五分组」已被定案取代）。
  *  断言口径（坑 10）：跨元素文案用容器 textContent；role 只锚语义角色。 */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { readFileSync } from "node:fs";
 import { MemoryRouter } from "react-router-dom";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -198,6 +200,22 @@ describe("TC-M4-02 布局骨架（B14）", () => {
 
   it("组表前端双镜像锚：filters.REGION_GROUPS 与 geo/shared GEO_GROUPS 键集与顺序一致（2026-11-13，review 提出）", () => {
     expect(REGION_GROUPS).toEqual(GEO_GROUPS.map((g) => g.key));
+  });
+
+  it("撞色令牌镜像锚：每个组键在 index.css 明暗双主题均有 --geo-<key> 定义（2026-11-16：11-13 新组漏配致 PAC/LAM/GLB 同灰）", async () => {
+    /* vitest 本配置下 css ?raw 恒空串，走 fs 直读（测试固定自 frontend 根跑，cwd=frontend） */
+    const css = readFileSync("src/index.css", "utf8");
+    expect(css.length, "index.css 读到空串——cwd 是否还是 frontend/？").toBeGreaterThan(0);
+    const cut = css.indexOf(':root[data-theme="dark"] {'); // 带花括号锚 93 行令牌块（49 行 @custom-variant 亦含选择器串）
+    const light = css.slice(0, cut);
+    const dark = css.slice(cut);
+    for (const g of GEO_GROUPS) {
+      const tok = `--geo-${g.key.toLowerCase()}:`;
+      expect(light, `亮主题缺 ${tok}`).toContain(tok);
+      expect(dark, `暗主题缺 ${tok}`).toContain(tok);
+    }
+    expect(light).toContain("--geo-code-ink:");
+    expect(dark).toContain("--geo-code-ink:");
   });
 
   it("分类 chips：pcat 令牌取色（坑 13）+ 计数徽标", async () => {
