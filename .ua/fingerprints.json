@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "gitCommitHash": "1d37b71623072c0168f54f4c42b8986616e32a59",
-  "generatedAt": "2026-11-16T14:44:03.117Z",
+  "gitCommitHash": "1f840b4a9312dcbd187e5c92c1d236726ece9043",
+  "generatedAt": "2026-11-17T03:49:07.937Z",
   "files": {
     ".claude/launch.json": {
       "filePath": ".claude/launch.json",
@@ -18405,6 +18405,16 @@
       "imports": [],
       "exports": [],
       "totalLines": 1856,
+      "hasStructuralAnalysis": false
+    },
+    "doc/feature/feature-v2.5-payment-dashboard/开发细化文档.md": {
+      "filePath": "doc/feature/feature-v2.5-payment-dashboard/开发细化文档.md",
+      "contentHash": "cc3d7c49ae497e23ff3b53e7c16eef8088d015ae56353f55e7f2ad86bd350f17",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 205,
       "hasStructuralAnalysis": false
     }
   }

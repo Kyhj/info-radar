@@ -29,8 +29,8 @@
       "Docker",
       "Docker Compose"
     ],
-    "analyzedAt": "2026-11-16T14:44:02.689Z",
-    "gitCommitHash": "1d37b71623072c0168f54f4c42b8986616e32a59"
+    "analyzedAt": "2026-11-17T03:49:07.822Z",
+    "gitCommitHash": "1f840b4a9312dcbd187e5c92c1d236726ece9043"
   },
   "nodes": [
     {
@@ -13535,6 +13535,22 @@
         "里程碑"
       ],
       "complexity": "moderate"
+    },
+    {
+      "id": "document:doc/feature/feature-v2.5-payment-dashboard/开发细化文档.md",
+      "type": "document",
+      "name": "开发细化文档.md",
+      "filePath": "doc/feature/feature-v2.5-payment-dashboard/开发细化文档.md",
+      "summary": "v2.5 跨境支付专业看板的开发细化文档（2026-11-17 grilling 定稿），承接《版本计划.md》12 条定案并补细化轮 7 问。全篇含挂载点事实核对表（逐一引用现有代码的布局注册表、seed 白名单、counts/trend 口径与行交互复用件）、新增模块布局（ProDashboardLayout 与 pro/ 子组件、daily_trend/source_health 两聚合、trend 与 sources/health 两端点）、M1 API 契约（days∈[1,30] 越界 400、sources/health 全量含 disabled 但字段限运行态）、M2 组件树（d18 基准、12 列 Bento、--color-paycat-* 六色双主题）、M1~M3 共 9 张任务卡（约 2.5~3 天、关键路径 M1→M2-T2→T3→T4→M3）及 12 条易踩坑与命令速查。",
+      "tags": [
+        "documentation",
+        "开发细化",
+        "api-contract",
+        "frontend-layout",
+        "任务卡"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "遵循本仓库版本文档产出顺序（版本计划→开发细化→任务清单→上线事项）逐级派生：本文按计划梳理，任务卡 ID（M1-T1 等）与后续《任务清单.md》互链；M1 后端与 M2-T1 令牌可并行。"
     }
   ],
   "edges": [
@@ -21638,6 +21654,48 @@
       "weight": 0.5
     },
     {
+      "source": "document:doc/feature/feature-v2.5-payment-dashboard/开发细化文档.md",
+      "target": "file:apps/api/api.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/feature/feature-v2.5-payment-dashboard/开发细化文档.md",
+      "target": "file:apps/catalog/query_services.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/feature/feature-v2.5-payment-dashboard/开发细化文档.md",
+      "target": "file:frontend/src/features/feed/layouts/index.ts",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/feature/feature-v2.5-payment-dashboard/开发细化文档.md",
+      "target": "file:frontend/src/lib/filters.ts",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/feature/feature-v2.5-payment-dashboard/开发细化文档.md",
+      "target": "file:frontend/src/features/feed/useItemActions.ts",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:doc/feature/feature-v2.5-payment-dashboard/开发细化文档.md",
+      "target": "document:doc/feature/feature-v2.5-payment-dashboard/版本计划.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
       "source": "file:apps/api/api.py",
       "target": "file:apps/catalog/__init__.py",
       "type": "imports",
@@ -25133,7 +25191,8 @@
         "document:doc/hotfix/hotfix-20261113-极小修改.md",
         "document:doc/hotfix/hotfix-20261116-geo全部视图缺组.md",
         "file:doc/prototypes/效果图-跨境支付-26版.html",
-        "document:doc/feature/feature-v2.5-payment-dashboard/版本计划.md"
+        "document:doc/feature/feature-v2.5-payment-dashboard/版本计划.md",
+        "document:doc/feature/feature-v2.5-payment-dashboard/开发细化文档.md"
       ]
     }
   ],
