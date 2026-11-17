@@ -7,10 +7,10 @@ import logging
 from datetime import UTC, date, datetime, time, timedelta
 
 from django.db.models import Count, DateField, DateTimeField, Sum, Value
-from django.db.models.functions import Cast, Coalesce
+from django.db.models.functions import Cast, Coalesce, TruncDate
 from django.utils import timezone
 
-from apps.catalog.models import Digest, FetchLog, Item, PushLog
+from apps.catalog.models import Digest, FetchLog, Item, PushLog, Source
 from apps.pipeline import es_sync
 
 logger = logging.getLogger(__name__)
@@ -155,6 +155,50 @@ def today_overview(section) -> dict:
         status__in=[FetchLog.Status.OK, FetchLog.Status.NOT_MODIFIED])
         .values("source").distinct().count())
     return {"captured": new + dup, "merged": dup, "kept": new, "sources": sources}
+
+
+def daily_trend(section, days: int = 7) -> list[dict]:
+    """N 日走势（v2.5 M1-T1）：FetchLog 按本地日聚合 [{date, captured, merged, kept}]。
+
+    口径与 today_overview 同源：captured=Σ(new+dup)、merged=Σdup、kept=Σnew。
+    TruncDate 显式 tzinfo=本地时区（坑 10：UTC 切日柱图错位）；空日零填充、日期升序。
+    """
+    days = max(int(days), 1)
+    today = timezone.localdate()
+    start = timezone.make_aware(datetime.combine(today - timedelta(days=days - 1), time.min))
+    rows = (FetchLog.objects.filter(source__section=section, created_at__gte=start)
+            .annotate(day=TruncDate("created_at", tzinfo=timezone.get_current_timezone()))
+            .values("day")
+            .annotate(new=Sum("items_new"), dup=Sum("items_dup")))
+    by_day = {r["day"]: ((r["new"] or 0), (r["dup"] or 0)) for r in rows}
+    out = []
+    for d in (today - timedelta(days=days - 1 - i) for i in range(days)):
+        new, dup = by_day.get(d, (0, 0))
+        out.append({"date": d.isoformat(), "captured": new + dup,
+                    "merged": dup, "kept": new})
+    return out
+
+
+def source_health(section) -> list[dict]:
+    """信源健康（v2.5 M1-T1）：全量含 disabled，运行态白名单六字段。
+
+    status 推导：not enabled→disabled / consecutive_failures>0→failing / else ok
+    （disabled 优先于 failing）；today_count=今日（本地日）Σ(new+dup)。
+    url/config/parser 等配置面字段不出参（定案 #1 运行态边界）。
+    """
+    start = timezone.make_aware(datetime.combine(timezone.localdate(), time.min))
+    rows = (FetchLog.objects.filter(source__section=section, created_at__gte=start)
+            .values("source")
+            .annotate(new=Sum("items_new"), dup=Sum("items_dup")))
+    today_count = {r["source"]: (r["new"] or 0) + (r["dup"] or 0) for r in rows}
+    out = []
+    for s in Source.objects.filter(section=section).order_by("name"):
+        status = ("disabled" if not s.enabled
+                  else "failing" if s.consecutive_failures > 0 else "ok")
+        out.append({"id": s.pk, "name": s.name, "status": status,
+                    "last_run_at": s.last_run_at, "note": s.note,
+                    "today_count": today_count.get(s.pk, 0)})
+    return out
 
 
 def _filtered_items(section, filters):

@@ -163,3 +163,48 @@ def test_non_int_path_param_1001(client, env):
     resp = get(client, "/api/ai/items/abc")
     assert resp.status_code == 400
     assert body(resp)["code"] == 1001
+
+
+# ---- v2.5 M1-T2：trend / sources/health 端点（TC-M1-03/07 + health 契约冒烟）----
+
+def test_trend_days_param_bounds(client, env):
+    """TC-M1-03：days 缺省 7；0/31/非整数 → 400（细化定案 #8：[1,30]）。"""
+    for q in ("days=0", "days=31", "days=abc"):
+        resp = client.get(f"/api/ui/ai/trend?{q}")
+        assert resp.status_code == 400, q
+        assert body(resp)["code"] == 1001, q
+    data = body(client.get("/api/ui/ai/trend"))["data"]
+    assert len(data) == 7  # 缺省 7 天零填充
+    assert set(data[0]) == {"date", "captured", "merged", "kept"}
+
+
+def test_ui_sources_health_endpoint(client, env):
+    """M1 契约冒烟：/sources/health 信封 + 全量行 + JSON 白名单
+    （disabled 如实呈现；url/config 经序列化也不出参——坑 11）。"""
+    section, source = env
+    Source.objects.create(section=section, name="CoinDesk", type="rss",
+                          url="http://e.com/off", config={"token": "x"},
+                          enabled=False, note="云端被墙")
+    Source.objects.filter(pk=source.pk).update(last_run_at=_now(), consecutive_failures=2)
+
+    resp = client.get("/api/ui/ai/sources/health")
+    data = body(resp)["data"]
+    by_name = {r["name"]: r for r in data}
+
+    assert set(by_name) == {"源A", "CoinDesk"}  # 全量含 disabled
+    assert by_name["源A"]["status"] == "failing"
+    assert by_name["CoinDesk"]["status"] == "disabled"
+    assert by_name["CoinDesk"]["note"] == "云端被墙"
+    for r in data:
+        assert set(r) == {"id", "name", "status", "last_run_at", "note", "today_count"}
+
+
+def test_ui_sources_shape_unchanged(client, env):
+    """TC-M1-07：旧 /ui/{slug}/sources 回归锚——enabled-only + 仅 id/name，一字不变。"""
+    section, source = env
+    Source.objects.create(section=section, name="A禁用", type="rss",
+                          url="http://e.com/off", enabled=False)
+
+    data = body(client.get("/api/ui/ai/sources"))["data"]
+
+    assert data == [{"id": source.pk, "name": "源A"}]  # disabled 不出、无多余字段

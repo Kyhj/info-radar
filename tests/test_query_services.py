@@ -2,7 +2,7 @@
 
 搜索分发经 patch apps.pipeline.es_sync（源头），LLM 无关。
 """
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from django.db import connection
@@ -191,3 +191,90 @@ def test_list_items_starred_unread_kwargs(env):
     assert titles(order="time", starred=True) == ["已藏"]
     assert titles(order="time", unread=True) == ["全新", "已藏"]  # time 序最新在前
     assert titles(order="time") == ["全新", "已读", "已藏"]  # 默认不受影响  # 默认不受影响
+# ---- v2.5 M1-T1：trend / source_health 聚合（TC-M1-01/02/04/05/06）----
+
+def test_trend_days_sorted_zero_filled_derived(env, fake_now):
+    """TC-M1-01：日期升序、空日零填充、captured=Σ(new+dup) 派生；末日三数与
+    today_overview 同源（B18：捕获/合并/筛出同一口径）。"""
+    fake_now(dj_tz.make_aware(datetime(2026, 11, 17, 12, 0)))  # 北京 11-17 正午
+    section, source = env
+    _log(source, "ok", new=2, dup=1, at=dj_tz.make_aware(datetime(2026, 11, 14, 8, 0)))
+    _log(source, "ok", new=3, dup=2, at=dj_tz.make_aware(datetime(2026, 11, 17, 9, 0)))
+
+    got = query_services.daily_trend(section, days=4)
+
+    assert [r["date"] for r in got] == ["2026-11-14", "2026-11-15",
+                                        "2026-11-16", "2026-11-17"]  # 升序 + 缺日补齐
+    assert got[0] == {"date": "2026-11-14", "captured": 3, "merged": 1, "kept": 2}
+    assert got[1] == {"date": "2026-11-15", "captured": 0, "merged": 0, "kept": 0}
+    assert got[2] == {"date": "2026-11-16", "captured": 0, "merged": 0, "kept": 0}
+    assert got[3] == {"date": "2026-11-17", "captured": 5, "merged": 2, "kept": 3}
+    ov = query_services.today_overview(section)
+    assert (got[-1]["captured"], got[-1]["merged"], got[-1]["kept"]) == (
+        ov["captured"], ov["merged"], ov["kept"])  # B18 同源断言
+
+
+def test_trend_local_tz_day_boundary(env, fake_now):
+    """TC-M1-02：本地时区切日——UTC 16 日 23:30=北京 17 日 07:30 落末柱；
+    UTC 16 日 12:00=北京 16 日 20:00 落前柱（坑 10：显式 tzinfo）。"""
+    fake_now(dj_tz.make_aware(datetime(2026, 11, 17, 12, 0)))
+    section, source = env
+    _log(source, "ok", new=7, at=dj_tz.make_aware(datetime(2026, 11, 16, 23, 30), UTC))
+    _log(source, "ok", new=9, at=dj_tz.make_aware(datetime(2026, 11, 16, 12, 0), UTC))
+
+    got = query_services.daily_trend(section, days=2)
+
+    assert [r["date"] for r in got] == ["2026-11-16", "2026-11-17"]
+    assert got[0]["kept"] == 9 and got[1]["kept"] == 7
+
+
+def test_sources_health_all_rows_field_allowlist(env):
+    """TC-M1-04：全量含 disabled 行（CoinDesk 场景）+ 字段白名单六字段——
+    url/config/parser 不出函数返回（坑 11：运行态边界）。"""
+    section, source = env
+    Source.objects.create(section=section, name="CoinDesk", type="rss",
+                          url="http://e.com/off", parser="leak", config={"token": "x"},
+                          enabled=False, note="云端被墙")
+    Source.objects.filter(pk=source.pk).update(last_run_at=dj_tz.now())
+
+    got = query_services.source_health(section)
+
+    assert {r["name"] for r in got} == {"源A", "CoinDesk"}  # disabled 行也在
+    for r in got:
+        assert set(r) == {"id", "name", "status", "last_run_at", "note", "today_count"}
+
+
+def test_sources_health_status_matrix(db):
+    """TC-M1-05：三态矩阵——enabled 且 0 失败=ok；enabled 且失败>0=failing；
+    not enabled=disabled（disabled 优先于 failing）。"""
+    section = Section.objects.create(slug="matrix", name="矩阵")
+
+    def mk(name, *, enabled, failures):
+        return Source.objects.create(
+            section=section, name=name, type="rss", url=f"http://e.com/{name}",
+            enabled=enabled, consecutive_failures=failures)
+
+    mk("正常", enabled=True, failures=0)
+    mk("故障", enabled=True, failures=2)
+    mk("禁用", enabled=False, failures=0)
+    mk("禁用优先", enabled=False, failures=3)
+
+    got = {r["name"]: r["status"] for r in query_services.source_health(section)}
+    assert got == {"正常": "ok", "故障": "failing",
+                   "禁用": "disabled", "禁用优先": "disabled"}
+
+
+def test_sources_health_today_count_local_day(env, fake_now):
+    """TC-M1-06：today_count=今日（本地日）Σ(new+dup)；北京今晨 07:30 计入、
+    昨 20:00 不计；他版块日志不串。"""
+    fake_now(dj_tz.make_aware(datetime(2026, 11, 17, 12, 0)))
+    section, source = env
+    _log(source, "ok", new=2, dup=1, at=dj_tz.make_aware(datetime(2026, 11, 16, 23, 30), UTC))
+    _log(source, "ok", new=9, dup=9, at=dj_tz.make_aware(datetime(2026, 11, 16, 12, 0), UTC))
+    other = Section.objects.create(slug="other", name="他版块")
+    s2 = Source.objects.create(section=other, name="他源", type="rss", url="http://e.com/o")
+    _log(s2, "ok", new=5, dup=5, at=dj_tz.make_aware(datetime(2026, 11, 17, 10, 0)))
+
+    got = {r["name"]: r["today_count"] for r in query_services.source_health(section)}
+
+    assert got["源A"] == 3 and "他源" not in got

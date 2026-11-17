@@ -326,6 +326,14 @@ def ui_overview(request, section: str):
     return {"code": 0, "message": "ok", "data": query_services.today_overview(sec)}
 
 
+@api.get("/ui/{section}/trend")
+def ui_trend(request, section: str):
+    """N 日走势（v2.5 M1）：FetchLog 本地日聚合；days∈[1,30] 缺省 7（细化定案 #8）。"""
+    sec = _section_or_404(section)
+    days = _int_param(request.GET, "days", 7, ge=1, le=30)
+    return {"code": 0, "message": "ok", "data": query_services.daily_trend(sec, days=days)}
+
+
 @api.get("/ui/{section}/counts")
 def ui_counts(request, section: str):
     """分类计数：与列表同基过滤（除 category），taxonomy 序 zero-fill，total=Σ
@@ -368,6 +376,15 @@ def ui_sources(request, section: str):
     qs = Source.objects.filter(section=sec, enabled=True).order_by("name")
     return {"code": 0, "message": "ok",
             "data": [{"id": s.pk, "name": s.name} for s in qs]}
+
+
+@api.get("/ui/{section}/sources/health")
+def ui_sources_health(request, section: str):
+    """信源健康（v2.5 M1，定案 #1）：全量含 disabled，运行态白名单六字段——
+    id/name/status/last_run_at/note/today_count；url/config/parser 不出参。
+    旧 /sources 保持 enabled-only + id/name 一字不动。"""
+    sec = _section_or_404(section)
+    return {"code": 0, "message": "ok", "data": query_services.source_health(sec)}
 
 
 # ---- 日报读端点（P3-T1）----
