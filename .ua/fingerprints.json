@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "gitCommitHash": "70af44c9a1221fa465f1cface901f4a83a6c4e51",
-  "generatedAt": "2026-11-18T12:48:49.871Z",
+  "gitCommitHash": "7fe17927451798db4b4a563bcc8babeac50b5b41",
+  "generatedAt": "2026-11-18T14:23:05.742Z",
   "files": {
     ".claude/launch.json": {
       "filePath": ".claude/launch.json",
@@ -7033,12 +7033,12 @@
     },
     "doc/feature/feature-v2.5-payment-dashboard/上线事项.md": {
       "filePath": "doc/feature/feature-v2.5-payment-dashboard/上线事项.md",
-      "contentHash": "bab045176f03f65d4fe8194ccc3ec54d03102b758d8c9bd34d8aa707c9b41ca7",
+      "contentHash": "e72f7cc05d2d4b4b1c3998dcc9784787eca6fa6a098849810b27753a34ff65cf",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 88,
+      "totalLines": 89,
       "hasStructuralAnalysis": false
     },
     "doc/feature/feature-v2.5-payment-dashboard/任务清单.md": {
@@ -7363,12 +7363,12 @@
     },
     "docker-compose.cloud.yml": {
       "filePath": "docker-compose.cloud.yml",
-      "contentHash": "a36fec5bceb0e5e7224b97ba023876a20f255600d21846b65188c2a74b44ce8e",
+      "contentHash": "13320c764fbcf847b02568601b08c757a3acbdda99666647f197f7fb487a6f24",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 87,
+      "totalLines": 88,
       "hasStructuralAnalysis": false
     },
     "docker-compose.override.yml": {
@@ -8961,7 +8961,7 @@
     },
     "frontend/src/features/feed/layouts/ProDashboardLayout.tsx": {
       "filePath": "frontend/src/features/feed/layouts/ProDashboardLayout.tsx",
-      "contentHash": "515c9eaf611a9aceea77f603e0921101edf0c44aa96f16b08d2f24b792bf82f3",
+      "contentHash": "2bf6d23ee3a775b2e270891b7a1831b2241d944b3e64db14ec91b15363357215",
       "functions": [
         {
           "name": "withParam",
@@ -9018,7 +9018,7 @@
             "{ slug, filters, onChange }"
           ],
           "exported": true,
-          "lineCount": 120
+          "lineCount": 122
         }
       ],
       "classes": [],
@@ -9135,7 +9135,7 @@
         "fetchProItems",
         "ProDashboardLayout"
       ],
-      "totalLines": 192,
+      "totalLines": 194,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/geo/ActionTiles.tsx": {
@@ -9952,7 +9952,7 @@
     },
     "frontend/src/features/feed/layouts/pro/CatBars.test.tsx": {
       "filePath": "frontend/src/features/feed/layouts/pro/CatBars.test.tsx",
-      "contentHash": "549d747e2622ad0af38db1076a0538dd6ae03d3183efc00dec0f0432af742474",
+      "contentHash": "294755a9d71eb8928e813d612a52d5625629be4830a6c78e845c3ceec29621db",
       "functions": [],
       "classes": [],
       "imports": [
@@ -9987,12 +9987,12 @@
         }
       ],
       "exports": [],
-      "totalLines": 44,
+      "totalLines": 57,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/pro/CatBars.tsx": {
       "filePath": "frontend/src/features/feed/layouts/pro/CatBars.tsx",
-      "contentHash": "0e21e84783cfc964259c4433e1dc6da011fd4ac89cf87068840c50ed4c5529ac",
+      "contentHash": "9c9dd7f499680060791afe09697c69237bf8cab61dba2e351466358b91cf8d46",
       "functions": [
         {
           "name": "CatBars",
@@ -10000,7 +10000,7 @@
             "{\n  today,\n  yesterday,\n  active,\n  onPick,\n}"
           ],
           "exported": true,
-          "lineCount": 69
+          "lineCount": 72
         }
       ],
       "classes": [],
@@ -10027,28 +10027,48 @@
       "exports": [
         "CatBars"
       ],
-      "totalLines": 75,
+      "totalLines": 78,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/pro/DateBento.tsx": {
       "filePath": "frontend/src/features/feed/layouts/pro/DateBento.tsx",
-      "contentHash": "bc31e0effddad09bc2b73ae455b2d3631a76ed2503aab3b4c06d33cb0f976928",
+      "contentHash": "86b3d25348e2cb741fc078e140a48622f91b54aa696fb14813e315fac9a101e6",
       "functions": [
+        {
+          "name": "Row",
+          "params": [
+            "{\n  slug,\n  item,\n  date,\n  kind,\n}"
+          ],
+          "exported": false,
+          "lineCount": 52
+        },
         {
           "name": "DateBento",
           "params": [
-            "{\n  deadlineItems,\n  effectiveItems,\n}"
+            "{\n  slug,\n  deadlineItems,\n  effectiveItems,\n}"
           ],
           "exported": true,
-          "lineCount": 44
+          "lineCount": 33
         }
       ],
       "classes": [],
       "imports": [
         {
+          "source": "react",
+          "specifiers": [
+            "useState"
+          ]
+        },
+        {
           "source": "../../../../api/types",
           "specifiers": [
             "Item"
+          ]
+        },
+        {
+          "source": "../../useItemActions",
+          "specifiers": [
+            "useItemActions"
           ]
         },
         {
@@ -10063,12 +10083,12 @@
       "exports": [
         "DateBento"
       ],
-      "totalLines": 49,
+      "totalLines": 94,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/pro/DeadlineCal.test.tsx": {
       "filePath": "frontend/src/features/feed/layouts/pro/DeadlineCal.test.tsx",
-      "contentHash": "b4ad3b489db40808ba37fef4fcc18d648a350094b019501f610200f3bb2f30c2",
+      "contentHash": "228ab1fc6b0c947d8da990825147de0b60371e1daa42670105aaaf8f1c29e9d5",
       "functions": [
         {
           "name": "day",
@@ -10088,10 +10108,26 @@
           "returnType": "Item",
           "exported": false,
           "lineCount": 15
+        },
+        {
+          "name": "renderCal",
+          "params": [
+            "deadlines",
+            "effectives"
+          ],
+          "exported": false,
+          "lineCount": 6
         }
       ],
       "classes": [],
       "imports": [
+        {
+          "source": "@tanstack/react-query",
+          "specifiers": [
+            "QueryClient",
+            "QueryClientProvider"
+          ]
+        },
         {
           "source": "@testing-library/react",
           "specifiers": [
@@ -10101,11 +10137,18 @@
           ]
         },
         {
+          "source": "@testing-library/user-event",
+          "specifiers": [
+            "userEvent"
+          ]
+        },
+        {
           "source": "vitest",
           "specifiers": [
             "describe",
             "expect",
-            "it"
+            "it",
+            "vi"
           ]
         },
         {
@@ -10122,12 +10165,12 @@
         }
       ],
       "exports": [],
-      "totalLines": 39,
+      "totalLines": 91,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/pro/DeadlineCal.tsx": {
       "filePath": "frontend/src/features/feed/layouts/pro/DeadlineCal.tsx",
-      "contentHash": "97f846d9234a77cf208fe57fedab877bba3b717094b52b3a50c8c4afebc48756",
+      "contentHash": "2bbd9777cbc3859b8a6ca323dad19e56ee2b1d0482290b659d5e089f72079be2",
       "functions": [
         {
           "name": "rows",
@@ -10140,20 +10183,40 @@
           "lineCount": 6
         },
         {
+          "name": "Row",
+          "params": [
+            "{\n  slug,\n  item,\n  date,\n  kind,\n}"
+          ],
+          "exported": false,
+          "lineCount": 52
+        },
+        {
           "name": "DeadlineCal",
           "params": [
-            "{\n  deadlineItems,\n  effectiveItems,\n}"
+            "{\n  slug,\n  deadlineItems,\n  effectiveItems,\n}"
           ],
           "exported": true,
-          "lineCount": 36
+          "lineCount": 26
         }
       ],
       "classes": [],
       "imports": [
         {
+          "source": "react",
+          "specifiers": [
+            "useState"
+          ]
+        },
+        {
           "source": "../../../../api/types",
           "specifiers": [
             "Item"
+          ]
+        },
+        {
+          "source": "../../useItemActions",
+          "specifiers": [
+            "useItemActions"
           ]
         },
         {
@@ -10168,7 +10231,7 @@
       "exports": [
         "DeadlineCal"
       ],
-      "totalLines": 48,
+      "totalLines": 94,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/pro/ExclusionNote.test.tsx": {
@@ -10239,7 +10302,7 @@
     },
     "frontend/src/features/feed/layouts/pro/FeedRows.test.tsx": {
       "filePath": "frontend/src/features/feed/layouts/pro/FeedRows.test.tsx",
-      "contentHash": "bdef99af02e0d848b555cd542e8ea6616dedf5918cfa76a9b0956edd9abc3421",
+      "contentHash": "84009615a4cfd449044d8ad46ec6546263dfea105f6091dd446ad3a8c1c4ffb4",
       "functions": [
         {
           "name": "renderRows",
@@ -10302,24 +10365,38 @@
         }
       ],
       "exports": [],
-      "totalLines": 105,
+      "totalLines": 112,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/pro/FeedRows.tsx": {
       "filePath": "frontend/src/features/feed/layouts/pro/FeedRows.tsx",
-      "contentHash": "4244c177f75c83fd65f083bdca17cd57b3fd222bea3678876775ad967e7bfb03",
+      "contentHash": "d5042fd774569f88c68c53f865f365f3654fd3eb99cf15e600514882293aba57",
       "functions": [
+        {
+          "name": "Row",
+          "params": [
+            "{ slug, item }"
+          ],
+          "exported": false,
+          "lineCount": 76
+        },
         {
           "name": "FeedRows",
           "params": [
             "{\n  slug,\n  items,\n  total,\n  pending,\n  error,\n}"
           ],
           "exported": true,
-          "lineCount": 99
+          "lineCount": 39
         }
       ],
       "classes": [],
       "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "useState"
+          ]
+        },
         {
           "source": "../../../../api/types",
           "specifiers": [
@@ -10350,7 +10427,7 @@
       "exports": [
         "FeedRows"
       ],
-      "totalLines": 107,
+      "totalLines": 125,
       "hasStructuralAnalysis": true
     },
     "frontend/src/features/feed/layouts/pro/KpiRow.test.tsx": {
@@ -19705,6 +19782,88 @@
         "test_window_h168_seven_days"
       ],
       "totalLines": 146,
+      "hasStructuralAnalysis": true
+    },
+    "frontend/src/features/feed/layouts/pro/DateBento.test.tsx": {
+      "filePath": "frontend/src/features/feed/layouts/pro/DateBento.test.tsx",
+      "contentHash": "9509a0c9476d2175a99a5abfc03abd718b778c67c5eba5980f399c9a24283496",
+      "functions": [
+        {
+          "name": "day",
+          "params": [
+            "n"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "item",
+          "params": [
+            "id",
+            "n",
+            "key"
+          ],
+          "returnType": "Item",
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "renderBento",
+          "params": [
+            "deadlines",
+            "effectives"
+          ],
+          "exported": false,
+          "lineCount": 6
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@tanstack/react-query",
+          "specifiers": [
+            "QueryClient",
+            "QueryClientProvider"
+          ]
+        },
+        {
+          "source": "@testing-library/react",
+          "specifiers": [
+            "render",
+            "screen",
+            "within"
+          ]
+        },
+        {
+          "source": "@testing-library/user-event",
+          "specifiers": [
+            "userEvent"
+          ]
+        },
+        {
+          "source": "vitest",
+          "specifiers": [
+            "describe",
+            "expect",
+            "it",
+            "vi"
+          ]
+        },
+        {
+          "source": "../../../../api/types",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "./DateBento",
+          "specifiers": [
+            "DateBento"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 90,
       "hasStructuralAnalysis": true
     }
   }
