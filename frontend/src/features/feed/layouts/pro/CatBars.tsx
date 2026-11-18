@@ -57,7 +57,10 @@ export function CatBars({
               <span className="h-1.5 min-w-0 overflow-hidden rounded bg-ink/10">
                 <span
                   className="block h-full rounded"
-                  style={{ width: total ? `${(row.n / total) * 100}%` : "0%" }}
+                  style={{
+                    backgroundColor: "var(--cat-color)",
+                    width: total ? `${(row.n / total) * 100}%` : "0%",
+                  }}
                 />
               </span>
               <b className="num text-right text-[12.5px]">{row.n}</b>

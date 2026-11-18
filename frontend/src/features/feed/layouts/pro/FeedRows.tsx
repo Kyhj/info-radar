@@ -1,4 +1,5 @@
-/** d18 行式信息流：标题/原文复用 openExternal（先读后开），星标复用 StarButton。 */
+/** d18 行式信息流：标题/原文复用 openExternal（先读后开），星标复用 StarButton；
+ *  中文摘要 summary_zh 行内 line-clamp-2 展示（空摘要不渲染）。 */
 import type { Item } from "../../../../api/types";
 import { StarButton } from "../../../personal/StarButton";
 import { useItemActions } from "../../useItemActions";
@@ -60,6 +61,11 @@ export function FeedRows({
                     {item.title}
                   </a>
                 </h3>
+                {item.summary_zh && (
+                  <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-sub">
+                    {item.summary_zh}
+                  </p>
+                )}
                 <p className="num mt-1 flex min-w-0 items-center gap-1.5 truncate text-xs text-sub">
                   <i
                     className="h-2 w-2 shrink-0 rounded-[2.5px]"

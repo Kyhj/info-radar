@@ -1,4 +1,4 @@
-/** 截止日历：deadline 未来前 4 + effective_date 未来前 3，与 DateBento 同源取数。 */
+/** 截止日历：deadline 未来前 4 + effective_date 未来前 3，与 DateBento 同源取数；中文摘要行内展示。 */
 import type { Item } from "../../../../api/types";
 import { daysUntil, extraStr, mdDate } from "./shared";
 
@@ -23,14 +23,21 @@ export function DeadlineCal({
     return (
       <div
         key={`${kind}-${item.id}`}
-        className="flex min-w-0 items-center justify-between gap-2 border-b border-surface/50 py-2 text-[13px] last:border-b-0"
+        className="border-b border-surface/50 py-2 text-[13px] last:border-b-0"
       >
-        <span className="truncate">{item.title}</span>
-        <b
-          className={`num shrink-0 text-[12px] ${kind === "deadline" ? "text-[var(--warn)]" : "text-em-ink"}`}
-        >
-          {mdDate(date)} · {days}天
-        </b>
+        <div className="flex min-w-0 items-center justify-between gap-2">
+          <span className="truncate">{item.title}</span>
+          <b
+            className={`num shrink-0 text-[12px] ${kind === "deadline" ? "text-[var(--warn)]" : "text-em-ink"}`}
+          >
+            {mdDate(date)} · {days}天
+          </b>
+        </div>
+        {item.summary_zh && (
+          <p className="mt-0.5 line-clamp-2 text-[12px] leading-relaxed text-sub">
+            {item.summary_zh}
+          </p>
+        )}
       </div>
     );
   };

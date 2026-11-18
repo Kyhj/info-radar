@@ -76,6 +76,7 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./certs:/certs:ro
+      - ./frontend-dist:/srv/frontend-dist:ro
     depends_on:
       web:
         condition: service_healthy

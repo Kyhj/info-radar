@@ -40,4 +40,17 @@ describe("CatBars 分类名完整显示且对齐", () => {
     expect(unique.size).toBe(1);
     expect(gridTemplates[0]).toBe("grid-cols-[160px_minmax(48px,1fr)_34px_44px]");
   });
+
+  it("柱形填充带分类色与占比宽度（回归：只有轨道没有填充）", () => {
+    render(<CatBars today={counts} onPick={vi.fn()} />);
+    const section = screen.getByRole("region", { name: "分类构成" });
+    const fills = within(section)
+      .getAllByRole("button")
+      .map((row) => row.querySelector("span.block.h-full") as HTMLElement);
+    expect(fills).toHaveLength(counts.categories.length);
+    for (const fill of fills) {
+      expect(fill.style.getPropertyValue("background-color")).toContain("--cat-color");
+      expect(fill.style.width).toMatch(/%$/);
+    }
+  });
 });

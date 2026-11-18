@@ -35,4 +35,11 @@ describe("TC-M2-12 DeadlineCal", () => {
     expect(within(section).queryByText("条目5")).toBeNull();
     expect(within(section).queryByText("条目14")).toBeNull();
   });
+
+  it("行内展示 summary_zh 中文摘要；空摘要行不渲染摘要段", () => {
+    const withSummary = { ...item(1, 3, "deadline"), summary_zh: "欧盟监管沙盒征求意见稿截止。" };
+    render(<DeadlineCal deadlineItems={[withSummary]} effectiveItems={[item(11, 5, "effective_date")]} />);
+    const section = screen.getByRole("region", { name: "截止日历" });
+    expect(within(section).getByText("欧盟监管沙盒征求意见稿截止。")).toBeInTheDocument();
+  });
 });

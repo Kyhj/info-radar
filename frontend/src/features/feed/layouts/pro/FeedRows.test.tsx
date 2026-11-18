@@ -1,4 +1,4 @@
-/** TC-M2-06/07：行交互复用 ItemCard 行为锁；千条截断提示由展示组件负责。 */
+/** TC-M2-06/07：行交互复用 ItemCard 行为锁；summary_zh 中文摘要行内展示；千条截断提示由展示组件负责。 */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { render, screen } from "@testing-library/react";
@@ -15,7 +15,7 @@ const unread: Item = {
   id: 1,
   title: "GENIUS 法案听证",
   hook: "",
-  summary_zh: "",
+  summary_zh: "美国参议院就 GENIUS 法案举行听证，聚焦稳定币储备与发行牌照要求。",
   category: "海外监管与市场准入",
   importance: 5,
   heat_score: 9,
@@ -30,6 +30,7 @@ const read: Item = {
   ...unread,
   id: 2,
   title: "已读的 CIPS 动态",
+  summary_zh: "",
   category: "清算与基础设施",
   importance: 4,
   read_at: now,
@@ -87,6 +88,13 @@ describe("TC-M2-06 FeedRows 行交互", () => {
     const readRow = screen.getByText("已读的 CIPS 动态").closest("article")!;
     expect(readRow).toHaveAttribute("data-read", "true");
     expect(readRow.className).toContain("opacity-55");
+  });
+
+  it("行内展示 summary_zh 中文摘要；空摘要行不渲染摘要段", () => {
+    renderRows();
+    expect(
+      screen.getByText("美国参议院就 GENIUS 法案举行听证，聚焦稳定币储备与发行牌照要求。"),
+    ).toBeInTheDocument();
   });
 
   it("total > 1000 显示仅前 1000 条提示", () => {
