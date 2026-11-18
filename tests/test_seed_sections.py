@@ -6,6 +6,7 @@ YAML 删除留库提示。身份键 = source.name。
 from decimal import Decimal
 
 import pytest
+from django.test import Client
 from django.utils import timezone
 
 from apps.catalog.models import Section, Source
@@ -225,3 +226,15 @@ def test_policy_section_seeds():
     assert search.weight == Decimal("1.00")
 
     assert not sync_section(cfg).changed      # 二遍无变更
+
+
+@pytest.mark.django_db
+def test_seed_layout_pro_dashboard():
+    """TC-M2-02：payment YAML layout → seed 落库 → /api/ui/sections 全链路返回。"""
+    cfg = load_section("payment")
+    sync_section(cfg)
+    assert Section.objects.get(slug="payment").layout == "pro_dashboard"
+    assert not sync_section(cfg).changed
+    data = Client().get("/api/ui/sections").json()["data"]
+    by_slug = {s["slug"]: s for s in data}
+    assert by_slug["payment"]["layout"] == "pro_dashboard"

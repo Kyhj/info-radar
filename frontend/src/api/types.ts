@@ -61,6 +61,28 @@ export interface Overview {
   sources: number;
 }
 
+/** v2.5 M1 端点行形状（注释锚 apps/api/api.py：ui_trend/ui_sources_health）。
+ *  两端点 data 均为裸数组（后端测试已锚定），Trend 即 TrendDay[]，勿再包对象。 */
+export interface TrendDay {
+  date: string;
+  captured: number;
+  merged: number;
+  kept: number;
+}
+
+export type Trend = TrendDay[];
+
+export type SourceHealthStatus = "ok" | "failing" | "disabled";
+
+export interface SourceHealth {
+  id: number;
+  name: string;
+  status: SourceHealthStatus;
+  last_run_at: string | null;
+  note: string | null;
+  today_count: number;
+}
+
 export interface CategoryCount {
   name: string;
   n: number;

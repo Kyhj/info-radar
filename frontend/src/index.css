@@ -58,6 +58,14 @@
   --color-pcat-compliance: #eda100;
   --color-pcat-pact: #e87ba4;
   --color-pcat-ecom: #008300;
+  /* payment 六类色（v2.5 M2-T1，taxonomy 判定优先序 1~6）。
+     暗底 #141a22 WCAG 4.01~7.50（红 4.16/灰 4.81），全过零步进——开发细化 §5。 */
+  --color-paycat-1: #c9a557;
+  --color-paycat-2: #5fa8d3;
+  --color-paycat-3: #8a7c9c;
+  --color-paycat-4: #d84b3f;
+  --color-paycat-5: #0e8a5f;
+  --color-paycat-6: #7c8798;
   /* geo 布局状态色（M4：倒计时色档/状态章/tiles；值=效果图 F 已验证双主题板）。
      不入 @theme：同 pcat，无 utility 消费，组件经 var() 引用。 */
   --danger: #b3261e;
@@ -116,6 +124,12 @@
   --color-pcat-compliance: #c98500;
   --color-pcat-pact: #d55181;
   --color-pcat-ecom: #3da93d;
+  --color-paycat-1: #c9a557;
+  --color-paycat-2: #5fa8d3;
+  --color-paycat-3: #8a7c9c;
+  --color-paycat-4: #d84b3f;
+  --color-paycat-5: #0e8a5f;
+  --color-paycat-6: #7c8798;
   --danger: #ff8a7a;
   --danger-soft: rgba(255, 138, 122, 0.12);
   --warn: #e9b45e;

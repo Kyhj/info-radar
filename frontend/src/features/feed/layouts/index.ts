@@ -5,6 +5,7 @@ import type { FC } from "react";
 import type { Filters } from "../../../lib/filters";
 import { DefaultLayout } from "./DefaultLayout";
 import { GeoActionLayout } from "./GeoActionLayout";
+import { ProDashboardLayout } from "./ProDashboardLayout";
 
 export interface LayoutProps {
   slug: string;
@@ -16,6 +17,7 @@ export interface LayoutProps {
 export const LAYOUTS: Record<string, FC<LayoutProps>> = {
   default: DefaultLayout,
   geo_action: GeoActionLayout,
+  pro_dashboard: ProDashboardLayout,
 };
 
 /** 版块布局名 → 布局组件。未注册值（yaml 手误等）warn + 回退 default 不白屏；

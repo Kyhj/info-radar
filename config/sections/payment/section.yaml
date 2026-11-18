@@ -7,6 +7,7 @@ slug: payment                 # 版块唯一标识，路由 /s/payment/，API /a
 name: 跨境支付
 description: 跨境支付情报——中外监管与合规、卡组织与银行合规、支付机构与产品、稳定币与数字资产支付、清算与基础设施
 enabled: true
+layout: pro_dashboard              # v2.5 M2：专业看板布局（d18）
 
 languages: [zh, en]           # 中文面靠搜索，英文面靠英文 RSS 三源（纯元信息，后端零消费）
 

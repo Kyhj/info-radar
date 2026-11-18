@@ -31,7 +31,15 @@ function MagnifierIcon() {
 /* ☀（明态显示，点击去暗）/ ☾（暗态显示）——原型 #themeBtn 口径 */
 function SunIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      aria-hidden="true"
+    >
       <circle cx="7" cy="7" r="3" />
       <path d="M7 .8v1.7M7 11.5v1.7M.8 7h1.7M11.5 7h1.7M2.6 2.6l1.2 1.2M10.2 10.2l1.2 1.2M11.4 2.6l-1.2 1.2M3.8 10.2l-1.2 1.2" />
     </svg>
@@ -40,27 +48,27 @@ function SunIcon() {
 
 function MoonIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      aria-hidden="true"
+    >
       <path d="M11.6 8.7A5 5 0 1 1 5.3 2.4a4 4 0 1 0 6.3 6.3z" />
     </svg>
   );
 }
 
-export function TopBar({
-  q,
-  onSearch,
-}: {
-  q?: string;
-  onSearch?: (q: string) => void;
-}) {
+export function TopBar({ q, onSearch }: { q?: string; onSearch?: (q: string) => void }) {
   const { slug = "" } = useParams();
-  const [phase, setPhase] = useState<"closed" | "open" | "closing">(() =>
-    q ? "open" : "closed",
-  );
+  const [phase, setPhase] = useState<"closed" | "open" | "closing">(() => (q ? "open" : "closed"));
   /* 移动档下滚隐藏/上滑恢复（2026-11-13 owner）：方向感知 + ±4px 防微抖；
      回顶区（≤72px）必显示；桌面档无滚动行为。passive 监听 + 布尔 setState：
      高频滚动时同值更新被 React 跳过，无额外开销。 */
-  const [mobileHidden, setMobileHidden] = useState(false);
+  const [mobileHidden, setMobileHidden] = useState(() => window.scrollY > 72);
   useEffect(() => {
     let lastY = window.scrollY;
     const onScroll = () => {
@@ -69,7 +77,6 @@ export function TopBar({
       else if (Math.abs(y - lastY) > 4) setMobileHidden(y > lastY);
       lastY = y;
     };
-    if (window.scrollY > 72) setMobileHidden(true); // 刷新恢复到页面中部即隐藏（无方向信息，默认藏）
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -124,16 +131,34 @@ export function TopBar({
   return (
     /* 移动档（原型 ≤860 口径）：flex-wrap 允许导航块换行、间距收紧，版块 tab 横滚不换行——
        否则 360px 下子项被压到 min-content，中文逐字竖排、顶栏塌成两三倍高。 */
-    <header className={`glass sticky top-3 z-40 mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 stack:gap-x-2.5 stack:px-3 stack:transition-[transform,opacity] stack:duration-300 stack:ease-out ${
-      navHidden ? "stack:pointer-events-none stack:-translate-y-[150%] stack:opacity-0" : ""
-    }`}>
-      <NavLink to={`/s/${slug}`} aria-label="资讯雷达" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-lg font-extrabold">
+    <header
+      className={`glass sticky top-3 z-40 mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 stack:gap-x-2.5 stack:px-3 stack:transition-[transform,opacity] stack:duration-300 stack:ease-out ${
+        navHidden ? "stack:pointer-events-none stack:-translate-y-[150%] stack:opacity-0" : ""
+      }`}
+    >
+      <NavLink
+        to={`/s/${slug}`}
+        aria-label="资讯雷达"
+        className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-lg font-extrabold"
+      >
         {/* logo 定稿 F·波纹定位(2026-11-13 owner,doc/prototypes/logo-20.html):实心点=信号源 +
             满圆第一道波 + 断口圆扩散中,断口精确落在右上 45° 对角线(严格镜像);
             渐变终点暗色走 .logo-grad-end 主题化(同 .grad 暗色对)。 */}
-        <svg aria-hidden="true" className="h-[30px] w-[30px] shrink-0" viewBox="0 0 32 32" fill="none">
+        <svg
+          aria-hidden="true"
+          className="h-[30px] w-[30px] shrink-0"
+          viewBox="0 0 32 32"
+          fill="none"
+        >
           <defs>
-            <linearGradient id="logo-grad" x1="6" y1="26" x2="26" y2="6" gradientUnits="userSpaceOnUse">
+            <linearGradient
+              id="logo-grad"
+              x1="6"
+              y1="26"
+              x2="26"
+              y2="6"
+              gradientUnits="userSpaceOnUse"
+            >
               <stop stopColor="#0da898" />
               <stop offset="1" className="logo-grad-end" />
             </linearGradient>
@@ -141,8 +166,14 @@ export function TopBar({
           <circle cx="16" cy="16" r="3.1" fill="url(#logo-grad)" />
           <circle cx="16" cy="16" r="7.6" stroke="url(#logo-grad)" strokeWidth="2.2" />
           <circle
-            cx="16" cy="16" r="12.4" stroke="url(#logo-grad)" strokeWidth="2.2"
-            pathLength={100} strokeDasharray="84 16" transform="rotate(343.8 16 16)"
+            cx="16"
+            cy="16"
+            r="12.4"
+            stroke="url(#logo-grad)"
+            strokeWidth="2.2"
+            pathLength={100}
+            strokeDasharray="84 16"
+            transform="rotate(343.8 16 16)"
           />
         </svg>
         <span>资讯雷达</span>
