@@ -1,4 +1,4 @@
-/** TC-M2-06/07：行交互复用 ItemCard 行为锁；summary_zh 中文摘要行内展示；千条截断提示由展示组件负责。 */
+/** TC-M2-06/07：行交互复用 ItemCard 行为锁；summary_zh 默认收起可展开；千条截断提示由展示组件负责。 */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { render, screen } from "@testing-library/react";
@@ -90,11 +90,18 @@ describe("TC-M2-06 FeedRows 行交互", () => {
     expect(readRow.className).toContain("opacity-55");
   });
 
-  it("行内展示 summary_zh 中文摘要；空摘要行不渲染摘要段", () => {
+  it("中文摘要默认收起可展开；空摘要行无展开按钮", async () => {
     renderRows();
-    expect(
-      screen.getByText("美国参议院就 GENIUS 法案举行听证，聚焦稳定币储备与发行牌照要求。"),
-    ).toBeInTheDocument();
+    const summary = screen.getByText(
+      "美国参议院就 GENIUS 法案举行听证，聚焦稳定币储备与发行牌照要求。",
+    );
+    const toggle = screen.getByRole("button", { name: "展开摘要" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(summary.className).toContain("line-clamp-2");
+    await userEvent.click(toggle);
+    expect(screen.getByRole("button", { name: "收起摘要" })).toHaveAttribute("aria-expanded", "true");
+    expect(summary.className).not.toContain("line-clamp-2");
+    expect(screen.getAllByRole("button", { name: /展开摘要|收起摘要/ })).toHaveLength(1);
   });
 
   it("total > 1000 显示仅前 1000 条提示", () => {

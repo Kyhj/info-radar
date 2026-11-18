@@ -163,6 +163,7 @@ export function ProDashboardLayout({ slug, filters, onChange }: LayoutProps) {
         </div>
         <div className="grid min-w-0 desk:col-span-4">
           <DateBento
+            slug={slug}
             deadlineItems={deadlineQ.data?.items}
             effectiveItems={effectiveQ.data?.items}
           />
@@ -180,6 +181,7 @@ export function ProDashboardLayout({ slug, filters, onChange }: LayoutProps) {
         </main>
         <aside className="flex min-w-0 flex-col gap-3 desk:col-span-4 rail:sticky rail:top-[76px] rail:col-span-1">
           <DeadlineCal
+            slug={slug}
             deadlineItems={deadlineQ.data?.items}
             effectiveItems={effectiveQ.data?.items}
           />
